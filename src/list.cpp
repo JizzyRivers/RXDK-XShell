@@ -1,7 +1,6 @@
 // The list control. Written from the console's binary.
 #include "list.h"
-
-extern "C" void* const CListControl_vtable[] XS_ORIGINAL(0007f40c);
+#include "vtables.h"
 
 namespace {
 

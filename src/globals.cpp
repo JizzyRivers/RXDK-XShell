@@ -12,6 +12,7 @@
 #include "program_list.h"
 #include "sounds.h"
 #include "storage.h"
+#include "vtables.h"
 
 extern "C" void* xs_new_array(size_t size) __asm__("??_U@YAPAXI@Z");
 
@@ -21,10 +22,6 @@ extern "C" char g_programList[] XS_ORIGINAL(001c60c0);
 
 extern "C" HRESULT XS_THISCALL StorageSetLabel(CStorage* storage, const wchar_t* label)
     XS_REPLACE(0009d84d);
-
-extern "C" void* const CStorage_vtable[] XS_ORIGINAL(0007ead0);
-extern "C" void* const CHardDisk_vtable[] XS_ORIGINAL(0007ea08);
-extern "C" void* const CMemoryUnit_vtable[] XS_ORIGINAL(0007ed00);
 
 namespace {
 
@@ -43,8 +40,7 @@ void ConstructStorage(CStorage* storage)
     SetTable(storage, CStorage_vtable);
     storage->m_name = nullptr;
     // An empty list of saved games.
-    memset(storage->m_saves, 0, sizeof(storage->m_saves));
-    *reinterpret_cast<DWORD*>(storage->m_saves + 0x14) = 1;
+    storage->m_saves.Initialise();
     storage->m_cancelled = 0;
     storage->m_cancelCheck = nullptr;
     storage->m_cancelContext = nullptr;

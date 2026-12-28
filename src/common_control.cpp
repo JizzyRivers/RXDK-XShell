@@ -1,7 +1,6 @@
 // CCommonControl: position, size, clipping and flags of anything on screen.
 #include "menu.h"
-
-extern "C" void* const CCommonControl_vtable[] XS_ORIGINAL(0007b3f0);
+#include "vtables.h"
 
 CCommonControl* CCommonControl::Construct()
 {

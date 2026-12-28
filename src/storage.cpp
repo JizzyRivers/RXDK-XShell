@@ -5,8 +5,15 @@
 
 #include "menu.h"
 #include "storage.h"
+#include "save_list.h"
+#include "vtables.h"
 #include "soundtrack_db.h"
 #include "variables.h"
+
+extern "C" int XsRandom() XS_ORIGINAL(00093865);
+// RXDK's _snwprintf with the console's behaviour.
+extern "C" int XsSnwprintf(wchar_t* to, size_t size, const wchar_t* format, ...)
+    __asm__("__snwprintf");
 
 namespace {
 
@@ -31,6 +38,22 @@ struct Name {
 
 bool EndsInSlash(const char* path) { return path[strlen(path) - 1] == '\\'; }
 
+// The languages a title's metadata is written for.
+const wchar_t* const kLanguageTags[] = {L"[default]", L"[EN]", L"[JA]", L"[DE]",
+                                        L"[IT]", L"[FR]", L"[ES]"};
+
+const char kUserDevice[] = "\\Device\\Harddisk0\\partition1\\udata";
+
+// Attributes copied from the source would keep the copy read-only.
+void CopyWritable(const char* from, const char* to)
+{
+    if (CopyFileA(from, to, FALSE))
+        SetFileAttributesA(to, FILE_ATTRIBUTE_NORMAL);
+}
+
+// One of the two characters that make each test title's name differ.
+wchar_t TestCharacter() { return static_cast<wchar_t>(XsRandom() % 74 + '0'); }
+
 }  // namespace
 
 // Which fragment file comes next, up to 2000.
@@ -43,6 +66,10 @@ extern "C" LONG(XS_STDCALL* KernelDeleteLink)(KernelString*)
     __asm__("__imp__IoDeleteSymbolicLink@4");
 extern "C" DWORD(XS_STDCALL* KernelToWin32Error)(LONG)
     __asm__("__imp__RtlNtStatusToDosError@4");
+
+extern "C" LONG(XS_STDCALL* KernelOpenFile)(HANDLE*, ACCESS_MASK, void*, void*, ULONG, ULONG)
+    __asm__("__imp__NtOpenFile@24");
+extern "C" LONG(XS_STDCALL* KernelClose)(HANDLE) __asm__("__imp__NtClose@4");
 
 // Maps \??\<letter>: onto a device path.
 DWORD CStorage::MapBody(char letter, const char* device)
@@ -452,4 +479,326 @@ HRESULT CStorage::RemoveNicknames()
     if (!DeleteFileA(path) && GetLastError() != ERROR_FILE_NOT_FOUND)
         return E_FAIL;
     return S_OK;
+}
+
+void* CStorage::DeletingDestructor(unsigned flags)
+{
+    Destruct();
+    if (flags & 1)
+        xs_delete(this);
+    return this;
+}
+
+void CStorage::Destruct()
+{
+    *reinterpret_cast<void* const**>(this) = CStorage_vtable;
+    if (m_name) {
+        xs_delete(m_name);
+        m_name = nullptr;
+    }
+    m_saves.Clear();
+}
+
+void* CHardDisk::DeletingDestructor(unsigned flags)
+{
+    Destruct();
+    if (flags & 1)
+        xs_delete(this);
+    return this;
+}
+
+void CHardDisk::Destruct()
+{
+    *reinterpret_cast<void* const**>(this) = CHardDisk_vtable;
+    UnmapBody(m_secondLetter);
+    UnmapBody(m_letter);
+    CStorage::Destruct();
+}
+
+void* CMemoryUnit::DeletingDestructor(unsigned flags)
+{
+    Destruct();
+    if (flags & 1)
+        xs_delete(this);
+    return this;
+}
+
+void CMemoryUnit::Destruct()
+{
+    *reinterpret_cast<void* const**>(this) = CMemoryUnit_vtable;
+    if (m_volumeName) {
+        xs_delete(m_volumeName);
+        m_volumeName = nullptr;
+    }
+    CStorage::Destruct();
+}
+
+// Gives a title or saved game the dashboard's images.
+HRESULT CStorage::CopyImagesBody(const char* directory, BOOL title, BOOL save)
+{
+    char path[0x105] = {};
+    if (title) {
+        _snprintf(path, 0x104, "%s\\%s", directory, "titleimage.xbx");
+        CopyWritable("d:\\data\\titleimage.xbx", path);
+    }
+    if (save) {
+        _snprintf(path, 0x104, "%s\\%s", directory, "saveimage.xbx");
+        CopyWritable("d:\\data\\defsave.xbx", path);
+    }
+    return S_OK;
+}
+
+// Writes titlemeta.xbx. Without a `language` it names the title under each of
+// the languages but `skip`. Without a `title` the names are made up, and
+// `tagged` puts the language into each.
+HRESULT CStorage::WriteTitleMetaBody(const char* directory, const wchar_t* title,
+                                     const wchar_t* language, const wchar_t* skip, BOOL tagged)
+{
+    if (!directory)
+        return E_INVALIDARG;
+    char path[0x105] = {};
+    _snprintf(path, 0x104, "%s\\%s", directory, "titlemeta.xbx");
+    const HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return E_FAIL;
+
+    wchar_t text[0x105] = {};
+    auto write = [&](int length) {
+        DWORD written;
+        return WriteFile(file, text, length * sizeof(wchar_t), &written, nullptr) != 0;
+    };
+    auto section = [&](const wchar_t* tag) {
+        const wchar_t* const key = L"TitleName=";
+        if (title) {
+            return write(tagged ? XsSnwprintf(text, 0x104, L"%ls\r\n%ls%ls:%ls\r\n", tag, key,
+                                              tag, title)
+                                : XsSnwprintf(text, 0x104, L"%ls\r\n%ls%ls\r\n", tag, key, title));
+        }
+        const wchar_t first = TestCharacter();
+        const wchar_t second = TestCharacter();
+        return write(tagged ? XsSnwprintf(text, 0x104, L"%ls\r\n%ls%ls:Test Game %c%c\r\n", tag,
+                                          key, tag, second, first)
+                            : XsSnwprintf(text, 0x104, L"%ls\r\n%lsTest Game %c%c\r\n", tag, key,
+                                          second, first));
+    };
+
+    HRESULT result = S_OK;
+    // A byte order mark.
+    if (!write(XsSnwprintf(text, 0x104, L"%c", 0xfeff))) {
+        result = E_FAIL;
+    } else if (language) {
+        if (!section(language))
+            result = E_FAIL;
+    } else {
+        for (const wchar_t* tag : kLanguageTags) {
+            if (skip && wcscmp(skip, tag) == 0)
+                continue;
+            if (!section(tag)) {
+                result = E_FAIL;
+                break;
+            }
+        }
+    }
+    CloseHandle(file);
+    return result;
+}
+
+// A title's folder on `drive`, with its name and images.
+HRESULT CStorage::CreateTitleBody(char drive, const char* folder, const wchar_t* title,
+                                  BOOL tagged)
+{
+    if (!folder)
+        return E_INVALIDARG;
+    char path[0x105] = {};
+    _snprintf(path, 0x104, "%c:\\%s", drive, folder);
+    if (!CreateDirectoryA(path, nullptr))
+        return E_FAIL;
+    WriteTitleMeta(path, title, nullptr, nullptr, tagged);
+    CopyImages(path, TRUE, TRUE);
+    return S_OK;
+}
+
+// Makes a saved game on the drive. `path` may be null; `image` names the save's
+// picture, or is empty for the dashboard's; `time` stamps its folder.
+HRESULT CStorage::CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
+                                 const SYSTEMTIME* time, const char* image, BOOL noCopy)
+{
+    if (!name)
+        return E_INVALIDARG;
+    char root[8] = {};
+    sprintf(root, "%c:\\", Drive());
+    char own[0x105] = {};
+    if (!path) {
+        path = own;
+        pathSize = 0x104;
+    }
+    if (XCreateSaveGame(root, name, OPEN_ALWAYS, noCopy ? XSAVEGAME_NOCOPY : 0, path, pathSize)
+        != ERROR_SUCCESS)
+        return S_OK;
+    if (image) {
+        char file[0x105] = {};
+        _snprintf(file, 0x104, "%s%s", path, "saveimage.xbx");
+        CopyWritable(*image ? image : "d:\\data\\saveimage.xbx", file);
+    }
+    if (time) {
+        path[strlen(path) - 1] = 0;  // the folder, without its backslash
+        const HANDLE folder = CreateFileA(path, GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
+                                          FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        if (folder != INVALID_HANDLE_VALUE) {
+            FILETIME stamp;
+            SystemTimeToFileTime(time, &stamp);
+            SetFileTime(folder, &stamp, &stamp, &stamp);
+            CloseHandle(folder);
+        }
+    }
+    return S_OK;
+}
+
+HRESULT CHardDisk::CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
+                                  const SYSTEMTIME* time, const char* image, BOOL noCopy)
+{
+    const char drive = Drive();
+    SetDrive('U');
+    const HRESULT result = CStorage::CreateSaveBody(name, path, pathSize, time, image, noCopy);
+    SetDrive(drive);
+    return result;
+}
+
+void CStorage::CopyTreeBody(const char* from, const char* to)
+{
+    if (!from || !to)
+        return;
+    char source[0x105] = {};
+    char target[0x105] = {};
+    sprintf(source, "%s\\*.*", from);
+    WIN32_FIND_DATAA entry;
+    const HANDLE search = FindFirstFileA(source, &entry);
+    if (search == INVALID_HANDLE_VALUE) {
+        GetLastError();
+        return;
+    }
+    CreateDirectoryA(to, nullptr);
+    do {
+        if (entry.cFileName[0] == '.')
+            continue;
+        _snprintf(source, 0x104, "%s\\%s", from, entry.cFileName);
+        _snprintf(target, 0x104, "%s\\%s", to, entry.cFileName);
+        if (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            CopyTree(source, target);
+        else
+            CopyWritable(source, target);
+    } while (FindNextFileA(search, &entry));
+    CloseHandle(search);
+}
+
+// Zeroes the first 4 KB of a volume, named as the kernel names it.
+BOOL CStorage::ClearStartBody(void* device)
+{
+    struct {
+        HANDLE root;
+        void* name;
+        ULONG attributes;
+    } object = {nullptr, device, 0x40};  // case does not matter
+    ULONG_PTR status[2];
+    HANDLE volume;
+    const LONG opened = KernelOpenFile(&volume, SYNCHRONIZE | FILE_READ_DATA | FILE_WRITE_DATA, &object,
+                                       status, 0, 0x18);
+    if (opened < 0) {
+        SetLastError(KernelToWin32Error(opened));
+        return FALSE;
+    }
+    BYTE zeroes[0x1000] = {};
+    DWORD written;
+    const BOOL cleared = WriteFile(volume, zeroes, sizeof(zeroes), &written, nullptr) != 0;
+    KernelClose(volume);
+    return cleared;
+}
+
+// Empties a drive: this one if `letter` is zero.
+BOOL CStorage::DeleteDriveBody(char letter)
+{
+    char root[4] = {};
+    sprintf(root, "%c:", letter ? letter : Drive());
+    return DeleteTree(root);
+}
+
+char CStorage::DriveBody() { return m_letter; }
+
+void CStorage::SetDriveBody(char letter) { m_letter = letter; }
+
+HRESULT CStorage::CopyNameBody(wchar_t* name, int size)
+{
+    if (!name)
+        return E_INVALIDARG;
+    memset(name, 0, size * sizeof(wchar_t));
+    if (!m_name)
+        return E_FAIL;
+    wcscpy(name, m_name);
+    return S_OK;
+}
+
+const wchar_t* CStorage::LabelBody() { return m_name; }
+
+// Lists the titles that have folders on the drive, and their saves. The folders
+// are found first, as reading a title's saves mounts it.
+void CStorage::ReadSavesBody()
+{
+    if (!Drive())
+        return;
+    char root[4] = {};
+    sprintf(root, "%c:", Drive());
+    m_saves.Clear();
+    char pattern[0x105] = {};
+    _snprintf(pattern, 0x104, "%hs\\*.*", root);
+    WIN32_FIND_DATAA entry = {};
+    const HANDLE search = FindFirstFileA(pattern, &entry);
+    if (search == INVALID_HANDLE_VALUE)
+        return;
+    const int kMost = 0x1000;
+    char** folders = static_cast<char**>(xs_new(kMost * sizeof(char*)));
+    int count = 0;
+    do {
+        if (entry.cFileName[0] == '.' || !(entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            || !folders || count == kMost)
+            continue;
+        char path[0x105] = {};
+        _snprintf(path, 0x104, "%s\\%s", root, entry.cFileName);
+        folders[count] = static_cast<char*>(xs_new(strlen(path) + 1));
+        if (folders[count])
+            strcpy(folders[count++], path);
+    } while (FindNextFileA(search, &entry));
+    CloseHandle(search);
+    for (int i = 0; i < count; ++i) {
+        SaveTitle* title = static_cast<SaveTitle*>(xs_new(sizeof(SaveTitle)));
+        if (title) {
+            title->Initialise();
+            title->Read(folders[i], this);
+            m_saves.Append(title);
+        }
+        xs_delete(folders[i]);
+    }
+    xs_delete(folders);
+}
+
+HRESULT CHardDisk::MountTitleIdBody(DWORD titleId)
+{
+    char path[0x105] = {};
+    _snprintf(path, 0x104, "%c:\\%.8X", Drive(), titleId);
+    CreateDirectoryA(path, nullptr);
+    _snprintf(path, 0x104, "%hs\\%.8X", kUserDevice, titleId);
+    Unmap('U');
+    return static_cast<LONG>(Map('U', path)) < 0 ? E_FAIL : S_OK;
+}
+
+HRESULT CHardDisk::MountTitleWideBody(const wchar_t* titleId)
+{
+    if (!titleId)
+        return E_INVALIDARG;
+    char path[0x105] = {};
+    _snprintf(path, 0x104, "%c:\\%ls", Drive(), titleId);
+    CreateDirectoryA(path, nullptr);
+    _snprintf(path, 0x104, "%hs\\%ls", kUserDevice, titleId);
+    Unmap('U');
+    return static_cast<LONG>(Map('U', path)) < 0 ? E_FAIL : S_OK;
 }

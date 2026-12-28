@@ -4,9 +4,8 @@
 #include "accounts.h"
 #include "dialogs.h"
 #include "popups.h"
+#include "vtables.h"
 
-extern "C" void* const CQosTest_vtable[] XS_ORIGINAL(0007cb10);
-extern "C" void* const CQosTestControl_vtable[] XS_ORIGINAL(0007cb2c);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
 
 // The control is 4 bytes into the object; the object itself answers to the

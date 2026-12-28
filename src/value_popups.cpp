@@ -2,29 +2,13 @@
 // binary.
 #include "value_popups.h"
 #include "list.h"
-
-extern "C" void* const CPopupHandler_vtable[] XS_ORIGINAL(0007b564);
-extern "C" void* const CDateTimeControl_vtable[] XS_ORIGINAL(0007b9ac);
-extern "C" void* const CDateTimeHandler_vtable[] XS_ORIGINAL(0007b978);
-extern "C" void* const CEnumEditControl_vtable[] XS_ORIGINAL(0007ba74);
-extern "C" void* const CEnumEditHandler_vtable[] XS_ORIGINAL(0007ba44);
-extern "C" void* const CEnumListener_vtable[] XS_ORIGINAL(0007ba30);
-extern "C" void* const CPasscodeCtrl_vtable[] XS_ORIGINAL(0007c544);
-extern "C" void* const CPasscodeHandler_vtable[] XS_ORIGINAL(0007c514);
+#include "tables.h"
+#include "vtables.h"
 
 extern "C" char TypeGridControl[] XS_ORIGINAL(001bc43c);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
 
-extern "C" const wchar_t g_noMeridiem[] XS_ORIGINAL(001d3ce8);
 // The symbols the passcode pad shows, one for each button.
-extern "C" const wchar_t g_passLeftTrigger[] XS_ORIGINAL(001d404c);
-extern "C" const wchar_t g_passRightTrigger[] XS_ORIGINAL(001d4050);
-extern "C" const wchar_t g_passY[] XS_ORIGINAL(001d4054);
-extern "C" const wchar_t g_passX[] XS_ORIGINAL(001d4058);
-extern "C" const wchar_t g_passRight[] XS_ORIGINAL(001d405c);
-extern "C" const wchar_t g_passLeft[] XS_ORIGINAL(001d4060);
-extern "C" const wchar_t g_passDown[] XS_ORIGINAL(001d4064);
-extern "C" const wchar_t g_passUp[] XS_ORIGINAL(001d4068);
 
 extern "C" void XS_THISCALL PlaySortSound(void* sounds) XS_REPLACE(00021cab);
 extern "C" int FormatWideUnbounded(wchar_t* to, const wchar_t* format,

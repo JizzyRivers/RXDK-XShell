@@ -10,13 +10,10 @@
 #include "program_list.h"
 #include "saved_settings.h"
 #include "variables.h"
+#include "tables.h"
 
 static const wchar_t* SavedLanguage() { return reinterpret_cast<const wchar_t*>(g_settings); }
 
-extern "C" const struct {
-    DWORD language;
-    DWORD stringId;
-} g_languages[9] XS_ORIGINAL(001bcb98);
 extern "C" int XsRandom() XS_ORIGINAL(00093865);
 extern "C" void XsSeedRandom(unsigned seed) XS_ORIGINAL(00093858);
 extern "C" unsigned XsTime(void* result) XS_ORIGINAL(00093887);
@@ -874,10 +871,6 @@ DWORD CEnableDTSValue::GetBody() { return g_config.HasDts() ? 0x1114 : 0x1115; }
 
 extern "C" char g_dateControlDescription[] XS_ORIGINAL(001af708);
 extern "C" char g_yearFirstControlDescription[] XS_ORIGINAL(001af754);
-extern "C" const wchar_t g_noMeridiem[] XS_ORIGINAL(001d3ce8);
-extern "C" const wchar_t g_dateFormat[] XS_ORIGINAL(001d3df0);
-extern "C" const wchar_t g_longDateFormat[] XS_ORIGINAL(001d412c);
-extern "C" const wchar_t g_longYearFirstFormat[] XS_ORIGINAL(001d4170);
 extern "C" void XS_STDCALL SetSystemClock(const SYSTEMTIME* time) XS_REPLACE(000a1462);
 
 CDateTimeValue* CDateTimeValue::Construct()

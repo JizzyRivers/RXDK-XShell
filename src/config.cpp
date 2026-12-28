@@ -3,6 +3,7 @@
 #include <wchar.h>
 
 #include "config.h"
+#include "tables.h"
 
 extern "C" DWORD XS_STDCALL QueryValue(DWORD index, DWORD* type, void* value, DWORD size,
                                        DWORD* used) XS_ORIGINAL(0008b62d);
@@ -52,9 +53,6 @@ extern "C" void XS_STDCALL SetSystemClock(const SYSTEMTIME* time)
 extern "C" void XS_STDCALL TimeZoneNameToWide(const BYTE* name, wchar_t* wide)
     XS_ORIGINAL(000881c3);
 
-extern "C" const DWORD g_crcTable[256] XS_ORIGINAL(0007edb8);
-extern "C" const BYTE g_defaultEepromKey[16] XS_ORIGINAL(0007eda8);
-extern "C" const TimeZoneEntry g_timeZones[] XS_ORIGINAL(001c1dc0);
 const int kTimeZones = 75;
 
 // Kernel imports: each slot holds the address of the function or variable.

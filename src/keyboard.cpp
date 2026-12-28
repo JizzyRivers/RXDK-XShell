@@ -4,6 +4,7 @@
 #include <wctype.h>
 
 #include "keyboard.h"
+#include "vtables.h"
 
 // Adds a control type to those a screen description may name.
 extern "C" bool XS_STDCALL RegisterControlType(const void* type) XS_REPLACE(000a2510);
@@ -15,9 +16,6 @@ extern "C" unsigned long XsStringToUnsigned(const wchar_t* text, wchar_t** end, 
 extern "C" char TypeGridControl[] XS_ORIGINAL(001bc43c);
 extern "C" char TypeVirtualKeyboard[] XS_ORIGINAL(001bcf2c);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
-extern "C" void* const CVirtualKeyboard_vtable[] XS_ORIGINAL(0007cd84);
-extern "C" void* const CKeyboardHandler_vtable[] XS_ORIGINAL(0007cd54);
-extern "C" void* const CPopupHandler_vtable[] XS_ORIGINAL(0007b564);
 
 namespace {
 

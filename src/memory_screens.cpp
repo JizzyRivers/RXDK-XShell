@@ -8,8 +8,8 @@
 #include "accounts.h"
 #include "saved_settings.h"
 #include "variables.h"
-
-extern "C" const DWORD g_unitBits[] XS_ORIGINAL(001bc750);
+#include "tables.h"
+#include "vtables.h"
 
 extern "C" void XS_THISCALL DestructString(CStringValue* value) XS_REPLACE(0001a263);
 
@@ -18,11 +18,6 @@ extern "C" char TypeActions[] XS_ORIGINAL(001bc7a0);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
 extern "C" char g_blankDescription[] XS_ORIGINAL(001acdcc);
 extern "C" char g_actionsDescription[] XS_ORIGINAL(001ad1f8);
-extern "C" void* const CMemoryUnitScreen_vtable[] XS_ORIGINAL(0007bf64);
-extern "C" void* const CUnitChooser_vtable[] XS_ORIGINAL(0007bfec);
-extern "C" void* const CUnitChooserHandler_vtable[] XS_ORIGINAL(0007bfb8);
-extern "C" void* const CUnitActions_vtable[] XS_ORIGINAL(0007c094);
-extern "C" void* const CUnitActionsHandler_vtable[] XS_ORIGINAL(0007c060);
 
 namespace {
 

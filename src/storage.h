@@ -8,6 +8,7 @@
 
 #include <xtl.h>
 
+#include "save_list.h"
 #include "xshell_original.h"
 
 class CStorage {
@@ -17,21 +18,26 @@ public:
 
     virtual void Destroy(int flags);                                  // 00
     virtual HRESULT Resize(const char* path, LONGLONG change);        // 04
-    virtual void Slot08();
-    virtual void Slot0C();
-    virtual void Slot10();
-    virtual void Slot14();
+    virtual HRESULT CopyImages(const char* directory, BOOL title, BOOL save);  // 08
+    virtual HRESULT WriteTitleMeta(const char* directory, const wchar_t* title,
+                                   const wchar_t* language, const wchar_t* skip,
+                                   BOOL tagged);                       // 0c
+    virtual HRESULT CreateTitle(char drive, const char* folder, const wchar_t* title,
+                                BOOL tagged);                          // 10
+    virtual HRESULT CreateSave(const wchar_t* name, char* path, UINT pathSize,
+                               const SYSTEMTIME* time, const char* image,
+                               BOOL noCopy);                           // 14
     virtual HRESULT CreateEmpty(const char* path);                    // 18
     virtual HRESULT CreateSized(const char* path, LONGLONG size);     // 1c
-    virtual void Slot20();
-    virtual void Slot24();
+    virtual void CopyTree(const char* from, const char* to);          // 20
+    virtual BOOL ClearStart(void* device);                            // 24
     virtual BOOL DeleteTree(const char* directory);                   // 28
-    virtual void Slot2C();
+    virtual BOOL DeleteDrive(char letter);                            // 2c
     virtual DWORD FileSize(const char* path);                         // 30
     virtual DWORD FreeBlocks();                                       // 34
     virtual DWORD TotalBlocks();                                      // 38
     virtual char Drive();                                             // 3c
-    virtual void Slot40();
+    virtual void SetDrive(char letter);                               // 40
     virtual BOOL Exists(const char* path);                            // 44
     virtual void Fill(const char* directory, DWORD blocks);           // 48
     virtual HRESULT FragmentStart();                                  // 4c
@@ -40,17 +46,36 @@ public:
     virtual HRESULT FragmentFile(const char* directory, const char* name);  // 58
     virtual DWORD Map(char letter, const char* device);               // 5c
     virtual DWORD Unmap(char letter);                                 // 60
-    virtual void Slot64();
-    virtual void Slot68();
-    virtual void Slot6C();
+    virtual HRESULT CopyName(wchar_t* name, int size);                // 64
+    virtual const wchar_t* Label();                                   // 68
+    virtual void ReadSaves();                                         // 6c
     virtual HRESULT UnmountTitle();                                   // 70
-    virtual void Slot74();
-    virtual void Slot78();
+    virtual HRESULT MountTitleId(DWORD titleId);                      // 74
+    virtual HRESULT MountTitleWide(const wchar_t* titleId);           // 78
     virtual HRESULT MountTitle(const char* titleId);                  // 7c
     virtual void SetCancelled(int cancelled);                         // 80
     virtual int Cancelled();                                          // 84
     virtual void SetCancelCheck(CancelCheck check, void* context);    // 88
 
+    void* DeletingDestructor(unsigned flags) XS_REPLACE(0009db54);
+    void Destruct() XS_REPLACE(0009c7a9);
+    HRESULT CopyImagesBody(const char* directory, BOOL title, BOOL save) XS_REPLACE(0009cb51);
+    HRESULT WriteTitleMetaBody(const char* directory, const wchar_t* title,
+                               const wchar_t* language, const wchar_t* skip,
+                               BOOL tagged) XS_REPLACE(0009c811);
+    HRESULT CreateTitleBody(char drive, const char* folder, const wchar_t* title,
+                            BOOL tagged) XS_REPLACE(0009cabe);
+    HRESULT CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
+                           const SYSTEMTIME* time, const char* image,
+                           BOOL noCopy) XS_REPLACE(0009cc1a);
+    void CopyTreeBody(const char* from, const char* to) XS_REPLACE(0009d0ce);
+    BOOL ClearStartBody(void* device) XS_REPLACE(0009cd6d);
+    BOOL DeleteDriveBody(char letter) XS_REPLACE(0009c7cd);
+    char DriveBody() XS_REPLACE(0001208e);
+    void SetDriveBody(char letter) XS_REPLACE(0009c0ed);
+    HRESULT CopyNameBody(wchar_t* name, int size) XS_REPLACE(0009d8a5);
+    const wchar_t* LabelBody() XS_REPLACE(00018240);
+    void ReadSavesBody() XS_REPLACE(0009d8e7);
     HRESULT ResizeBody(const char* path, LONGLONG change) XS_REPLACE(0009cfca);
     HRESULT CreateEmptyBody(const char* path) XS_REPLACE(0009d6c8);
     HRESULT CreateSizedBody(const char* path, LONGLONG size) XS_REPLACE(0009cf6f);
@@ -78,7 +103,7 @@ public:
 
     wchar_t* m_name;              // 04
     char m_letter;                // 08
-    BYTE m_saves[0x1c];           // 0c
+    SaveList<SaveTitle> m_saves;  // 0c  the saved games, by title
     CRITICAL_SECTION m_lock;      // 28
     int m_cancelled;              // 44
     CancelCheck m_cancelCheck;    // 48
@@ -93,10 +118,27 @@ static_assert(sizeof(CStorage) == 0x50);
 extern "C" BYTE g_hardDisk[] XS_ORIGINAL(001c5d28);
 inline CStorage* HardDisk() { return reinterpret_cast<CStorage*>(g_hardDisk); }
 
+// The hard disk: the object has the letter of its second mapping after it.
+class CHardDisk : public CStorage {
+public:
+    void* DeletingDestructor(unsigned flags) XS_REPLACE(0009c75b);
+    void Destruct() XS_REPLACE(0009c14b);
+    HRESULT MountTitleIdBody(DWORD titleId) XS_REPLACE(0009c586);
+    HRESULT MountTitleWideBody(const wchar_t* titleId) XS_REPLACE(0009c460);
+    // As CStorage::CreateSaveBody, with U: standing for the drive.
+    HRESULT CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
+                           const SYSTEMTIME* time, const char* image,
+                           BOOL noCopy) XS_REPLACE(0009c51a);
+
+    char m_secondLetter;          // 50
+};
+
 // A memory unit in a controller. The console keeps eight of these, one for
 // each port and slot.
 class CMemoryUnit : public CStorage {
 public:
+    void* DeletingDestructor(unsigned flags) XS_REPLACE(0009e09e);
+    void Destruct() XS_REPLACE(0009ddc1);
     HRESULT Unmount() XS_REPLACE(0009dde4);
     HRESULT ReadName() XS_REPLACE(0009de2b);
     HRESULT ReadNameAfterMount() XS_REPLACE(0009e03f);

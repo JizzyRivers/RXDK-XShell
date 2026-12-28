@@ -9,6 +9,7 @@
 #include "strings.h"
 #include "saved_settings.h"
 #include "variables.h"
+#include "vtables.h"
 
 extern "C" void XS_THISCALL SetNumberCaption(CIntegerValue*,
                                              const wchar_t*) XS_REPLACE(0001474a);
@@ -24,7 +25,6 @@ extern "C" char g_driveListDescription[] XS_ORIGINAL(001ae694);
 extern "C" char g_titleListDescription[] XS_ORIGINAL(001ae7bc);
 extern "C" char TypeDriveList[] XS_ORIGINAL(001a7664);
 extern "C" char TypeTitleList[] XS_ORIGINAL(001a7694);
-extern "C" void* const CCertToolsMenuScreen_vtable[] XS_ORIGINAL(0007b594);
 
 class CCertToolsMenuScreen : public CStdMenuScreen {
 public:

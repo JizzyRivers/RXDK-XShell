@@ -7,6 +7,7 @@
 #include "accounts.h"
 #include "menu.h"
 #include "variables.h"
+#include "tables.h"
 
 // Private calls in RXDK's XOnline and XNet libraries.
 extern "C" HRESULT WINAPI _XOnlineGetUsersFromHD(void* users, DWORD* count);
@@ -43,24 +44,6 @@ extern "C" unsigned XsTime(void* result) XS_ORIGINAL(00093887);
 extern "C" int FormatUnbounded(wchar_t* to, const wchar_t* format, ...) XS_ORIGINAL(00092dd0);
 extern "C" int FormatBounded(wchar_t* to, size_t count, const wchar_t* format,
                              ...) __asm__("__snwprintf");
-
-struct LiveError {
-    HRESULT m_code;
-    const wchar_t* m_name;  // after "XONLINE_E_"
-};
-extern "C" const LiveError g_liveErrors[] XS_ORIGINAL(001bd0a0);
-
-struct Cluster {
-    DWORD m_key;
-    DWORD m_string;
-};
-extern "C" const Cluster g_clusters[] XS_ORIGINAL(001bcfb8);
-
-struct Country {
-    DWORD m_id;
-    DWORD m_code;
-};
-extern "C" const Country g_countries[] XS_ORIGINAL(001bcfe0);
 
 namespace {
 

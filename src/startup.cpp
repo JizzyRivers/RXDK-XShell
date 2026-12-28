@@ -21,14 +21,13 @@
 #include "saved_settings.h"
 #include "sounds.h"
 #include "variables.h"
+#include "tables.h"
 
 extern "C" DWORD WINAPI XWriteTitleInfoAndRebootA(const char* title, const char* drive,
                                                   DWORD dataType, DWORD titleId,
                                                   void* data);
 
 extern "C" CXboxConfig g_config XS_ORIGINAL(001c5908);
-extern "C" const DWORD g_unitBits[] XS_ORIGINAL(001bc750);
-extern "C" const DWORD g_unitChangeBits[] XS_ORIGINAL(001bdd88);
 extern "C" char g_shutdownState[] XS_ORIGINAL(001c60c0);  // the program list's screen
 
 extern "C" DWORD g_direct3dFlag XS_ORIGINAL(001263c8);
@@ -270,12 +269,12 @@ extern "C" void UpdateMemoryUnits()
     if (!g_unitsChanged)
         return;
     for (int i = 0; i < kMemoryUnits; ++i) {
-        if (removed & g_unitChangeBits[i]) {
-            g_insertedUnits &= ~g_unitChangeBits[i];
+        if (removed & g_unitBits[i]) {
+            g_insertedUnits &= ~g_unitBits[i];
             MemoryUnits()[i].Unmount();
         }
-        if (inserted & g_unitChangeBits[i]) {
-            g_insertedUnits |= g_unitChangeBits[i];
+        if (inserted & g_unitBits[i]) {
+            g_insertedUnits |= g_unitBits[i];
             MemoryUnits()[i].Mount(0);
         }
     }
@@ -685,7 +684,7 @@ extern "C" HRESULT Initialise()
         MemoryUnits()[i].SetPosition(unitName, i / 2, i % 2);
     g_insertedUnits = XGetDevices(XDEVICE_TYPE_MEMORY_UNIT);
     for (int i = 0; i < kMemoryUnits; ++i) {
-        if (g_insertedUnits & g_unitChangeBits[i])
+        if (g_insertedUnits & g_unitBits[i])
             MemoryUnits()[i].Mount(0);
     }
     g_config.CheckKeyAndReload();

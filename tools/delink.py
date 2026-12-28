@@ -630,7 +630,7 @@ def main(xdk_dir, rxdk_dir, carry=()):
             if kind == REL32:
                 value = (value + origin + off + 4) & 0xFFFFFFFF
             found = section_of(value)
-            if found and found[0] in BLOBS:
+            if found:
                 reaching.append((value, origin + off if origin else 0, name))
     (A / "data_refs.tsv").write_text(
         "".join(f"{value:08x}\t{at:08x}\t{name}\n" for value, at, name in sorted(reaching)),

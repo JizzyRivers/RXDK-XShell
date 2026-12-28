@@ -148,6 +148,7 @@ it can be used for comparison.
 | `CCertToolsMenuScreen` | `src/cert_tools.cpp` | 17 |
 | `CCertTools`, the work behind each certification command | `src/cert_work.cpp` | 20 |
 | `CStorage`: files, drive letters, disk filling and fragmenting | `src/storage.cpp` | 23 |
+| The list of saved games on a drive | `src/save_list.cpp` | |
 | `CMemoryUnit`: mounting, naming and formatting memory units | `src/memory_unit.cpp` | 18 |
 | The memory unit tools' screen and pop-ups | `src/memory_screens.cpp` | 33 |
 | `CVirtualKeyboard`, the on-screen keyboard | `src/keyboard.cpp` | 23 |
@@ -188,12 +189,19 @@ it can be used for comparison.
 | The global objects made before `main` | `src/globals.cpp` | |
 | Start-up, the main loop, controller polling, dimming and the display mode | `src/startup.cpp` | 26 |
 
-All of XShell's own functions are now written: no original XShell function is
-still reached. What comes from the console's binary is data (control
-descriptions, virtual tables, the memory of the global objects) and library code.
+What comes from the console's binary is data (control descriptions, type
+information, the memory of the global objects), library code, and fourteen
+`this`-adjusting jumps and the pure-call handler that `src/vtables.cpp` marks
+`XS_ORIGINAL`.
+The virtual tables are in `src/vtables.cpp`, and `python tools/test_vtables.py`
+checks every slot against the console's. Several storage methods are reached only
+through those tables, and no button press runs them: `python tools/test_storage.py
+<work dir>` calls them in xemu on both builds and compares the results.
 The plain variables are defined in `src/variables.cpp`: `delink.py` stops if
 anything left in the console's code or data still reads one, and
-`python tools/test_variables.py` checks them after a relink.
+`python tools/test_variables.py` checks them after a relink. The plain constant
+tables and strings are in `src/tables.cpp`, and `python tools/test_tables.py`
+compares each with the console's.
 Making an account, dropping subscriptions, testing an account and
 setting its status still call the console's library code: RXDK's library does
 not have them. Signing on is RXDK's.
@@ -321,7 +329,7 @@ Rules learned so far:
 | Purpose | Scripts |
 |---|---|
 | Build | `prepare.py`, `delink.py`, `match_symbols.py`, `relink.sh`, `relink_rxdk.sh`, `rxdk_shims.c`, `imagebuild.json` |
-| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py`, `test_variables.py` |
+| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py`, `test_variables.py`, `test_tables.py`, `test_vtables.py`, `test_storage.py` |
 | Debug a hang or fault | `xemu_sample.py`, `xemu_fault.py`, `xemu_step.py`, `drill.py`, `calls_of.py` |
 | Study the binary | `xbe2pe.py`, `ExportFunctions.java`, `ExportRefs.java`, `ExportDecomp.java`, `make_names.py`, `split_shell.py`, `classes.py`, `vtables.py`, `measure.py`, `summarize.py`, `name_functions.py`, `gaps.py` |
 

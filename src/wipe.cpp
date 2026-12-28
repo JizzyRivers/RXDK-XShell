@@ -14,10 +14,9 @@
 #include "program_list.h"
 #include "saved_settings.h"
 #include "wipe.h"
+#include "vtables.h"
 
 extern "C" char g_programList[] XS_ORIGINAL(001c60c0);
-extern "C" void* const CRestoreScreen_vtable[] XS_ORIGINAL(0007ce4c);
-extern "C" void* const CWipeScreen_vtable[] XS_ORIGINAL(0007cdf4);
 
 namespace {
 
@@ -179,7 +178,6 @@ void Ask(DWORD question)
 }
 
 }  // namespace
-
 
 // The two screens share everything but their question and what they do. Their
 // objects are the ordinary screen's three words.

@@ -1,7 +1,6 @@
 // CMenuScreen's shared methods, and CStdMenuScreen: a screen showing one list.
 #include "menu.h"
-
-extern "C" void* const CStdMenuScreen_vtable[] XS_ORIGINAL(0007b504);
+#include "vtables.h"
 
 HRESULT CMenuScreen::SetTitleBody(const wchar_t* title)
 {
@@ -189,3 +188,16 @@ void CStdMenuScreen::UpdateHighlightBody()
     RefreshBody();
     PlayMoveSound(g_sounds);
 }
+
+// Slots the console's screens share: no help line, and two that answer no.
+extern "C" void XS_THISCALL ScreenClearHelp(void*) XS_REPLACE(00012afe);
+extern "C" void XS_THISCALL ScreenClearHelp(void*)
+{
+    g_menuSystem->SetHelpText(nullptr, 0, 0xffccccb0);
+}
+
+extern "C" bool XS_THISCALL ScreenNo13(void*) XS_REPLACE(00012b1e);
+extern "C" bool XS_THISCALL ScreenNo13(void*) { return false; }
+
+extern "C" bool XS_THISCALL ScreenNo14(void*) XS_REPLACE(00012b21);
+extern "C" bool XS_THISCALL ScreenNo14(void*) { return false; }

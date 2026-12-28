@@ -7,25 +7,12 @@
 #include "storage.h"
 
 #include <string.h>
+#include "vtables.h"
 
 extern "C" char g_partitionEntryDescription[] XS_ORIGINAL(001ae5e0);
 extern "C" char g_titleEntryDescription[] XS_ORIGINAL(001ae708);
 extern "C" HRESULT XS_STDCALL CreateControl(void* context, const void* description,
                                             CCommonControl** created) XS_REPLACE(000a25b0);
-
-extern "C" void* const CPopupHandler_vtable[] XS_ORIGINAL(0007b564);
-extern "C" void* const CModalMessageControl_vtable[] XS_ORIGINAL(0007b624);
-extern "C" void* const CModalMessageHandler_vtable[] XS_ORIGINAL(0007b5f4);
-extern "C" void* const CProgressControl_vtable[] XS_ORIGINAL(0007bef4);
-extern "C" void* const CProgressHandler_vtable[] XS_ORIGINAL(0007bec4);
-extern "C" void* const CChooseUtilityPartition_vtable[] XS_ORIGINAL(0007b6cc);
-extern "C" void* const CChooseUtilityPartitionHandler_vtable[] XS_ORIGINAL(0007b698);
-extern "C" void* const CChooseSavedGameTitleDir_vtable[] XS_ORIGINAL(0007b774);
-extern "C" void* const CChooseSavedGameTitleDirHandler_vtable[] XS_ORIGINAL(0007b740);
-extern "C" void* const CSetUserAccountCtrl_vtable[] XS_ORIGINAL(0007bd1c);
-extern "C" void* const CSetUserAccountHandler_vtable[] XS_ORIGINAL(0007bce8);
-extern "C" void* const CChooseManageAccountCtrl_vtable[] XS_ORIGINAL(0007bdc4);
-extern "C" void* const CChooseManageAccountHandler_vtable[] XS_ORIGINAL(0007bd90);
 
 extern "C" char TypeModalMessage[] XS_ORIGINAL(001a7700);
 extern "C" char TypeProgressControl[] XS_ORIGINAL(001bc728);

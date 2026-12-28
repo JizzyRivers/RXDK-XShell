@@ -1,10 +1,9 @@
 // CMenuSystem: turns gamepad state into button presses with auto-repeat, and
 // keeps the current screen and the stack of pop-ups over it.
 #include "menu.h"
+#include "tables.h"
+#include "vtables.h"
 
-extern "C" void* const CMenuSystem_vtable[] XS_ORIGINAL(0007be9c);
-extern "C" const wchar_t EmptyTitle[] XS_ORIGINAL(001d3e28);  // L"ERROR"
-extern "C" const wchar_t NarrowFormat[] XS_ORIGINAL(001d3e38);  // L"%hs"
 extern "C" int FormatWide(wchar_t* to, size_t count, const wchar_t* format, ...) __asm__("__snwprintf");
 
 CMenuSystem* CMenuSystem::Construct(LONG width, LONG height)
@@ -276,7 +275,7 @@ int CMenuSystem::Query5()
 const wchar_t* CMenuSystem::Title()
 {
     m_titleStale = false;
-    return m_screen ? m_screen->Title() : EmptyTitle;
+    return m_screen ? m_screen->Title() : g_emptyTitle;
 }
 
 void CMenuSystem::SetHelpText(const wchar_t* text, BYTE flag, DWORD colour)
@@ -298,7 +297,7 @@ void CMenuSystem::SetHelpTextNarrow(const char* text, BYTE flag, DWORD colour)
     if (!text) {
         m_help[0] = 0;
     } else {
-        FormatWide(m_help, 0x105, NarrowFormat, text);
+        FormatWide(m_help, 0x105, g_narrowFormat, text);
         m_help[0x104] = 0;
     }
     m_helpFlag = flag;

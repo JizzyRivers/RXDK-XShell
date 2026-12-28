@@ -1,9 +1,7 @@
 // CSubMenuItem, the menu entry that opens another screen, and the default
 // behaviour every menu item inherits.
 #include "menu.h"
-
-extern "C" void* const CSubMenuItem_vtable[] XS_ORIGINAL(0007c66c);
-extern "C" void* const CSubMenuItem_item_vtable[] XS_ORIGINAL(0007c654);
+#include "vtables.h"
 
 void CMenuItem::HighlightedBody()
 {

@@ -20,13 +20,10 @@
 #include "value_popups.h"
 #include "saved_settings.h"
 #include "variables.h"
+#include "tables.h"
+#include "vtables.h"
 
 // -- still original ----------------------------------------------------------
-
-extern "C" void* const CLiveToolsClearConfig_vtable[] XS_ORIGINAL(0007bb84);
-extern "C" void* const CLiveToolsCreateAccount_vtable[] XS_ORIGINAL(0007bbdc);
-extern "C" void* const CLiveToolsManageAccounts_vtable[] XS_ORIGINAL(0007bc34);
-extern "C" void* const CLiveToolsDeleteAllAccounts_vtable[] XS_ORIGINAL(0007bc94);
 
 extern "C" char g_entryDescription[] XS_ORIGINAL(001af78c);
 extern "C" char g_chooserDescription[] XS_ORIGINAL(001acdcc);
@@ -39,10 +36,8 @@ extern "C" char g_shutdownMessage[] XS_ORIGINAL(001ae56c);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
 extern "C" char TypeUnitChooser[] XS_ORIGINAL(001bc63c);
 extern "C" char TypeSetUserAccountCtrl[] XS_ORIGINAL(001bc664);
-extern "C" const DWORD g_copyUnitBits[] XS_ORIGINAL(001bc554);
 
 extern "C" DWORD g_accountsStale XS_ORIGINAL(001c5034);
-extern "C" const wchar_t g_dateFormat[] XS_ORIGINAL(001d3df0);
 
 extern "C" void XS_THISCALL DestructStringValue(void* value) XS_REPLACE(0001a263);
 extern "C" int ShutDown() XS_REPLACE(0002b7eb);
@@ -322,7 +317,7 @@ int XS_STDCALL CLiveToolsDeleteAllAccounts::Delete(void*, void*)
     }
     for (int i = 0; i < kMemoryUnits; ++i) {
         CMemoryUnit& unit = MemoryUnits()[i];
-        if (!(g_insertedUnits & g_copyUnitBits[i]) || !unit.m_formatted || !unit.m_mounted)
+        if (!(g_insertedUnits & g_unitBits[i]) || !unit.m_formatted || !unit.m_mounted)
             continue;
         XONLINE_USER user;
         BOOL found = FALSE;
@@ -953,7 +948,7 @@ void CLiveToolsManageAccounts::HandleInputBody(void*, DWORD b)
     if (!g_accountsStale)
         return;
     if (b & 0x80000000) {
-        if (!m_selectedOnDisk && !(g_copyUnitBits[m_selectedIndex] & g_insertedUnits))
+        if (!m_selectedOnDisk && !(g_unitBits[m_selectedIndex] & g_insertedUnits))
             g_menuSystem->DismissPopup(kUnitGone);
     } else {
         Populate();
@@ -1077,7 +1072,7 @@ void CLiveToolsManageAccounts::Populate()
         BOOL found = FALSE;
         CTextControl* entry = ControlAs<CTextControl>(m_menu->FindChild(m_unitBase + i, 1),
                                                       TypeTextControl);
-        if ((g_copyUnitBits[i] & g_insertedUnits) && unit.m_formatted) {
+        if ((g_unitBits[i] & g_insertedUnits) && unit.m_formatted) {
             if (FAILED(ReadUserOnUnit(unit.m_port, unit.m_slot, &m_unitUsers[i], &found)))
                 found = FALSE;
         }

@@ -2,8 +2,7 @@
 #include <string.h>
 
 #include "grid.h"
-
-extern "C" void* const CGridControl_vtable[] XS_ORIGINAL(0007f46c);
+#include "vtables.h"
 
 extern "C" void* xs_new_array(size_t size) __asm__("??_U@YAPAXI@Z");
 extern "C" void xs_delete_array(void* memory) __asm__("??_V@YAXPAX@Z");

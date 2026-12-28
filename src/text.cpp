@@ -8,9 +8,7 @@
 #include "strings.h"
 #include "dialogs.h"
 #include "font_cache.h"
-
-extern "C" void* const CTextControl_vtable[] XS_ORIGINAL(0007f3b4);
-
+#include "vtables.h"
 
 namespace {
 

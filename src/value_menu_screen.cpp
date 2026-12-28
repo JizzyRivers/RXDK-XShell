@@ -1,13 +1,12 @@
 // CValueMenuScreen: a screen that shows the pop-up for changing one setting,
 // in place of a list. It has no destructor.
 #include "dialogs.h"
+#include "vtables.h"
 
 class CValueItemPopup : public CPopupHandler {
 public:
     virtual void HandleInput(void* a, DWORD b);  // 7
 };
-
-extern "C" void* const CValueMenuScreen_vtable[] XS_ORIGINAL(0007cbbc);
 
 class CValueMenuScreen : public CMenuScreen {
 public:

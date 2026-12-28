@@ -8,11 +8,7 @@
 #include "images.h"
 #include "program_list.h"
 #include "xbe_file.h"
-
-extern "C" void* const CImageControl_vtable[] XS_ORIGINAL(0007f4cc);
-extern "C" void* const CBitmapControl_vtable[] XS_ORIGINAL(0007f514);
-extern "C" void* const CTitleImageControl_vtable[] XS_ORIGINAL(0007f55c);
-extern "C" void* const CTextureImageControl_vtable[] XS_ORIGINAL(0007f5a4);
+#include "vtables.h"
 
 // Reads a named section of an executable into memory from new[].
 

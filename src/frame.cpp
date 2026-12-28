@@ -4,8 +4,7 @@
 #include <xtl.h>
 
 #include "frame.h"
-
-extern "C" void* const CFrameControl_vtable[] XS_ORIGINAL(0007f5ec);
+#include "vtables.h"
 
 namespace {
 

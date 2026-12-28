@@ -1,8 +1,7 @@
 // CCompositeControl: a control with a linked list of child controls.
 #include "dialogs.h"
 #include "menu.h"
-
-extern "C" void* const CCompositeControl_vtable[] XS_ORIGINAL(0007b43c);
+#include "vtables.h"
 
 // The list of controls to make, if `size` says it is one.
 extern "C" const ControlList* XS_STDCALL FindControlList(void* a, void* b) XS_REPLACE(000a8b60);
