@@ -1,0 +1,22 @@
+# Files from the console and anything derived from them: keep private.
+original/
+analysis/
+# An early experiment and build output, both derived from the console binary.
+# (src/, the reconstructed source, is committed.)
+pilot/
+out/
+# sounds/, xlaunch.ini and media/ hold the assets XShell loads: committed,
+# except these, which nothing in XShell names.
+media/tahoma.ttf
+media/XBOX_BD.TTF
+media/XBOX_RG.TTF
+media/locale.strings
+# Local only.
+__pycache__/
+attic/
+TIDY_PLAN.md
+*.bak
+*.xbe
+*.iso
+*.lib
+*.obj

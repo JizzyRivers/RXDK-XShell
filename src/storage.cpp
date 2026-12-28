@@ -1,0 +1,456 @@
+// CStorage: the file work behind the certification commands, written from the
+// console's binary.
+#include <stdio.h>
+#include <string.h>
+
+#include "menu.h"
+#include "storage.h"
+#include "soundtrack_db.h"
+
+namespace {
+
+const DWORD kBlockShift = 14;               // 16 KB
+const DWORD kBlocksPerFile = 0x3ffff;       // the largest fill file, under 4 GB
+const int kSkipLimit = 0x1000;              // names already taken
+const DWORD kFragmentFolderFiles = 2000;
+const DWORD kMoveFlags = 0xb;               // replace, copy if needed, write through
+const char kFragmentDirectory[] = "c:\\devkit\\xdk_frag_files";
+const char kFillFile[] = "c:\\devkit\\xdk_frag_files\\xdk_fill_file.xdk";
+
+struct KernelString {
+    USHORT length;
+    USHORT maximum;
+    char* buffer;
+};
+
+struct Name {
+    Name* next;
+    char* text;
+};
+
+bool EndsInSlash(const char* path) { return path[strlen(path) - 1] == '\\'; }
+
+}  // namespace
+
+// Which fragment file comes next, up to 2000.
+extern "C" DWORD g_fragmentNumber XS_ORIGINAL(001c9860);
+
+extern "C" void(XS_STDCALL* KernelInitString)(KernelString*, const char*)
+    __asm__("__imp__RtlInitAnsiString@8");
+extern "C" LONG(XS_STDCALL* KernelCreateLink)(KernelString*, KernelString*)
+    __asm__("__imp__IoCreateSymbolicLink@8");
+extern "C" LONG(XS_STDCALL* KernelDeleteLink)(KernelString*)
+    __asm__("__imp__IoDeleteSymbolicLink@4");
+extern "C" DWORD(XS_STDCALL* KernelToWin32Error)(LONG)
+    __asm__("__imp__RtlNtStatusToDosError@4");
+
+
+// Maps \??\<letter>: onto a device path.
+DWORD CStorage::MapBody(char letter, const char* device)
+{
+    char link[20] = {};
+    sprintf(link, "\\??\\%c:", letter);
+    KernelString from, to;
+    KernelInitString(&from, link);
+    KernelInitString(&to, device);
+    return KernelToWin32Error(KernelCreateLink(&from, &to));
+}
+
+DWORD CStorage::UnmapBody(char letter)
+{
+    char link[20] = {};
+    sprintf(link, "\\??\\%c:", letter);
+    KernelString from;
+    KernelInitString(&from, link);
+    return KernelToWin32Error(KernelDeleteLink(&from));
+}
+
+// Makes the title's folder under UDATA and maps U: to it.
+HRESULT CStorage::MountTitleBody(const char* titleId)
+{
+    if (!titleId)
+        return E_INVALIDARG;
+    char path[0x105] = {};
+    _snprintf(path, 0x104, "%c:\\%hs", Drive(), titleId);
+    CreateDirectoryA(path, nullptr);
+
+    memset(path, 0, sizeof(path));
+    _snprintf(path, 0x104, "%hs\\%hs", "\\Device\\Harddisk0\\partition1\\udata", titleId);
+    Unmap('U');
+    return static_cast<LONG>(Map('U', path)) < 0 ? E_FAIL : S_OK;
+}
+
+// Puts the drive's own letter back on UDATA.
+HRESULT CStorage::UnmountTitleBody()
+{
+    Unmap(Drive());
+    Map(Drive(), "\\Device\\Harddisk0\\partition1\\udata");
+    return S_OK;
+}
+
+HRESULT CStorage::DiskSpace(DWORD* total, DWORD* free_)
+{
+    *total = 0;
+    *free_ = 0;
+    char root[8] = {};
+    sprintf(root, "%c:\\", Drive());
+    ULARGE_INTEGER available, size, unused;
+    if (!GetDiskFreeSpaceExA(root, &available, &size, &unused))
+        return E_FAIL;
+    *total = static_cast<DWORD>(size.QuadPart >> kBlockShift);
+    *free_ = static_cast<DWORD>(unused.QuadPart >> kBlockShift);
+    return S_OK;
+}
+
+DWORD CStorage::FreeBlocksBody()
+{
+    DWORD total, free_;
+    DiskSpace(&total, &free_);
+    return free_;
+}
+
+DWORD CStorage::TotalBlocksBody()
+{
+    DWORD total, free_;
+    DiskSpace(&total, &free_);
+    return total;
+}
+
+BOOL CStorage::ExistsBody(const char* path)
+{
+    if (!path)
+        return FALSE;
+    const HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return FALSE;
+    CloseHandle(file);
+    return TRUE;
+}
+
+// Returns the Win32 error, so that a full disk can be told apart.
+HRESULT CStorage::CreateEmptyBody(const char* path)
+{
+    if (!path)
+        return E_INVALIDARG;
+    const HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return GetLastError();
+    CloseHandle(file);
+    return S_OK;
+}
+
+HRESULT CStorage::CreateSizedBody(const char* path, LONGLONG size)
+{
+    if (!path)
+        return E_INVALIDARG;
+    const HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return E_FAIL;
+    LARGE_INTEGER end;
+    end.QuadPart = size;
+    SetFilePointerEx(file, end, nullptr, FILE_CURRENT);
+    SetEndOfFile(file);
+    CloseHandle(file);
+    return S_OK;
+}
+
+// Grows or shrinks a file.
+HRESULT CStorage::ResizeBody(const char* path, LONGLONG change)
+{
+    if (!path)
+        return E_INVALIDARG;
+    const HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return E_FAIL;
+    HRESULT result = S_OK;
+    LARGE_INTEGER size = {};
+    GetFileSizeEx(file, &size);
+    size.QuadPart += change;
+    if (!SetFilePointerEx(file, size, nullptr, FILE_BEGIN))
+        result = E_FAIL;
+    if (!SetEndOfFile(file))
+        result = E_FAIL;
+    CloseHandle(file);
+    return result;
+}
+
+DWORD CStorage::FileSizeBody(const char* path)
+{
+    if (!path)
+        return 0xFFFFFFFF;
+    const HANDLE file = CreateFileA(path, GENERIC_READ, 0, nullptr, OPEN_EXISTING,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return 0xFFFFFFFF;
+    const DWORD size = GetFileSize(file, nullptr);
+    CloseHandle(file);
+    return size;
+}
+
+// Fills `blocks` blocks with files of the largest size and then the rest,
+// stepping over names that are taken.
+void CStorage::FillBody(const char* directory, DWORD blocks)
+{
+    if (!directory || blocks > TotalBlocks())
+        return;
+    DWORD files = 0;
+    if (blocks > kBlocksPerFile) {
+        files = blocks / kBlocksPerFile;
+        blocks %= kBlocksPerFile;
+    }
+
+    char path[0x105] = {};
+    DWORD file = 0;
+    int skipped = 0;
+    auto name = [&]() {
+        _snprintf(path, 0x104, "%s%s%d.xdk", directory, "xdk_data_", file + skipped);
+    };
+    // False once too many names are taken.
+    auto find = [&]() {
+        while (Exists(path)) {
+            ++skipped;
+            name();
+            if (skipped == kSkipLimit)
+                return false;
+        }
+        return true;
+    };
+
+    for (; file < files; ++file) {
+        name();
+        if (!find())
+            return;
+        CreateSized(path, static_cast<LONGLONG>(kBlocksPerFile) << kBlockShift);
+    }
+    const DWORD rest = blocks << kBlockShift;
+    ++skipped;
+    name();
+    if (find())
+        CreateSized(path, rest);
+}
+
+// Deletes everything under `directory`, and the directory itself unless it is
+// a drive. Names starting with '.' are left.
+BOOL CStorage::DeleteTreeBody(const char* directory)
+{
+    char path[0x105] = {};
+    sprintf(path, "%s\\*.*", directory);
+    WIN32_FIND_DATAA entry;
+    const HANDLE search = FindFirstFileA(path, &entry);
+    if (search != INVALID_HANDLE_VALUE) {
+        do {
+            if (entry.cFileName[0] == '.')
+                continue;
+            _snprintf(path, 0x104, "%s\\%s", directory, entry.cFileName);
+            const BOOL deleted = (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                                     ? DeleteTree(path)
+                                     : DeleteFileA(path);
+            if (!deleted)
+                return FALSE;
+        } while (FindNextFileA(search, &entry));
+        CloseHandle(search);
+    } else {
+        GetLastError();
+    }
+    if (strlen(directory) == 2 && directory[1] == ':')
+        return TRUE;
+    return RemoveDirectoryA(directory) != 0;
+}
+
+// Divides the free space into 2000 files, ready to be given up a block at a
+// time.
+HRESULT CStorage::FragmentStartBody()
+{
+    DeleteTree(kFragmentDirectory);
+    CreateDirectoryA(kFragmentDirectory, nullptr);
+    const LONGLONG size = static_cast<DWORD>((FreeBlocks() / kFragmentFolderFiles) << kBlockShift);
+    for (DWORD i = 0; i < kFragmentFolderFiles && Cancelled() != 1; ++i) {
+        char path[0x105] = {};
+        _snprintf(path, 0x103, "%s\\%s%d.xdk", kFragmentDirectory, "xdk_file_", i);
+        CreateSized(path, size);
+    }
+    return S_OK;
+}
+
+// Fragments the files of `directory` and of each directory under it.
+HRESULT CStorage::FragmentFolderBody(const char* directory)
+{
+    if (!directory)
+        return E_INVALIDARG;
+    if (Cancelled() == 1)
+        return S_OK;
+    FragmentFiles(directory);
+
+    char pattern[0x105] = {};
+    _snprintf(pattern, 0x103, EndsInSlash(directory) ? "%s*" : "%s\\*", directory);
+    WIN32_FIND_DATAA entry = {};
+    const HANDLE search = FindFirstFileA(pattern, &entry);
+    if (search == INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_FILE_NOT_FOUND ? S_OK : E_FAIL;
+    do {
+        if (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            char child[0x105] = {};
+            _snprintf(child, 0x103, EndsInSlash(directory) ? "%s%s" : "%s\\%s", directory,
+                      entry.cFileName);
+            FragmentFolder(child);
+        }
+    } while (FindNextFileA(search, &entry) && !Cancelled());
+    CloseHandle(search);
+    return S_OK;
+}
+
+// The names are read first, as fragmenting a file moves it.
+HRESULT CStorage::FragmentFilesBody(const char* directory)
+{
+    if (!directory)
+        return E_INVALIDARG;
+    char pattern[0x105] = {};
+    _snprintf(pattern, 0x103, EndsInSlash(directory) ? "%s*" : "%s\\*", directory);
+
+    WIN32_FIND_DATAA entry = {};
+    const HANDLE search = FindFirstFileA(pattern, &entry);
+    if (search == INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_FILE_NOT_FOUND ? S_OK : E_FAIL;
+
+    Name* first = nullptr;
+    Name** end = &first;
+    do {
+        if (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            continue;
+        Name* name = static_cast<Name*>(xs_new(sizeof(Name)));
+        char* text = static_cast<char*>(xs_new(strlen(entry.cFileName) + 1));
+        if (!name || !text) {
+            xs_delete(name);
+            xs_delete(text);
+            continue;
+        }
+        strcpy(text, entry.cFileName);
+        name->next = nullptr;
+        name->text = text;
+        *end = name;
+        end = &name->next;
+    } while (FindNextFileA(search, &entry) && !Cancelled());
+    CloseHandle(search);
+
+    for (Name* name = first; name && !Cancelled(); name = name->next) {
+        if (FragmentFile(directory, name->text) == E_UNEXPECTED)
+            FragmentFile(directory, name->text);
+    }
+    while (first) {
+        Name* next = first->next;
+        xs_delete(first->text);
+        xs_delete(first);
+        first = next;
+    }
+    return S_OK;
+}
+
+// Fragments one file. It waits on the utility drive while the free space is
+// taken up, and is then copied back into blocks freed one at a time from the
+// 2000 files. E_UNEXPECTED means those ran out and were made again.
+HRESULT CStorage::FragmentFileBody(const char* directory, const char* name)
+{
+    if (!directory || !name)
+        return E_INVALIDARG;
+    DeleteTree("z:");
+
+    char source[0x104] = {};
+    char temporary[0x104] = {};
+    _snprintf(source, 0x103, EndsInSlash(directory) ? "%s%s" : "%s\\%s", directory, name);
+    _snprintf(temporary, 0x103, "z:\\%s", name);
+    if (!MoveFileExA(source, temporary, kMoveFlags))
+        return E_FAIL;
+    const DWORD size = FileSize(temporary);
+    if (size == 0xFFFFFFFF)
+        return E_FAIL;
+    CreateSized(kFillFile, static_cast<DWORD>(FreeBlocks() << kBlockShift));
+
+    const DWORD blocks = (size >> kBlockShift) + 1;
+    for (DWORD i = 0; i < blocks; ++i) {
+        char path[0x105] = {};
+        _snprintf(path, 0x103, "%s\\%s%d.xdk", kFragmentDirectory, "xdk_file_",
+                  g_fragmentNumber++);
+        if (g_fragmentNumber == kFragmentFolderFiles)
+            g_fragmentNumber = 0;
+        if (FAILED(Resize(path, -(1LL << kBlockShift)))) {
+            DeleteTree(kFragmentDirectory);
+            MoveFileExA(temporary, source, kMoveFlags);
+            FragmentStart();
+            g_fragmentNumber = 0;
+            return E_UNEXPECTED;
+        }
+    }
+    MoveFileExA(temporary, source, kMoveFlags);
+    DeleteFileA(kFillFile);
+    return S_OK;
+}
+
+void CStorage::SetCancelledBody(int cancelled)
+{
+    EnterCriticalSection(&m_lock);
+    m_cancelled = cancelled;
+    LeaveCriticalSection(&m_lock);
+}
+
+int CStorage::CancelledBody()
+{
+    if (m_cancelCheck)
+        return m_cancelCheck(m_cancelContext);
+    EnterCriticalSection(&m_lock);
+    const int cancelled = m_cancelled;
+    LeaveCriticalSection(&m_lock);
+    return cancelled;
+}
+
+void CStorage::SetCancelCheckBody(CancelCheck check, void* context)
+{
+    m_cancelCheck = check;
+    m_cancelContext = context;
+}
+
+HRESULT CStorage::RemoveSoundtracks()
+{
+    if (!OpenSoundtrackDatabase())
+        return E_FAIL;
+    HRESULT result = S_OK;
+    const DWORD count = SoundtrackCount();
+    if (count) {
+        UINT* ids = static_cast<UINT*>(xs_new(count * sizeof(UINT)));
+        CloseSoundtrackDatabase();
+        if (!ids)
+            return E_FAIL;
+        memset(ids, 0, count * sizeof(UINT));
+
+        XSOUNDTRACK_DATA data = {};
+        const HANDLE search = XFindFirstSoundtrack(&data);
+        if (search != INVALID_HANDLE_VALUE) {
+            DWORD found = 0;
+            do {
+                ids[found++] = data.uSoundtrackId;
+            } while (found < count && XFindNextSoundtrack(search, &data));
+            XFindClose(search);
+        }
+        if (!OpenSoundtrackDatabase()) {
+            result = E_FAIL;
+        } else {
+            for (DWORD i = 0; i < count; ++i)
+                DeleteSoundtrack(ids[i]);
+        }
+        xs_delete(ids);
+    }
+    CloseSoundtrackDatabase();
+    return result;
+}
+
+HRESULT CStorage::RemoveNicknames()
+{
+    char path[0x104] = {};
+    sprintf(path, "%c:\\%s", 'V', "NICKNAME.XBN");
+    if (!DeleteFileA(path) && GetLastError() != ERROR_FILE_NOT_FOUND)
+        return E_FAIL;
+    return S_OK;
+}
