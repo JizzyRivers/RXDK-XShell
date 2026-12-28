@@ -326,6 +326,18 @@ def source_addresses():
     return replaced, referred
 
 
+def moved_variables():
+    """(address, size, initial value, name) of each variable src/ now defines."""
+    out = []
+    for path in sorted((ROOT / "src").rglob("*.cpp")):
+        text = path.read_text(encoding="utf-8")
+        for name, addr, size in re.findall(r"^XS_MOVED\((\w+), ([0-9a-f]{8}), (\d+)\);", text, re.M):
+            given = re.search(rf"\b{name}(?:\[\w]*\])? = (\d+);", text)
+            out.append((int(addr, 16), int(size),
+                        int(given.group(1)) if given else 0, name))
+    return out
+
+
 def main(xdk_dir, rxdk_dir, carry=()):
     """Build the object; return code sections that placeholders still point into."""
     xdk = Path(xdk_dir)
@@ -608,6 +620,36 @@ def main(xdk_dir, rxdk_dir, carry=()):
         removed.append((list(parts).index(part) + 1, lo, hi))
         parts[part][3][:] = [r for r in parts[part][3] if not lo <= r[0] < hi]
     print(f"functions replaced by src/: {len(replaced)}")
+
+    # What still reaches the console's data: a global nothing here points into
+    # can be defined in src/ instead.
+    reaching = []
+    for name, (_, _, origin, relocs) in parts.items():
+        for off, _, kind in relocs:
+            value = struct.unpack_from("<I", expected[name], off)[0]
+            if kind == REL32:
+                value = (value + origin + off + 4) & 0xFFFFFFFF
+            found = section_of(value)
+            if found and found[0] in BLOBS:
+                reaching.append((value, origin + off if origin else 0, name))
+    (A / "data_refs.tsv").write_text(
+        "".join(f"{value:08x}\t{at:08x}\t{name}\n" for value, at, name in sorted(reaching)),
+        encoding="utf-8")
+
+    # A variable src/ defines must have no other reader of the console's copy.
+    moved = [] if "xboxkrnl.lib" in libs else moved_variables()
+    for start, size, initial, name in moved:
+        stale = [f"{at:08x} in {part}" for value, at, part in reaching if start <= value < start + size]
+        stale += [f"XS_ORIGINAL({va:08x})" for va in sorted(referred) if start <= va < start + size]
+        if stale:
+            raise SystemExit(f"{name} is defined in src/, but the console's copy is still used: "
+                             + ", ".join(stale[:5]))
+        _, lo, _ = section_of(start)
+        data = parts[BLOBS[section_of(start)[0]][0]][0]
+        if data[start - lo:start - lo + size] != initial.to_bytes(size, "little"):
+            raise SystemExit(f"{name} does not start with the same value in src/ as in the console's binary")
+        data[start - lo:start - lo + size] = b"\xcc" * size
+    print(f"variables moved to src/: {len(moved)}")
 
     # A library function that src/ names by address has to be the one the original
     # code calls. Where that is RXDK's rather than the carried copy (which has its

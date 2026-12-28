@@ -9,16 +9,14 @@
 #include "dialogs.h"
 #include "program_list.h"
 #include "saved_settings.h"
+#include "variables.h"
 
-
-extern "C" bool g_savedShowIcons XS_ORIGINAL(001c52ba);
 static const wchar_t* SavedLanguage() { return reinterpret_cast<const wchar_t*>(g_settings); }
 
 extern "C" const struct {
     DWORD language;
     DWORD stringId;
 } g_languages[9] XS_ORIGINAL(001bcb98);
-extern "C" bool g_randomSeeded XS_ORIGINAL(001c5498);
 extern "C" int XsRandom() XS_ORIGINAL(00093865);
 extern "C" void XsSeedRandom(unsigned seed) XS_ORIGINAL(00093858);
 extern "C" unsigned XsTime(void* result) XS_ORIGINAL(00093887);
@@ -442,7 +440,7 @@ bool CLauncherViewValue::SetBody(DWORD id)
     return true;
 }
 
-DWORD CLauncherViewValue::GetBody() { return g_savedShowIcons ? 0x1093 : 0x1092; }
+DWORD CLauncherViewValue::GetBody() { return SavedBlock()->noIconView ? 0x1093 : 0x1092; }
 
 // -- CGameRegionValue
 extern "C" void* const GameRegionValue_table[] XS_ORIGINAL(0007c890);

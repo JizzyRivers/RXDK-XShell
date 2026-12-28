@@ -6,6 +6,7 @@
 #include "menu.h"
 #include "storage.h"
 #include "soundtrack_db.h"
+#include "variables.h"
 
 namespace {
 
@@ -33,7 +34,6 @@ bool EndsInSlash(const char* path) { return path[strlen(path) - 1] == '\\'; }
 }  // namespace
 
 // Which fragment file comes next, up to 2000.
-extern "C" DWORD g_fragmentNumber XS_ORIGINAL(001c9860);
 
 extern "C" void(XS_STDCALL* KernelInitString)(KernelString*, const char*)
     __asm__("__imp__RtlInitAnsiString@8");
@@ -43,7 +43,6 @@ extern "C" LONG(XS_STDCALL* KernelDeleteLink)(KernelString*)
     __asm__("__imp__IoDeleteSymbolicLink@4");
 extern "C" DWORD(XS_STDCALL* KernelToWin32Error)(LONG)
     __asm__("__imp__RtlNtStatusToDosError@4");
-
 
 // Maps \??\<letter>: onto a device path.
 DWORD CStorage::MapBody(char letter, const char* device)

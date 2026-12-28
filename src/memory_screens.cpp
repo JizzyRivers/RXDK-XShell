@@ -7,14 +7,9 @@
 #include "storage.h"
 #include "accounts.h"
 #include "saved_settings.h"
+#include "variables.h"
 
-extern "C" DWORD g_insertedUnits XS_ORIGINAL(001c5794);
 extern "C" const DWORD g_unitBits[] XS_ORIGINAL(001bc750);
-extern "C" char g_unitsChanged XS_ORIGINAL(001bdd80);
-// The entries last chosen, kept with the settings.
-extern "C" DWORD g_lastAction XS_ORIGINAL(001c52b0);
-extern "C" DWORD g_lastUnit XS_ORIGINAL(001c52ac);
-
 
 extern "C" void XS_THISCALL DestructString(CStringValue* value) XS_REPLACE(0001a263);
 
@@ -403,7 +398,7 @@ void CUnitActions::Setup(DWORD unit)
         return;
 
     CMemoryUnit& chosen = MemoryUnits()[unit];
-    DWORD selected = g_lastAction;
+    DWORD selected = SavedBlock()->memoryUnitAction;
     if (!chosen.m_formatted) {
         selected = kFormat;
         for (DWORD id = kUnformat; id <= kCreateFile; ++id) {
@@ -483,7 +478,7 @@ void CMemoryUnitScreen::OnEnterBody()
     if (CreateControl(g_controlContext, g_blankDescription, &control) >= 0) {
         if (CUnitChooser* chooser = ControlAs<CUnitChooser>(control, TypeChooser)) {
             chooser->Setup(1, 0);
-            chooser->SelectEntry(g_lastUnit);
+            chooser->SelectEntry(SavedBlock()->memoryUnit);
             m_unit = 0xFFFFFFFF;
             if (g_menuSystem->ShowPopup(chooser->Handler(),
                                         reinterpret_cast<void*>(kChoosingUnit), nullptr, true))

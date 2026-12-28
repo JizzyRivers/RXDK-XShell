@@ -3,13 +3,13 @@
 #include "strings.h"
 #include "popups.h"
 #include "cache_partitions.h"
+#include "variables.h"
+#include "storage.h"
 
 #include <string.h>
 
 extern "C" char g_partitionEntryDescription[] XS_ORIGINAL(001ae5e0);
 extern "C" char g_titleEntryDescription[] XS_ORIGINAL(001ae708);
-// The drive the saved games are on.
-extern "C" char g_savedGameDrive XS_ORIGINAL(001c5d30);
 extern "C" HRESULT XS_STDCALL CreateControl(void* context, const void* description,
                                             CCommonControl** created) XS_REPLACE(000a25b0);
 
@@ -31,8 +31,6 @@ extern "C" char TypeModalMessage[] XS_ORIGINAL(001a7700);
 extern "C" char TypeProgressControl[] XS_ORIGINAL(001bc728);
 extern "C" char TypeGridControl[] XS_ORIGINAL(001bc43c);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
-
-
 
 // RXDK's _vsnwprintf, as delink.py's RXDK_CRT gives the original code.
 extern "C" int FormatWide(wchar_t* out, size_t count, const wchar_t* format,
@@ -397,7 +395,7 @@ CCommonControl* CChooseSavedGameTitleDir::AddEntry(DWORD titleId, CCommonControl
 void CChooseSavedGameTitleDir::Fill()
 {
     char pattern[] = "x:\\*";
-    pattern[0] = g_savedGameDrive;
+    pattern[0] = HardDisk()->m_letter;
     WIN32_FIND_DATAA found;
     HANDLE search = FindFirstFileA(pattern, &found);
     if (search == INVALID_HANDLE_VALUE)

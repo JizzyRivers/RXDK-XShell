@@ -3,6 +3,7 @@
 #include <xtl.h>
 
 #include "menu.h"
+#include "variables.h"
 
 namespace {
 
@@ -164,10 +165,6 @@ extern "C" void* XS_THISCALL ConstructEepromSum(void*) XS_REPLACE(000149bd);
 extern "C" void* XS_THISCALL ConstructFactorySum(void*) XS_REPLACE(000149f2);
 extern "C" void* XS_THISCALL ConstructUserSum(void*) XS_REPLACE(00014a27);
 extern "C" void* XS_THISCALL ConstructEncryptedSum(void*) XS_REPLACE(00014a5c);
-extern "C" void* g_eepromSumSetting XS_ORIGINAL(001c4d90);
-extern "C" void* g_factorySumSetting XS_ORIGINAL(001c4d8c);
-extern "C" void* g_userSumSetting XS_ORIGINAL(001c4d88);
-extern "C" void* g_encryptedSumSetting XS_ORIGINAL(001c4d84);
 
 extern "C" void CreateChecksumSettings() XS_REPLACE(00014a91);
 extern "C" void CreateChecksumSettings()

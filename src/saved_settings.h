@@ -45,6 +45,9 @@ inline CSavedSettings* AsSavedSettings(void* settings)
     return static_cast<CSavedSettings*>(settings);
 }
 
+extern "C" char g_settings[] XS_ORIGINAL(001c5050);
+inline CSavedSettings* SavedBlock() { return AsSavedSettings(g_settings); }
+
 static_assert(offsetof(CSavedSettings, selectedProgram) == 0x30);
 static_assert(offsetof(CSavedSettings, safeArea) == 0x258);
 static_assert(offsetof(CSavedSettings, memoryUnit) == 0x25c);

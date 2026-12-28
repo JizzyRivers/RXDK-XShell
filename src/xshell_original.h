@@ -9,5 +9,10 @@
 // A function or data item still in the original code or data.
 #define XS_ORIGINAL(address) __asm__("_xs_at_" #address)
 
+// A variable defined in src/ that the console's binary kept at `address`, `size`
+// bytes. tools/delink.py checks nothing left in the console's code or data
+// reaches it, and fills the old bytes with a trap value.
+#define XS_MOVED(name, address, size) static_assert(sizeof(name) == (size), #name)
+
 #define XS_THISCALL __attribute__((thiscall))
 #define XS_STDCALL __attribute__((stdcall))

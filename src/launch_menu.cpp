@@ -39,7 +39,7 @@ HRESULT CLaunchMenu::InitBody(void* context, const ControlDescription* descripti
     if (FAILED(hr))
         return hr;
 
-    m_sortOrder = g_sortSetting != 0;
+    m_sortOrder = SavedBlock()->expandedView != 0;
     void* memory = xs_new(sizeof(CTitleScanner));
     m_scanner = memory ? static_cast<CTitleScanner*>(memory)->Construct() : nullptr;
     m_scanner->Start(1000);
@@ -118,7 +118,7 @@ void CLaunchMenu::ApplySortOrder()
 
 void CLaunchMenu::LayoutList()
 {
-    const bool large = !g_compactList;
+    const bool large = !SavedBlock()->noIconView;
     for (CCommonControl* child = m_menu->FirstChild(); child; child = m_menu->NextChild(child)) {
         if (CProgramItem* item = ControlAs<CProgramItem>(child, TypeProgramItem))
             item->Layout(large);
@@ -140,7 +140,7 @@ void CLaunchMenu::LayoutList()
 
 void CLaunchMenu::OnEnterBody() { LayoutList(); }
 
-int CLaunchMenu::Slot15Body() { return g_compactList ? 2 : 1; }
+int CLaunchMenu::Slot15Body() { return SavedBlock()->noIconView ? 2 : 1; }
 
 // Holds the scanner off until the question has been answered or the files are
 // gone.

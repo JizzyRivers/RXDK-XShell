@@ -9,6 +9,8 @@
 
 #include "popups.h"
 #include "program_list.h"
+#include "variables.h"
+#include "saved_settings.h"
 
 static CProgramItem* Owner(CProgramItemEntry* entry)
 {
@@ -103,10 +105,10 @@ void CProgramItem::SetSelectedIcon(bool selected)
         return;
     if (selected) {
         if (g_saveIconSelected)
-            SetImage(image, g_saveIconSelected, g_saveIconSelectedWidth,
-                     g_saveIconSelectedHeight, 0, 0, 0);
+            SetImage(image, g_saveIconSelected, g_saveIconSelectedInfo.Width,
+                     g_saveIconSelectedInfo.Height, 0, 0, 0);
     } else if (g_saveIcon) {
-        SetImage(image, g_saveIcon, g_saveIconWidth, g_saveIconHeight, 0, 0, 0);
+        SetImage(image, g_saveIcon, g_saveIconInfo.Width, g_saveIconInfo.Height, 0, 0, 0);
     }
 }
 
@@ -155,9 +157,9 @@ HRESULT CProgramItem::SetOther(OtherInfo* other)
         text->SetText(other->name, 0);
     if (g_saveIcon) {
         if (void* image = ControlAs<CCommonControl>(FindChild(0x3EC, 5), TypeImage))
-            SetImage(image, g_saveIcon, g_saveIconWidth, g_saveIconHeight, 0, 0, 0);
+            SetImage(image, g_saveIcon, g_saveIconInfo.Width, g_saveIconInfo.Height, 0, 0, 0);
     }
-    Layout(!g_compactList);
+    Layout(!SavedBlock()->noIconView);
     return S_OK;
 }
 
@@ -169,10 +171,10 @@ HRESULT CProgramItem::SetTitle(TitleInfo* title)
         text->SetText(title->name, 0);
     if (void* image = ControlAs<CCommonControl>(FindChild(0x3EB, 5), TypeImage)) {
         SetImage(image, title->icon, 0x80, 0x80, reinterpret_cast<DWORD>(g_titleIconFrame),
-                 g_titleIconFrameWidth, g_titleIconFrameHeight);
+                 g_titleIconFrameInfo.Width, g_titleIconFrameInfo.Height);
     }
     SetSize(title->totalSize[0], title->totalSize[1]);
-    Layout(!g_compactList);
+    Layout(!SavedBlock()->noIconView);
     return S_OK;
 }
 
@@ -251,22 +253,13 @@ void CProgramItemEntry::HighlightedBody()
     free(path);
 }
 
-// The icons the program list draws, and what D3DX said about each.
-extern "C" IDirect3DDevice8* g_iconDevice XS_ORIGINAL(001c5798);
-extern "C" D3DXIMAGE_INFO g_iconInfo0 XS_ORIGINAL(001c540c);
-extern "C" D3DXIMAGE_INFO g_iconInfo1 XS_ORIGINAL(001c53f8);
-extern "C" D3DXIMAGE_INFO g_iconInfo2 XS_ORIGINAL(001c53e4);
-extern "C" IDirect3DTexture8* g_icon0 XS_ORIGINAL(001c5420);
-extern "C" IDirect3DTexture8* g_icon1 XS_ORIGINAL(001c5424);
-extern "C" IDirect3DTexture8* g_icon2 XS_ORIGINAL(001c5428);
-
 static HRESULT LoadIcon(DWORD nameId, D3DXIMAGE_INFO* info, IDirect3DTexture8** texture)
 {
     char path[0x105];
     _snprintf(path, sizeof(path) - 1, "%ls", LocalisedString(nameId));
     path[sizeof(path) - 1] = 0;
     return D3DXCreateTextureFromFileExA(
-        g_iconDevice, path, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8,
+        g_device, path, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8,
         static_cast<D3DPOOL>(0), D3DX_FILTER_NONE, D3DX_FILTER_NONE, 0, info, nullptr, texture);
 }
 
@@ -276,12 +269,12 @@ extern "C" HRESULT RegisterTextures()
 {
     if (FAILED(RegisterControl(0x65, CProgramItem::Create)))
         return E_FAIL;
-    if (FAILED(LoadIcon(0x2F, &g_iconInfo0, &g_icon0)))
-        g_icon0 = nullptr;
-    if (FAILED(LoadIcon(0x30, &g_iconInfo1, &g_icon1)))
-        g_icon1 = nullptr;
+    if (FAILED(LoadIcon(0x2F, &g_saveIconInfo, &g_saveIcon)))
+        g_saveIcon = nullptr;
+    if (FAILED(LoadIcon(0x30, &g_saveIconSelectedInfo, &g_saveIconSelected)))
+        g_saveIconSelected = nullptr;
     // As the console did: a failure here forgets the second icon, not this one.
-    if (FAILED(LoadIcon(0x32, &g_iconInfo2, &g_icon2)))
-        g_icon1 = nullptr;
+    if (FAILED(LoadIcon(0x32, &g_titleIconFrameInfo, &g_titleIconFrame)))
+        g_saveIconSelected = nullptr;
     return S_OK;
 }

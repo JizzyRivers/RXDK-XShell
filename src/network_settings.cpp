@@ -6,15 +6,7 @@
 #include "config.h"
 #include "keyboard.h"
 #include "settings.h"
-
-
-
-// What the console got from its automatic configuration.
-extern "C" DWORD g_leasedIp XS_ORIGINAL(001c538c);
-extern "C" DWORD g_leasedSubnet XS_ORIGINAL(001c5390);
-extern "C" DWORD g_leasedGateway XS_ORIGINAL(001c5394);
-extern "C" DWORD g_leasedDns1 XS_ORIGINAL(001c53a4);
-extern "C" DWORD g_leasedDns2 XS_ORIGINAL(001c53a8);
+#include "variables.h"
 
 // Start the network again with what has been saved.
 extern "C" void ReloadNetwork() XS_REPLACE(0001e647);
@@ -357,7 +349,7 @@ CTitleIpAddress* CTitleIpAddress::Construct()
 bool CTitleIpAddress::FormatBody(wchar_t* text, DWORD* count)
 {
     if (g_config.IsIpAutomatic()) {
-        g_config.FormatAddress(g_leasedIp, text, count);
+        g_config.FormatAddress(g_configStatus.ip, text, count);
         return true;
     }
     return g_config.GetIp(text, count);
@@ -399,7 +391,7 @@ CTitleSubnetMask* CTitleSubnetMask::Construct()
 bool CTitleSubnetMask::FormatBody(wchar_t* text, DWORD* count)
 {
     if (g_config.IsIpAutomatic()) {
-        g_config.FormatAddress(g_leasedSubnet, text, count);
+        g_config.FormatAddress(g_configStatus.subnetMask, text, count);
         return true;
     }
     return g_config.GetSubnet(text, count);
@@ -441,7 +433,7 @@ CTitleGateway* CTitleGateway::Construct()
 bool CTitleGateway::FormatBody(wchar_t* text, DWORD* count)
 {
     if (g_config.IsIpAutomatic()) {
-        g_config.FormatAddress(g_leasedGateway, text, count);
+        g_config.FormatAddress(g_configStatus.gateway, text, count);
         return true;
     }
     return g_config.GetGateway(text, count);
@@ -532,7 +524,7 @@ CTitlePrimaryDNS* CTitlePrimaryDNS::Construct()
 bool CTitlePrimaryDNS::FormatBody(wchar_t* text, DWORD* count)
 {
     if (g_config.IsDnsAutomatic()) {
-        g_config.FormatAddress(g_leasedDns1, text, count);
+        g_config.FormatAddress(g_configStatus.dns1, text, count);
         return true;
     }
     return g_config.GetDns1(text, count);
@@ -574,7 +566,7 @@ CTitleSecondaryDNS* CTitleSecondaryDNS::Construct()
 bool CTitleSecondaryDNS::FormatBody(wchar_t* text, DWORD* count)
 {
     if (g_config.IsDnsAutomatic()) {
-        g_config.FormatAddress(g_leasedDns2, text, count);
+        g_config.FormatAddress(g_configStatus.dns2, text, count);
         return true;
     }
     return g_config.GetDns2(text, count);
@@ -876,8 +868,6 @@ DWORD CTitleFactoryEA::StateBody() { return 1; }
 CPopupHandler* CTitleFactoryEA::HandlerBody() { return nullptr; }
 
 // Makes the debug and game network settings, in the order of their places.
-extern "C" CValueItem* g_networkSettings[20] XS_ORIGINAL(001c5338);
-
 static_assert(sizeof(CDebugMachineName) == 0x24);
 static_assert(sizeof(CDebugIpConfig) == 0x28);
 static_assert(sizeof(CDebugIpAddress) == 0x24);

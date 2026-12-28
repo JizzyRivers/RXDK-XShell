@@ -9,6 +9,7 @@
 #include "soundtrack_db.h"
 #include "accounts.h"
 #include "cache_partitions.h"
+#include "variables.h"
 
 namespace {
 
@@ -18,7 +19,6 @@ const DWORD kSignatureOffset = 0x24;
 const DWORD kSignatureSize = 0x48;  // the part of it that is searched for
 }  // namespace
 
-extern "C" CCertTools* g_certTools XS_ORIGINAL(001c4d94);
 extern "C" DWORD* const g_cachePartitionCount __asm__("__imp__HalDiskCachePartitionCount");
 
 namespace {

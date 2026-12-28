@@ -20,48 +20,22 @@
 #include "value_popups.h"
 #include "saved_settings.h"
 #include "sounds.h"
+#include "variables.h"
 
 extern "C" DWORD WINAPI XWriteTitleInfoAndRebootA(const char* title, const char* drive,
                                                   DWORD dataType, DWORD titleId,
                                                   void* data);
 
 extern "C" CXboxConfig g_config XS_ORIGINAL(001c5908);
-extern "C" DWORD g_insertedUnits XS_ORIGINAL(001c5794);
-extern "C" DWORD g_unitsChanged XS_ORIGINAL(001bdd80);
 extern "C" const DWORD g_unitBits[] XS_ORIGINAL(001bc750);
 extern "C" const DWORD g_unitChangeBits[] XS_ORIGINAL(001bdd88);
-extern "C" char g_certSettingA XS_ORIGINAL(001c52a8);
-extern "C" char g_certSettingB XS_ORIGINAL(001c52a9);
-extern "C" bool g_startupDone XS_ORIGINAL(001c52b8);
-extern "C" bool g_languageTried XS_ORIGINAL(001c62d1);
-extern "C" bool g_debugAddress XS_ORIGINAL(001c62d2);
 extern "C" char g_shutdownState[] XS_ORIGINAL(001c60c0);  // the program list's screen
 
-extern "C" IDirect3DDevice8* g_device XS_ORIGINAL(001c5798);
-extern "C" IDirectSound* g_directSound XS_ORIGINAL(001c579c);
-extern "C" BOOL g_onlineStarted XS_ORIGINAL(001c57a0);
-extern "C" BOOL g_dimmed XS_ORIGINAL(001c57ac);
-extern "C" DWORD g_linkStatus XS_ORIGINAL(001c57b0);
-extern "C" HANDLE g_pads[4] XS_ORIGINAL(001c57b4);
-extern "C" XINPUT_STATE g_padStates[4] XS_ORIGINAL(001c57c8);
-extern "C" const PadState* g_padPointers[4] XS_ORIGINAL(001c5820);
-extern "C" BYTE g_startupBytes[5] XS_ORIGINAL(001c578c);
 extern "C" DWORD g_direct3dFlag XS_ORIGINAL(001263c8);
 
 // The frame's buffers, the list of titles being looked for and other objects whose
 // classes are still the console's own.
 extern "C" char g_tasks[] XS_ORIGINAL(001bdda8);
-
-extern "C" CCommonControl* g_background XS_ORIGINAL(001c5788);
-extern "C" CCommonControl* g_otherBackground XS_ORIGINAL(001c5784);
-extern "C" CCommonControl* g_overlay XS_ORIGINAL(001c5780);
-extern "C" CCommonControl* g_otherOverlay XS_ORIGINAL(001c577c);
-extern "C" CTextControl* g_headingText XS_ORIGINAL(001c5764);
-extern "C" CTextControl* g_titleText XS_ORIGINAL(001c5760);
-extern "C" CTextControl* g_freeSpaceText XS_ORIGINAL(001c575c);
-extern "C" CTextControl* g_helpText XS_ORIGINAL(001c5758);
-extern "C" CTextControl* g_addressText XS_ORIGINAL(001c5754);
-extern "C" CTextControl* g_versionText XS_ORIGINAL(001c5750);
 
 extern "C" char g_backgroundDescription[] XS_ORIGINAL(001a7c6c);
 extern "C" char g_otherBackgroundDescription[] XS_ORIGINAL(001a7ca4);
@@ -453,7 +427,7 @@ extern "C" void XS_STDCALL StartupStep(int, void* context)
                     static_cast<int>(flags & ~kSayFirstRun), 0,
                     reinterpret_cast<int>(&StartupStep)))
         return;
-    g_startupDone = true;
+    SavedBlock()->restartOnLanguage = true;
 }
 
 extern "C" int ShutDown()
@@ -796,9 +770,9 @@ extern "C" int RunLauncher()
         }
         g_frame.End();
         SetAddressing(D3DTADDRESS_WRAP);
-        if (g_certSettingB)
+        if (SavedBlock()->hdtvSafeArea)
             DrawSafeArea(g_device, 90.0f, 0xFFFFFF00);
-        if (g_certSettingA)
+        if (SavedBlock()->safeArea)
             DrawSafeArea(g_device, 85.0f, 0xFFFFFFFF);
         D3DDevice_Swap(0);
     }

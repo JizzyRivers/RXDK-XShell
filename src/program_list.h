@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "dialogs.h"
+#include "variables.h"
 
 // The C++ library strings in the original objects. Text shorter than the
 // inline buffer is held in it.
@@ -277,20 +278,6 @@ static_assert(sizeof(CProgramItem) == 0x74);
 static_assert(offsetof(CTitleScanner, m_path) == 0x49);
 static_assert(offsetof(CTitleScanner, m_lock) == 0x150);
 static_assert(sizeof(CLaunchMenu) == 0x24);
-
-extern "C" BYTE g_sortSetting XS_ORIGINAL(001c52b9);
-extern "C" BYTE g_compactList XS_ORIGINAL(001c52ba);
-
-// Device textures made at start-up: the save icon, plain and highlighted.
-extern "C" void* g_saveIcon XS_ORIGINAL(001c5420);
-extern "C" DWORD g_saveIconWidth XS_ORIGINAL(001c540c);
-extern "C" DWORD g_saveIconHeight XS_ORIGINAL(001c5410);
-extern "C" void* g_saveIconSelected XS_ORIGINAL(001c5424);
-extern "C" DWORD g_saveIconSelectedWidth XS_ORIGINAL(001c53f8);
-extern "C" DWORD g_saveIconSelectedHeight XS_ORIGINAL(001c53fc);
-extern "C" void* g_titleIconFrame XS_ORIGINAL(001c5428);
-extern "C" DWORD g_titleIconFrameWidth XS_ORIGINAL(001c53e4);
-extern "C" DWORD g_titleIconFrameHeight XS_ORIGINAL(001c53e8);
 
 // Hands a texture image what to show; in images.cpp.
 void SetImage(void* image, void* texture, DWORD width, DWORD height, DWORD second,

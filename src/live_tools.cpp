@@ -19,6 +19,7 @@
 #include "wipe.h"
 #include "value_popups.h"
 #include "saved_settings.h"
+#include "variables.h"
 
 // -- still original ----------------------------------------------------------
 
@@ -40,12 +41,7 @@ extern "C" char TypeUnitChooser[] XS_ORIGINAL(001bc63c);
 extern "C" char TypeSetUserAccountCtrl[] XS_ORIGINAL(001bc664);
 extern "C" const DWORD g_copyUnitBits[] XS_ORIGINAL(001bc554);
 
-extern "C" DWORD g_insertedUnits XS_ORIGINAL(001c5794);
-extern "C" DWORD g_unitsChanged XS_ORIGINAL(001bdd80);
 extern "C" DWORD g_accountsStale XS_ORIGINAL(001c5034);
-extern "C" XONLINE_USER g_logonUsers[] XS_ORIGINAL(001c4e18);
-extern "C" const wchar_t g_savedAccountName[] XS_ORIGINAL(001c5288);
-extern "C" DWORD g_lastAccountOption XS_ORIGINAL(001c52b4);
 extern "C" const wchar_t g_dateFormat[] XS_ORIGINAL(001d3df0);
 
 extern "C" void XS_THISCALL DestructStringValue(void* value) XS_REPLACE(0001a263);
@@ -461,8 +457,8 @@ void CLiveToolsCreateAccount::OnEnterBody()
 
     m_name[0] = 0;
     const wchar_t* text = m_name;
-    if (g_savedAccountName[0])
-        text = g_savedAccountName;
+    if (SavedBlock()->lastGamertag[0])
+        text = SavedBlock()->lastGamertag;
     else if (FAILED(MakeWideAccountName(m_name)))
         m_name[0] = 0;
 
@@ -754,7 +750,7 @@ void CSetUserAccountCtrl::Show(XONLINE_USER* user, const AccountStatus* status)
     else
         FormatWideUnbounded(text, LocalisedString(0x1201), Gamertag(user));
     m_heading->SetText(text, 0);
-    SelectEntry(g_lastAccountOption);
+    SelectEntry(SavedBlock()->accountOption);
 }
 
 void CSetUserAccountHandler::RefreshBody()

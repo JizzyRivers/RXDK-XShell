@@ -191,6 +191,9 @@ it can be used for comparison.
 All of XShell's own functions are now written: no original XShell function is
 still reached. What comes from the console's binary is data (control
 descriptions, virtual tables, the memory of the global objects) and library code.
+The plain variables are defined in `src/variables.cpp`: `delink.py` stops if
+anything left in the console's code or data still reads one, and
+`python tools/test_variables.py` checks them after a relink.
 Making an account, dropping subscriptions, testing an account and
 setting its status still call the console's library code: RXDK's library does
 not have them. Signing on is RXDK's.
@@ -318,7 +321,7 @@ Rules learned so far:
 | Purpose | Scripts |
 |---|---|
 | Build | `prepare.py`, `delink.py`, `match_symbols.py`, `relink.sh`, `relink_rxdk.sh`, `rxdk_shims.c`, `imagebuild.json` |
-| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py` |
+| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py`, `test_variables.py` |
 | Debug a hang or fault | `xemu_sample.py`, `xemu_fault.py`, `xemu_step.py`, `drill.py`, `calls_of.py` |
 | Study the binary | `xbe2pe.py`, `ExportFunctions.java`, `ExportRefs.java`, `ExportDecomp.java`, `make_names.py`, `split_shell.py`, `classes.py`, `vtables.py`, `measure.py`, `summarize.py`, `name_functions.py`, `gaps.py` |
 

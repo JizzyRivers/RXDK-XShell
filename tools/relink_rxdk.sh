@@ -6,7 +6,10 @@ XDK=/d/Git/RXDK/POC/XDKSetup5849.17/XDK/xbox
 SDK=${RXDK_SDK_LIB:-C:/ProgramData/RXDK/sdk/lib}
 LLVM=C:/ProgramData/RXDK/llvm/xbox-windows-x64
 PYTHONPATH=tools python -c 'import prepare; prepare.check_sdk()'
-python tools/delink.py $XDK/lib $SDK xshell_rxdk.obj | grep -E 'RXDK names|static|placeholders|mismatched' | tail -4
+# Not piped straight to grep: a failure would be lost and the old object linked.
+python tools/delink.py $XDK/lib $SDK xshell_rxdk.obj > analysis/delink_rxdk.log 2>&1 ||
+    { tail -5 analysis/delink_rxdk.log; echo delink failed; exit 1; }
+grep -E 'RXDK names|static|variables|placeholders|mismatched' analysis/delink_rxdk.log | tail -5
 cd analysis
 export MSYS_NO_PATHCONV=1
 CC="$LLVM/bin/clang.exe"

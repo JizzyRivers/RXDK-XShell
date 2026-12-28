@@ -1,0 +1,98 @@
+// XShell's plain variables. The address after each is where the console's binary kept it:
+// tools/delink.py checks that nothing left in the console's code or data points there.
+#include "variables.h"
+
+#include "xshell_original.h"
+
+extern "C" {
+void* g_encryptedSumSetting;
+XS_MOVED(g_encryptedSumSetting, 001c4d84, 4);
+void* g_userSumSetting;
+XS_MOVED(g_userSumSetting, 001c4d88, 4);
+void* g_factorySumSetting;
+XS_MOVED(g_factorySumSetting, 001c4d8c, 4);
+void* g_eepromSumSetting;
+XS_MOVED(g_eepromSumSetting, 001c4d90, 4);
+CCertTools* g_certTools;
+XS_MOVED(g_certTools, 001c4d94, 4);
+XONLINE_USER g_logonUsers[XONLINE_MAX_LOGON_USERS];
+XS_MOVED(g_logonUsers, 001c4e18, 448);
+CValueItem* g_networkSettings[20];
+XS_MOVED(g_networkSettings, 001c5338, 80);
+NetConfigStatus g_configStatus;
+XS_MOVED(g_configStatus, 001c5388, 58);
+bool g_haveConfigStatus;
+XS_MOVED(g_haveConfigStatus, 001c53c2, 1);
+bool g_haveDebugAddress;
+XS_MOVED(g_haveDebugAddress, 001c53c3, 1);
+DWORD g_lastLinkStatus;
+XS_MOVED(g_lastLinkStatus, 001c53e0, 4);
+D3DXIMAGE_INFO g_titleIconFrameInfo;
+XS_MOVED(g_titleIconFrameInfo, 001c53e4, 20);
+D3DXIMAGE_INFO g_saveIconSelectedInfo;
+XS_MOVED(g_saveIconSelectedInfo, 001c53f8, 20);
+D3DXIMAGE_INFO g_saveIconInfo;
+XS_MOVED(g_saveIconInfo, 001c540c, 20);
+IDirect3DTexture8* g_saveIcon;
+XS_MOVED(g_saveIcon, 001c5420, 4);
+IDirect3DTexture8* g_saveIconSelected;
+XS_MOVED(g_saveIconSelected, 001c5424, 4);
+IDirect3DTexture8* g_titleIconFrame;
+XS_MOVED(g_titleIconFrame, 001c5428, 4);
+bool g_randomSeeded;
+XS_MOVED(g_randomSeeded, 001c5498, 1);
+XONLINETASK_HANDLE g_logonTask;
+XS_MOVED(g_logonTask, 001c54bc, 4);
+HANDLE g_logonEvent;
+XS_MOVED(g_logonEvent, 001c54c0, 4);
+wchar_t g_clusterName[324];
+XS_MOVED(g_clusterName, 001c54c8, 648);
+CTextControl* g_versionText;
+XS_MOVED(g_versionText, 001c5750, 4);
+CTextControl* g_addressText;
+XS_MOVED(g_addressText, 001c5754, 4);
+CTextControl* g_helpText;
+XS_MOVED(g_helpText, 001c5758, 4);
+CTextControl* g_freeSpaceText;
+XS_MOVED(g_freeSpaceText, 001c575c, 4);
+CTextControl* g_titleText;
+XS_MOVED(g_titleText, 001c5760, 4);
+CTextControl* g_headingText;
+XS_MOVED(g_headingText, 001c5764, 4);
+CCommonControl* g_otherOverlay;
+XS_MOVED(g_otherOverlay, 001c577c, 4);
+CCommonControl* g_overlay;
+XS_MOVED(g_overlay, 001c5780, 4);
+CCommonControl* g_otherBackground;
+XS_MOVED(g_otherBackground, 001c5784, 4);
+CCommonControl* g_background;
+XS_MOVED(g_background, 001c5788, 4);
+BYTE g_startupBytes[5];
+XS_MOVED(g_startupBytes, 001c578c, 5);
+DWORD g_insertedUnits;
+XS_MOVED(g_insertedUnits, 001c5794, 4);
+IDirect3DDevice8* g_device;
+XS_MOVED(g_device, 001c5798, 4);
+IDirectSound* g_directSound;
+XS_MOVED(g_directSound, 001c579c, 4);
+BOOL g_onlineStarted;
+XS_MOVED(g_onlineStarted, 001c57a0, 4);
+BOOL g_dimmed;
+XS_MOVED(g_dimmed, 001c57ac, 4);
+DWORD g_linkStatus;
+XS_MOVED(g_linkStatus, 001c57b0, 4);
+HANDLE g_pads[4];
+XS_MOVED(g_pads, 001c57b4, 16);
+XINPUT_STATE g_padStates[4];
+XS_MOVED(g_padStates, 001c57c8, 88);
+const PadState* g_padPointers[4];
+XS_MOVED(g_padPointers, 001c5820, 16);
+DWORD g_unitsChanged = 1;
+XS_MOVED(g_unitsChanged, 001bdd80, 4);
+bool g_languageTried;
+XS_MOVED(g_languageTried, 001c62d1, 1);
+bool g_debugAddress;
+XS_MOVED(g_debugAddress, 001c62d2, 1);
+DWORD g_fragmentNumber;
+XS_MOVED(g_fragmentNumber, 001c9860, 4);
+}

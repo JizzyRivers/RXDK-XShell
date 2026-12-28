@@ -50,6 +50,7 @@
     "src/string_table.cpp",
     "src/button_hints.cpp",
     "src/globals.cpp",
+        "src/variables.cpp",
     "src/startup.cpp"
   ],
   "additionalLibraries": [

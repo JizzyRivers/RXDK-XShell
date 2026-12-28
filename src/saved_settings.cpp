@@ -13,6 +13,7 @@
 #include "menu.h"
 #include "saved_settings.h"
 #include "settings.h"
+#include "variables.h"
 
 namespace {
 
@@ -240,21 +241,12 @@ extern "C" INT XS_STDCALL LoadNetworkParams(NetworkParams* params) XS_ORIGINAL(0
 extern "C" INT WINAPI XNetConfig(const NetworkParams* params, DWORD flags);
 extern "C" DWORD WINAPI XNetGetConfigStatus(void* status);
 
-// The menu entries whose values come from the network settings.
-extern "C" CValueItem* g_debugNetworkItems[] XS_ORIGINAL(001c5338);
-extern "C" CValueItem* g_networkItems[] XS_ORIGINAL(001c5350);
-
-extern "C" BYTE g_configStatus[0x3a] XS_ORIGINAL(001c5388);
-extern "C" bool g_haveConfigStatus XS_ORIGINAL(001c53c2);
-extern "C" bool g_haveDebugAddress XS_ORIGINAL(001c53c3);
-extern "C" DWORD g_lastLinkStatus XS_ORIGINAL(001c53e0);
-
 extern "C" void NetworkChanged() XS_REPLACE(0001e551);
 extern "C" void NetworkChanged()
 {
     for (int i = 0; i <= 13; ++i) {
         if (i != 4)
-            g_networkItems[i]->NotifyChanged();
+            g_networkSettings[6 + i]->NotifyChanged();
     }
 }
 
@@ -263,13 +255,13 @@ extern "C" void DebugNetworkChanged()
 {
     static const int order[] = {1, 0, 2, 3, 4};
     for (int i : order)
-        g_debugNetworkItems[i]->NotifyChanged();
+        g_networkSettings[i]->NotifyChanged();
 }
 
 extern "C" void ReloadNetwork() XS_REPLACE(0001e647);
 extern "C" void ReloadNetwork()
 {
-    memset(g_configStatus, 0, sizeof(g_configStatus));
+    memset(&g_configStatus, 0, sizeof(g_configStatus));
     NetworkParams params;
     memset(&params, 0, sizeof(params));
     LoadNetworkParams(&params);
@@ -303,7 +295,7 @@ extern "C" bool LinkStatusChanged()
     s_first = false;
     XNADDR address;
     if (!g_haveConfigStatus && XNetGetTitleXnAddr(&address)) {
-        XNetGetConfigStatus(g_configStatus);
+        XNetGetConfigStatus(&g_configStatus);
         g_haveConfigStatus = true;
         NetworkChanged();
         changed = true;

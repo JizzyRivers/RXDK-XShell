@@ -8,6 +8,7 @@
 #include "storage.h"
 #include "strings.h"
 #include "saved_settings.h"
+#include "variables.h"
 
 extern "C" void XS_THISCALL SetNumberCaption(CIntegerValue*,
                                              const wchar_t*) XS_REPLACE(0001474a);
@@ -18,8 +19,6 @@ extern "C" void XS_THISCALL SetNumberCaption(CIntegerValue* value, const wchar_t
     StringAssign(reinterpret_cast<XsString*>(object + 0x28), text);
     object[0x24] = 1;
 }
-extern "C" char g_certSettingA XS_ORIGINAL(001c52a8);
-extern "C" char g_certSettingB XS_ORIGINAL(001c52a9);
 extern "C" char g_emptyDescription[] XS_ORIGINAL(001acdcc);
 extern "C" char g_driveListDescription[] XS_ORIGINAL(001ae694);
 extern "C" char g_titleListDescription[] XS_ORIGINAL(001ae7bc);
@@ -192,10 +191,10 @@ bool CCertToolsMenuScreen::HandleButtonBody(int button)
                    nullptr);
         break;
     case 0x10F:
-        AsSavedSettings(g_settings)->SetSafeArea(!g_certSettingA);
+        AsSavedSettings(g_settings)->SetSafeArea(!SavedBlock()->safeArea);
         break;
     case 0x112:
-        AsSavedSettings(g_settings)->SetHdtvSafeArea(!g_certSettingB);
+        AsSavedSettings(g_settings)->SetHdtvSafeArea(!SavedBlock()->hdtvSafeArea);
         break;
     case 0x11E:
     case 0x130:
