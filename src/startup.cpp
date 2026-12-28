@@ -22,6 +22,7 @@
 #include "sounds.h"
 #include "variables.h"
 #include "tables.h"
+#include "descriptions.h"
 
 extern "C" DWORD WINAPI XWriteTitleInfoAndRebootA(const char* title, const char* drive,
                                                   DWORD dataType, DWORD titleId,
@@ -36,18 +37,6 @@ extern "C" DWORD g_direct3dFlag XS_ORIGINAL(001263c8);
 // classes are still the console's own.
 extern "C" char g_tasks[] XS_ORIGINAL(001bdda8);
 
-extern "C" char g_backgroundDescription[] XS_ORIGINAL(001a7c6c);
-extern "C" char g_otherBackgroundDescription[] XS_ORIGINAL(001a7ca4);
-extern "C" char g_overlayDescription[] XS_ORIGINAL(001a7cdc);
-extern "C" char g_otherOverlayDescription[] XS_ORIGINAL(001a7d14);
-extern "C" char g_headingDescription[] XS_ORIGINAL(001a7f0c);
-extern "C" char g_titleDescription[] XS_ORIGINAL(001a7f44);
-extern "C" char g_freeSpaceDescription[] XS_ORIGINAL(001a7f7c);
-extern "C" char g_helpDescription[] XS_ORIGINAL(001a7fec);
-extern "C" char g_addressDescription[] XS_ORIGINAL(001a8024);
-extern "C" char g_versionDescription[] XS_ORIGINAL(001a7fb4);
-extern "C" char g_programListDescription[] XS_ORIGINAL(001a8554);
-extern "C" ControlDescription g_keyboardDescription XS_ORIGINAL(001aae60);
 extern "C" char TypeTextControlInfo[] XS_ORIGINAL(001a76e0);
 extern "C" char TypeSwitchValue[] XS_ORIGINAL(001bcde8);
 extern "C" char TypeRegionValue[] XS_ORIGINAL(001bcd24);
@@ -196,7 +185,7 @@ void SetAddressing(DWORD mode)
     D3DDevice_SetTextureStageState(0, D3DTSS_ADDRESSV, mode);
 }
 
-HRESULT MakeText(const char* description, CTextControl** text)
+HRESULT MakeText(const ControlDescription* description, CTextControl** text)
 {
     CCommonControl* control;
     const HRESULT hr = CreateControl(g_controlContext, description, &control);
@@ -476,7 +465,7 @@ extern "C" HRESULT CreateMainControls()
 {
     CCommonControl** full[] = { &g_background, &g_otherBackground, &g_overlay,
                                 &g_otherOverlay };
-    const char* descriptions[] = { g_backgroundDescription, g_otherBackgroundDescription,
+    const ControlDescription* descriptions[] = { g_backgroundDescription, g_otherBackgroundDescription,
                                    g_overlayDescription, g_otherOverlayDescription };
     HRESULT hr;
     for (int i = 0; i < 4; ++i) {
@@ -549,7 +538,7 @@ extern "C" void RegisterAll()
         if (step() < 0)
             return;
     }
-    if (CVirtualKeyboard::Create(g_controlContext, &g_keyboardDescription) < 0)
+    if (CVirtualKeyboard::Create(g_controlContext, g_keyboardDescription) < 0)
         return;
     reinterpret_cast<CLaunchMenu*>(g_shutdownState)
         ->InitBody(g_controlContext,

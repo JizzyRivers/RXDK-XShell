@@ -36,6 +36,22 @@ def type_name(info, at):
     return at(descriptor + 8, 64).split(b"\0")[0]
 
 
+def left_behind():
+    """Tables src/ still takes from the console: ones reaching its own functions."""
+    replaced = delink.source_addresses()[0]
+    out = []
+    for path in sorted((ROOT / "src").glob("*.[ch]*")):
+        if path.name == "vtables.cpp":
+            continue
+        for name, address in re.findall(r"(\w+)(?:\[\w*\])?\s+XS_ORIGINAL\(([0-9a-f]{8})\)",
+                                        path.read_text(encoding="utf-8")):
+            address = int(address, 16)
+            if delink.CODE_START <= address < delink.APP_CODE.stop \
+                    and any(through_thunk(word(address + 4 * i)) in replaced for i in range(3)):
+                out.append(f"{path.name}: {name} is a table still in the console's binary")
+    return out
+
+
 def main():
     source = (ROOT / "src" / "vtables.cpp").read_text(encoding="utf-8")
     declared = {name: (int(address, 16), macro) for name, macro, address in re.findall(
@@ -78,6 +94,7 @@ def main():
             failures.append(f"{name}: type information is missing or unexpected")
         elif theirs and type_name(held, lambda a, n: read(exe, a, n)) != type_name(theirs, original):
             failures.append(f"{name}: type information names another class")
+    failures += left_behind()
     for line in failures:
         print("FAIL:", line)
     print(f"{'FAIL' if failures or not tables else 'OK'}: {len(tables)} tables, {total} slots checked")

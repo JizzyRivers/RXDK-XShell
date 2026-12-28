@@ -150,7 +150,7 @@ void CFrameControl::DrawBody(void*)
 HRESULT XS_STDCALL CFrameControl::Create(void* context, const ControlDescription* description,
                                          CFrameControl** created)
 {
-    return CreateControl(context, description, created);
+    return CreateOfClass(context, description, created);
 }
 
 // The program list's scroll bar is a frame: its insets, then the corners again.

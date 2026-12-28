@@ -5,22 +5,13 @@
 
 #include "dialogs.h"
 #include "menu.h"
+#include "descriptions.h"
 
 extern "C" HRESULT XS_THISCALL CreateTasks(void* hints, void* context) XS_REPLACE(00014fe8);
 extern "C" void XS_THISCALL RunTasks(void* hints, CMenuSystem* menu) XS_REPLACE(000152cc);
 extern "C" void XS_THISCALL DrawTasks(void* hints, void* surface) XS_REPLACE(0001555c);
 
 extern "C" char TypeTextControlInfo[] XS_ORIGINAL(001a76e0);
-extern "C" char g_hintPanelA[] XS_ORIGINAL(001a7d4c);
-extern "C" char g_hintPanelB[] XS_ORIGINAL(001a7d84);
-extern "C" char g_hintPanelC[] XS_ORIGINAL(001a7dbc);
-extern "C" char g_hintPanelD[] XS_ORIGINAL(001a7df4);
-extern "C" char g_hintPanelE[] XS_ORIGINAL(001a7e2c);
-extern "C" char g_hintPanelF[] XS_ORIGINAL(001a7e64);
-extern "C" char g_hintLineA[] XS_ORIGINAL(001a805c);
-extern "C" char g_hintLineB[] XS_ORIGINAL(001a8094);
-extern "C" char g_hintLineC[] XS_ORIGINAL(001a80cc);
-extern "C" char g_hintLineD[] XS_ORIGINAL(001a8104);
 
 namespace {
 
@@ -48,14 +39,14 @@ extern "C" HRESULT XS_THISCALL CreateTasks(void* at, void* context)
         hints->line[i] = nullptr;
     }
 
-    const char* const panels[kButtons] = { g_hintPanelA, g_hintPanelB, g_hintPanelC,
+    const ControlDescription* const panels[kButtons] = { g_hintPanelA, g_hintPanelB, g_hintPanelC,
                                            g_hintPanelD, g_hintPanelE, g_hintPanelF };
     for (int i = 0; i < kButtons; ++i) {
         const HRESULT hr = CreateControl(context, panels[i], &hints->panel[i]);
         if (hr < 0)
             return hr;
     }
-    const char* const lines[kShown] = { g_hintLineA, g_hintLineB, g_hintLineC, g_hintLineD };
+    const ControlDescription* const lines[kShown] = { g_hintLineA, g_hintLineB, g_hintLineC, g_hintLineD };
     for (int i = 0; i < kShown; ++i) {
         CCommonControl* control;
         const HRESULT hr = CreateControl(context, lines[i], &control);

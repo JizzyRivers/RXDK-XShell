@@ -116,7 +116,7 @@ void* CTextControl::DeletingDestructor(unsigned flags)
 HRESULT XS_STDCALL CTextControl::Create(void* context, const ControlDescription* description,
                                         CTextControl** created)
 {
-    return CreateControl(context, description, created);
+    return CreateOfClass(context, description, created);
 }
 
 // Text has no children; the two arguments are its data and the data's size.

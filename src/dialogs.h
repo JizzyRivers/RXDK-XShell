@@ -3,6 +3,7 @@
 
 #include "menu.h"
 #include "settings.h"
+#include "descriptions.h"
 
 // The saved settings.
 extern "C" char g_settings[] XS_ORIGINAL(001c5050);
@@ -30,10 +31,6 @@ extern "C" bool XS_THISCALL AskConfirm(CMenuSystem* system, const void* descript
 extern "C" bool ShowMessage(CMenuSystem* system, const void* description, DWORD stringId,
                             int context, int okResult, int callback,
                             ...) XS_REPLACE(0001c123);
-
-extern "C" char g_progressDescription[] XS_ORIGINAL(001ae8a8);
-extern "C" char g_confirmDescription[] XS_ORIGINAL(001ab168);
-extern "C" char g_messageDescription[] XS_ORIGINAL(001ab0cc);
 
 // How a piece of text is written. Part of its control's description.
 struct FontDescription {
@@ -85,9 +82,11 @@ template <class T> inline T* ControlAs(void* control, char* type)
     return static_cast<T*>(DynamicCast(control, 0, TypeCommonControl, type, FALSE));
 }
 
-// Makes a control from its description, as the control type table does.
+// Makes a control of class T from its description, as the control type table
+// does. Not an overload of CreateControl, which makes whatever kind the
+// description names: a typed description would pick this one instead.
 template <class T>
-HRESULT CreateControl(void* context, const ControlDescription* description, T** created)
+HRESULT CreateOfClass(void* context, const ControlDescription* description, T** created)
 {
     *created = nullptr;
     void* memory = xs_new(sizeof(T));

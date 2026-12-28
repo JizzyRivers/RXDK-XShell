@@ -8,9 +8,8 @@
 
 #include <string.h>
 #include "vtables.h"
+#include "descriptions.h"
 
-extern "C" char g_partitionEntryDescription[] XS_ORIGINAL(001ae5e0);
-extern "C" char g_titleEntryDescription[] XS_ORIGINAL(001ae708);
 extern "C" HRESULT XS_STDCALL CreateControl(void* context, const void* description,
                                             CCommonControl** created) XS_REPLACE(000a25b0);
 
@@ -373,7 +372,7 @@ void CChooseUtilityPartition::Fill()
 
 CCommonControl* CChooseSavedGameTitleDir::AddEntry(DWORD titleId, CCommonControl* after)
 {
-    CCommonControl* made = AddTitleEntry(this, g_titleEntryDescription, titleId, after);
+    CCommonControl* made = AddTitleEntry(this, g_savedTitleEntryDescription, titleId, after);
     if (made)
         ++m_count;
     return made;

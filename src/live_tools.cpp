@@ -22,17 +22,10 @@
 #include "variables.h"
 #include "tables.h"
 #include "vtables.h"
+#include "descriptions.h"
 
 // -- still original ----------------------------------------------------------
 
-extern "C" char g_entryDescription[] XS_ORIGINAL(001af78c);
-extern "C" char g_chooserDescription[] XS_ORIGINAL(001acdcc);
-extern "C" char g_statusDescription[] XS_ORIGINAL(001abc04);
-extern "C" char g_accountActions[] XS_ORIGINAL(001ab4f4);
-extern "C" char g_statusChoices[] XS_ORIGINAL(001abe40);
-extern "C" char g_holdChoices[] XS_ORIGINAL(001ac07c);
-extern "C" char g_billingChoices[] XS_ORIGINAL(001ac54c);
-extern "C" char g_shutdownMessage[] XS_ORIGINAL(001ae56c);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
 extern "C" char TypeUnitChooser[] XS_ORIGINAL(001bc63c);
 extern "C" char TypeSetUserAccountCtrl[] XS_ORIGINAL(001bc664);
@@ -1118,7 +1111,7 @@ void CLiveToolsManageAccounts::ChooseUnit()
     if (!m_selected)
         return;
     CCommonControl* control = nullptr;
-    if (SUCCEEDED(CreateControl(g_controlContext, g_chooserDescription, &control))) {
+    if (SUCCEEDED(CreateControl(g_controlContext, g_emptyDescription, &control))) {
         if (CModalMessageControl* chooser =
                 ControlAs<CModalMessageControl>(control, TypeUnitChooser)) {
             // It cannot be copied to where it already is.

@@ -52,6 +52,7 @@
     "src/globals.cpp",
     "src/tables.cpp",
     "src/vtables.cpp",
+    "src/descriptions.cpp",
     "src/save_list.cpp",
     "src/variables.cpp",
     "src/startup.cpp"

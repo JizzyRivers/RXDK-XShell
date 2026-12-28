@@ -38,7 +38,30 @@ int s_screenCount;
 
 }  // namespace
 
-extern "C" const BuiltInKind g_builtInControls[8] XS_ORIGINAL(001c2608);
+// The functions that make each kind, most of them in other files of src/.
+#define MADE_BY(address) \
+    extern "C" HRESULT XS_STDCALL Create_##address(void*, void*, void*) XS_REPLACE(address)
+// How each kind the description's first word can name is made.
+MADE_BY(000a8040);  // composite
+MADE_BY(000a8140);  // text
+MADE_BY(000a82b0);  // list
+MADE_BY(000a8400);  // picture from a file
+MADE_BY(000a8580);  // a title's picture
+MADE_BY(000a86b0);  // picture from a texture
+MADE_BY(000a87f0);  // frame
+MADE_BY(000a8a00);  // grid
+
+#define BUILT_IN(group, address) {group, reinterpret_cast<ControlCreate>(Create_##address)}
+static const BuiltInKind g_builtInControls[8] = {
+    BUILT_IN(0, 000a8040),
+    BUILT_IN(1, 000a8140),
+    BUILT_IN(2, 000a82b0),
+    BUILT_IN(3, 000a8400),
+    BUILT_IN(4, 000a8580),
+    BUILT_IN(5, 000a86b0),
+    BUILT_IN(6, 000a87f0),
+    BUILT_IN(7, 000a8a00),
+};
 
 // Registering a kind again replaces how it is made.
 extern "C" bool XS_STDCALL RegisterControlType(const void* type) XS_REPLACE(000a2510);
@@ -112,9 +135,6 @@ extern "C" HRESULT XS_STDCALL CreateScreen(void* context, void* type, void* desc
 
 // -- what start-up registers --------------------------------------------------
 
-// The functions that make each kind, most of them in other files of src/.
-#define MADE_BY(address) \
-    extern "C" HRESULT XS_STDCALL Create_##address(void*, void*, void*) XS_REPLACE(address)
 MADE_BY(00012d5e);  // certification tools screen
 MADE_BY(0001d2da);  // memory unit screen
 MADE_BY(0001d6c2);  // unit chooser

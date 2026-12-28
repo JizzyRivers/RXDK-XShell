@@ -9,9 +9,8 @@
 #include "value_popups.h"
 #include "dialogs.h"
 #include "keyboard.h"
-
-
-
+#include "vtables.h"
+#include "descriptions.h"
 
 extern "C" long XsStringToLong(const wchar_t* text, wchar_t** end, int base)
     XS_ORIGINAL(000935a5);
@@ -19,19 +18,7 @@ extern "C" unsigned long XsStringToUnsigned(const wchar_t* text, wchar_t** end, 
     XS_ORIGINAL(000935bc);
 extern "C" int* XsErrno() XS_ORIGINAL(000938bf);
 
-
 extern "C" char TypePasscodeControl[] XS_ORIGINAL(001bcb00);
-extern "C" char g_passcodeControlDescription[] XS_ORIGINAL(001aed10);
-
-extern "C" void* const IntegerValue_table[] XS_ORIGINAL(0007b838);
-extern "C" void* const StringValue_table[] XS_ORIGINAL(0007be6c);
-extern "C" void* const PasscodeValue_table[] XS_ORIGINAL(0007be38);
-extern "C" void* const ChecksumValue_table[] XS_ORIGINAL(0007b874);
-extern "C" void* const EepromChecksum_table[] XS_ORIGINAL(0007b8a8);
-extern "C" void* const FactoryChecksum_table[] XS_ORIGINAL(0007b8dc);
-extern "C" void* const UserChecksum_table[] XS_ORIGINAL(0007b910);
-extern "C" void* const EncryptedChecksum_table[] XS_ORIGINAL(0007b944);
-
 
 static CPopupHandler* HandlerAt64(void* object)
 {
@@ -306,7 +293,6 @@ CPopupHandler* CPasscodeValue::HandlerBody()
 }
 
 // -- the EEPROM checksums
-
 
 class CChecksumValue : public CValueItem {
 public:

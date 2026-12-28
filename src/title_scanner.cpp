@@ -6,6 +6,7 @@
 
 #include "program_list.h"
 #include "xbe_file.h"
+#include "descriptions.h"
 
 // Kernel and debug monitor calls, through the import table.
 struct XsAnsiString {
@@ -22,11 +23,6 @@ extern "C" void(XS_STDCALL* const g_initString)(XsAnsiString* string, const char
 extern "C" LONG(XS_STDCALL* const g_dismount)(XsAnsiString* name)
     __asm__("__imp__IoDismountVolumeByName@4");
 extern "C" const DWORD* const g_hardwareFlags __asm__("__imp__XboxHardwareInfo");
-
-
-extern "C" char g_dashboardEntryDescription[] XS_ORIGINAL(001a8344);
-extern "C" char g_titleEntryDescription[] XS_ORIGINAL(001a81ec);
-extern "C" char g_otherEntryDescription[] XS_ORIGINAL(001a8294);
 
 // The entry shown until the first title arrives, and the dashboard's.
 static bool s_placeholderShown = true;

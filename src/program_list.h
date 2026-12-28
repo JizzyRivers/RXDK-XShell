@@ -7,6 +7,7 @@
 #include "dialogs.h"
 #include "variables.h"
 #include "vtables.h"
+#include "descriptions.h"
 
 // The C++ library strings in the original objects. Text shorter than the
 // inline buffer is held in it.
@@ -290,8 +291,6 @@ extern "C" void XS_THISCALL SetScrollPosition(void* bar, int a, int b, int c,
                                              int d) XS_REPLACE(000a3ec0);
 void ListRefresh(CCompositeControl* list);  // in list.cpp
 extern "C" void XS_THISCALL PlaySortSound(void* sounds) XS_REPLACE(00021cab);
-
-extern "C" char g_toolsDescription[] XS_ORIGINAL(001b6348);
 
 extern "C" char TypeProgramItem[] XS_ORIGINAL(001bc4ec);
 extern "C" char TypeText[] XS_ORIGINAL(001a76e0);

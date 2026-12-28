@@ -226,5 +226,5 @@ extern "C" HRESULT XS_STDCALL CreateComposite(void* context, const ControlDescri
 extern "C" HRESULT XS_STDCALL CreateComposite(void* context, const ControlDescription* description,
                                               CCompositeControl** created)
 {
-    return CreateControl(context, description, created);
+    return CreateOfClass(context, description, created);
 }

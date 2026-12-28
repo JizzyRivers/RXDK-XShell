@@ -1,6 +1,7 @@
 // CValueItem, the base of every setting, and the list of them all.
 #include "strings.h"
 #include "settings.h"
+#include "vtables.h"
 
 // Every setting that has registered itself.
 extern "C" struct {
@@ -8,7 +9,6 @@ extern "C" struct {
     CValueItem** end;
 } g_allSettings XS_ORIGINAL(001c54a0);
 extern "C" char g_allSettingsVector[] XS_ORIGINAL(001c549c);
-extern "C" void* const ValueItem_baseTable[] XS_ORIGINAL(0007b808);
 
 // What a listener answers to.
 class CValueListenerSlots {

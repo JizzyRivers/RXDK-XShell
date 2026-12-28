@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "dialogs.h"
+#include "vtables.h"
 
 // The description's data for either entry.
 struct ValueItemData {
@@ -27,13 +28,6 @@ struct CToggleItemListener {
 
 extern "C" char TypeToggleableValue[] XS_ORIGINAL(001bc7dc);
 extern "C" char TypeValueText[] XS_ORIGINAL(001a76e0);
-
-extern "C" void* const ValueItem_entryTable[] XS_ORIGINAL(0007ccc8);
-extern "C" void* const ValueItem_controlTable[] XS_ORIGINAL(0007cce4);
-extern "C" void* const ValueItem_listenerTable[] XS_ORIGINAL(0007ccb4);
-extern "C" void* const ToggleItem_entryTable[] XS_ORIGINAL(0007cc28);
-extern "C" void* const ToggleItem_controlTable[] XS_ORIGINAL(0007cc44);
-extern "C" void* const ToggleItem_listenerTable[] XS_ORIGINAL(0007cc14);
 
 static CTextControl* ChildText(CCompositeControl& control, DWORD id)
 {

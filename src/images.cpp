@@ -356,7 +356,7 @@ void CBitmapControl::LoadTextureBody(void* context)
 HRESULT XS_STDCALL CBitmapControl::Create(void* context, const ControlDescription* description,
                                           CBitmapControl** created)
 {
-    return CreateControl(context, description, created);
+    return CreateOfClass(context, description, created);
 }
 
 CTitleImageControl* CTitleImageControl::Construct()
@@ -455,7 +455,7 @@ HRESULT XS_STDCALL CTitleImageControl::Create(void* context,
                                               const ControlDescription* description,
                                               CTitleImageControl** created)
 {
-    return CreateControl(context, description, created);
+    return CreateOfClass(context, description, created);
 }
 
 CTextureImageControl* CTextureImageControl::Construct()
@@ -539,7 +539,7 @@ HRESULT XS_STDCALL CTextureImageControl::Create(void* context,
                                                 const ControlDescription* description,
                                                 CTextureImageControl** created)
 {
-    return CreateControl(context, description, created);
+    return CreateOfClass(context, description, created);
 }
 
 void SetImage(void* image, void* texture, DWORD width, DWORD height, DWORD second,

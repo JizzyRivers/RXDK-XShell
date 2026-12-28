@@ -10,14 +10,13 @@
 #include "variables.h"
 #include "tables.h"
 #include "vtables.h"
+#include "descriptions.h"
 
 extern "C" void XS_THISCALL DestructString(CStringValue* value) XS_REPLACE(0001a263);
 
 extern "C" char TypeChooser[] XS_ORIGINAL(001bc63c);
 extern "C" char TypeActions[] XS_ORIGINAL(001bc7a0);
 extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
-extern "C" char g_blankDescription[] XS_ORIGINAL(001acdcc);
-extern "C" char g_actionsDescription[] XS_ORIGINAL(001ad1f8);
 
 namespace {
 
@@ -470,7 +469,7 @@ void CMemoryUnitScreen::HandleInputBody(void* a, DWORD b)
 void CMemoryUnitScreen::OnEnterBody()
 {
     CCommonControl* control = nullptr;
-    if (CreateControl(g_controlContext, g_blankDescription, &control) >= 0) {
+    if (CreateControl(g_controlContext, g_emptyDescription, &control) >= 0) {
         if (CUnitChooser* chooser = ControlAs<CUnitChooser>(control, TypeChooser)) {
             chooser->Setup(1, 0);
             chooser->SelectEntry(SavedBlock()->memoryUnit);

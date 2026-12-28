@@ -7,6 +7,7 @@
 #include "keyboard.h"
 #include "settings.h"
 #include "variables.h"
+#include "vtables.h"
 
 // Start the network again with what has been saved.
 extern "C" void ReloadNetwork() XS_REPLACE(0001e647);
@@ -38,7 +39,6 @@ static bool Empty(wchar_t* text, DWORD* count)
 }
 
 // -- CDebugMachineName
-extern "C" void* const DebugMachineName_table[] XS_ORIGINAL(0007c124);
 
 class CDebugMachineName : public CValueItem {
 public:
@@ -78,8 +78,6 @@ CPopupHandler* CDebugMachineName::HandlerBody() { return Keyboard(this, 0xbf); }
 bool CDebugMachineName::ResetBody() { return SetText(L""); }
 
 // -- CDebugIpConfig
-extern "C" void* const DebugIpConfig_table[] XS_ORIGINAL(0007c160);
-extern "C" void* const DebugIpConfig_toggleTable[] XS_ORIGINAL(0007c154);
 
 class CDebugIpConfig : public CValueItem {
 public:
@@ -127,7 +125,6 @@ bool DebugIpConfigToggle::ToggleBody(int button)
 }
 
 // -- CDebugIpAddress
-extern "C" void* const DebugIpAddress_table[] XS_ORIGINAL(0007c190);
 
 class CDebugIpAddress : public CValueItem {
 public:
@@ -165,7 +162,6 @@ DWORD CDebugIpAddress::StateBody() { return g_config.IsDebugIpAutomatic(); }
 CPopupHandler* CDebugIpAddress::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CDebugSubnetMask
-extern "C" void* const DebugSubnetMask_table[] XS_ORIGINAL(0007c1c0);
 
 class CDebugSubnetMask : public CValueItem {
 public:
@@ -203,7 +199,6 @@ DWORD CDebugSubnetMask::StateBody() { return g_config.IsDebugIpAutomatic(); }
 CPopupHandler* CDebugSubnetMask::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CDebugGateway
-extern "C" void* const DebugGateway_table[] XS_ORIGINAL(0007c1f0);
 
 class CDebugGateway : public CValueItem {
 public:
@@ -241,7 +236,6 @@ DWORD CDebugGateway::StateBody() { return g_config.IsDebugIpAutomatic(); }
 CPopupHandler* CDebugGateway::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CDebugFactoryEA
-extern "C" void* const DebugFactoryEA_table[] XS_ORIGINAL(0007c220);
 
 class CDebugFactoryEA : public CValueItem {
 public:
@@ -276,8 +270,6 @@ DWORD CDebugFactoryEA::StateBody() { return 1; }
 CPopupHandler* CDebugFactoryEA::HandlerBody() { return nullptr; }
 
 // -- CTitleIpConfig
-extern "C" void* const TitleIpConfig_table[] XS_ORIGINAL(0007c25c);
-extern "C" void* const TitleIpConfig_toggleTable[] XS_ORIGINAL(0007c250);
 
 class CTitleIpConfig : public CValueItem {
 public:
@@ -325,7 +317,6 @@ bool TitleIpConfigToggle::ToggleBody(int button)
 }
 
 // -- CTitleIpAddress
-extern "C" void* const TitleIpAddress_table[] XS_ORIGINAL(0007c28c);
 
 class CTitleIpAddress : public CValueItem {
 public:
@@ -367,7 +358,6 @@ DWORD CTitleIpAddress::StateBody() { return g_config.IsIpAutomatic(); }
 CPopupHandler* CTitleIpAddress::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CTitleSubnetMask
-extern "C" void* const TitleSubnetMask_table[] XS_ORIGINAL(0007c2bc);
 
 class CTitleSubnetMask : public CValueItem {
 public:
@@ -409,7 +399,6 @@ DWORD CTitleSubnetMask::StateBody() { return g_config.IsIpAutomatic(); }
 CPopupHandler* CTitleSubnetMask::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CTitleGateway
-extern "C" void* const TitleGateway_table[] XS_ORIGINAL(0007c2ec);
 
 class CTitleGateway : public CValueItem {
 public:
@@ -451,8 +440,6 @@ DWORD CTitleGateway::StateBody() { return g_config.IsIpAutomatic(); }
 CPopupHandler* CTitleGateway::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CTitleDNSConfig
-extern "C" void* const TitleDNSConfig_table[] XS_ORIGINAL(0007c328);
-extern "C" void* const TitleDNSConfig_toggleTable[] XS_ORIGINAL(0007c31c);
 
 class CTitleDNSConfig : public CValueItem {
 public:
@@ -500,7 +487,6 @@ bool TitleDNSConfigToggle::ToggleBody(int button)
 }
 
 // -- CTitlePrimaryDNS
-extern "C" void* const TitlePrimaryDNS_table[] XS_ORIGINAL(0007c358);
 
 class CTitlePrimaryDNS : public CValueItem {
 public:
@@ -542,7 +528,6 @@ DWORD CTitlePrimaryDNS::StateBody() { return g_config.IsDnsAutomatic(); }
 CPopupHandler* CTitlePrimaryDNS::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CTitleSecondaryDNS
-extern "C" void* const TitleSecondaryDNS_table[] XS_ORIGINAL(0007c388);
 
 class CTitleSecondaryDNS : public CValueItem {
 public:
@@ -584,8 +569,6 @@ DWORD CTitleSecondaryDNS::StateBody() { return g_config.IsDnsAutomatic(); }
 CPopupHandler* CTitleSecondaryDNS::HandlerBody() { return Keyboard(this, 6); }
 
 // -- CTitlePPPOEConfig
-extern "C" void* const TitlePPPOEConfig_table[] XS_ORIGINAL(0007c3c4);
-extern "C" void* const TitlePPPOEConfig_toggleTable[] XS_ORIGINAL(0007c3b8);
 
 class CTitlePPPOEConfig : public CValueItem {
 public:
@@ -633,7 +616,6 @@ bool TitlePPPOEConfigToggle::ToggleBody(int button)
 }
 
 // -- CTitlePPPOEUserName
-extern "C" void* const TitlePPPOEUserName_table[] XS_ORIGINAL(0007c3f4);
 
 class CTitlePPPOEUserName : public CValueItem {
 public:
@@ -673,7 +655,6 @@ DWORD CTitlePPPOEUserName::StateBody() { return !g_config.IsPppoeEnabled(); }
 CPopupHandler* CTitlePPPOEUserName::HandlerBody() { return Keyboard(this, 0xbf); }
 
 // -- CTitlePPPOEPassword
-extern "C" void* const TitlePPPOEPassword_table[] XS_ORIGINAL(0007c424);
 
 class CTitlePPPOEPassword : public CValueItem {
 public:
@@ -717,7 +698,6 @@ DWORD CTitlePPPOEPassword::StateBody() { return !g_config.IsPppoeEnabled(); }
 CPopupHandler* CTitlePPPOEPassword::HandlerBody() { return Keyboard(this, 0xbf); }
 
 // -- CTitlePPPOEServiceName
-extern "C" void* const TitlePPPOEServiceName_table[] XS_ORIGINAL(0007c454);
 
 class CTitlePPPOEServiceName : public CValueItem {
 public:
@@ -757,7 +737,6 @@ DWORD CTitlePPPOEServiceName::StateBody() { return !g_config.IsPppoeEnabled(); }
 CPopupHandler* CTitlePPPOEServiceName::HandlerBody() { return Keyboard(this, 0xbf); }
 
 // -- CTitleHostName
-extern "C" void* const TitleHostName_table[] XS_ORIGINAL(0007c484);
 
 class CTitleHostName : public CValueItem {
 public:
@@ -795,7 +774,6 @@ DWORD CTitleHostName::StateBody() { return 0; }
 CPopupHandler* CTitleHostName::HandlerBody() { return Keyboard(this, 0xbf); }
 
 // -- CTitleMACAddress
-extern "C" void* const TitleMACAddress_table[] XS_ORIGINAL(0007c4b4);
 
 class CTitleMACAddress : public CValueItem {
 public:
@@ -833,7 +811,6 @@ DWORD CTitleMACAddress::StateBody() { return 0; }
 CPopupHandler* CTitleMACAddress::HandlerBody() { return Keyboard(this, 0x80000083); }
 
 // -- CTitleFactoryEA
-extern "C" void* const TitleFactoryEA_table[] XS_ORIGINAL(0007c4e4);
 
 class CTitleFactoryEA : public CValueItem {
 public:

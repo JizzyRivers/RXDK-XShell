@@ -10,6 +10,7 @@
 #include "saved_settings.h"
 #include "variables.h"
 #include "vtables.h"
+#include "descriptions.h"
 
 extern "C" void XS_THISCALL SetNumberCaption(CIntegerValue*,
                                              const wchar_t*) XS_REPLACE(0001474a);
@@ -20,9 +21,6 @@ extern "C" void XS_THISCALL SetNumberCaption(CIntegerValue* value, const wchar_t
     StringAssign(reinterpret_cast<XsString*>(object + 0x28), text);
     object[0x24] = 1;
 }
-extern "C" char g_emptyDescription[] XS_ORIGINAL(001acdcc);
-extern "C" char g_driveListDescription[] XS_ORIGINAL(001ae694);
-extern "C" char g_titleListDescription[] XS_ORIGINAL(001ae7bc);
 extern "C" char TypeDriveList[] XS_ORIGINAL(001a7664);
 extern "C" char TypeTitleList[] XS_ORIGINAL(001a7694);
 

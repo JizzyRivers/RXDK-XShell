@@ -11,6 +11,8 @@
 #include "saved_settings.h"
 #include "variables.h"
 #include "tables.h"
+#include "vtables.h"
+#include "descriptions.h"
 
 static const wchar_t* SavedLanguage() { return reinterpret_cast<const wchar_t*>(g_settings); }
 
@@ -36,8 +38,6 @@ extern "C" char g_shutdownState[] XS_ORIGINAL(001c60c0);
 
 extern "C" char TypeEnumControl[] XS_ORIGINAL(001bc4a0);
 extern "C" char TypeDateControl[] XS_ORIGINAL(001bc414);
-extern "C" void* const EnumValue_table[] XS_ORIGINAL(0007bae4);
-extern "C" void* const DateTimeValue_table[] XS_ORIGINAL(0007c6dc);
 
 // A control made from a description, cast to what the setting drives. Its
 // pop-up handler is at 0x64.
@@ -123,8 +123,6 @@ CPopupHandler* CEnumValueItem::HandlerBody()
 }
 
 // -- CTimeZoneValue
-extern "C" void* const TimeZoneValue_table[] XS_ORIGINAL(0007c710);
-extern "C" char TimeZoneValue_description[] XS_ORIGINAL(001b3314);
 
 class CTimeZoneValue : public CEnumValueItem {
 public:
@@ -169,8 +167,6 @@ bool CTimeZoneValue::SetBody(DWORD id)
 DWORD CTimeZoneValue::GetBody() { return g_config.TimeZone()->id; }
 
 // -- CUseDaylightSavings
-extern "C" void* const UseDaylightSavings_table[] XS_ORIGINAL(0007c750);
-extern "C" char UseDaylightSavings_description[] XS_ORIGINAL(001b3594);
 
 class CUseDaylightSavings : public CEnumValueItem {
 public:
@@ -217,8 +213,6 @@ bool CUseDaylightSavings::SetBody(DWORD id)
 DWORD CUseDaylightSavings::GetBody() { return (g_config.MiscFlags() & 2) ? 0x1006 : 0x1005; }
 
 // -- CAutoLogonValue
-extern "C" void* const AutoLogonValue_table[] XS_ORIGINAL(0007c790);
-extern "C" char AutoLogonValue_description[] XS_ORIGINAL(001b3814);
 
 class CAutoLogonValue : public CEnumValueItem {
 public:
@@ -262,8 +256,6 @@ bool CAutoLogonValue::SetBody(DWORD id)
 DWORD CAutoLogonValue::GetBody() { return (g_config.MiscFlags() & 4) ? 0x1038 : 0x1037; }
 
 // -- CLanguageValue
-extern "C" void* const LanguageValue_table[] XS_ORIGINAL(0007c7d0);
-extern "C" char LanguageValue_description[] XS_ORIGINAL(001b40d4);
 
 class CLanguageValue : public CEnumValueItem {
 public:
@@ -329,8 +321,6 @@ bool CLanguageValue::SetBody(DWORD id)
 DWORD CLanguageValue::GetBody() { return g_config.Language(); }
 
 // -- CLauncherLanguageValue
-extern "C" void* const LauncherLanguageValue_table[] XS_ORIGINAL(0007c810);
-extern "C" char LauncherLanguageValue_description[] XS_ORIGINAL(001b4354);
 
 class CLauncherLanguageValue : public CEnumValueItem {
 public:
@@ -392,8 +382,6 @@ DWORD CLauncherLanguageValue::GetBody()
 }
 
 // -- CLauncherViewValue
-extern "C" void* const LauncherViewValue_table[] XS_ORIGINAL(0007c850);
-extern "C" char LauncherViewValue_description[] XS_ORIGINAL(001b45d4);
 
 class CLauncherViewValue : public CEnumValueItem {
 public:
@@ -440,8 +428,6 @@ bool CLauncherViewValue::SetBody(DWORD id)
 DWORD CLauncherViewValue::GetBody() { return SavedBlock()->noIconView ? 0x1093 : 0x1092; }
 
 // -- CGameRegionValue
-extern "C" void* const GameRegionValue_table[] XS_ORIGINAL(0007c890);
-extern "C" char GameRegionValue_description[] XS_ORIGINAL(001b491c);
 
 class CGameRegionValue : public CEnumValueItem {
 public:
@@ -495,8 +481,6 @@ bool CGameRegionValue::SetBody(DWORD id)
 DWORD CGameRegionValue::GetBody() { return g_config.GameRegion(); }
 
 // -- CAvRegionValue
-extern "C" void* const AvRegionValue_table[] XS_ORIGINAL(0007c8d0);
-extern "C" char AvRegionValue_description[] XS_ORIGINAL(001b4c64);
 
 class CAvRegionValue : public CEnumValueItem {
 public:
@@ -548,8 +532,6 @@ DWORD CAvRegionValue::GetBody()
 }
 
 // -- CScreenFormatValue
-extern "C" void* const ScreenFormatValue_table[] XS_ORIGINAL(0007c910);
-extern "C" char ScreenFormatValue_description[] XS_ORIGINAL(001b4fac);
 
 class CScreenFormatValue : public CEnumValueItem {
 public:
@@ -593,8 +575,6 @@ DWORD CScreenFormatValue::GetBody()
 }
 
 // -- CEnable480PValue
-extern "C" void* const Enable480PValue_table[] XS_ORIGINAL(0007c950);
-extern "C" char Enable480PValue_description[] XS_ORIGINAL(001b522c);
 
 class CEnable480PValue : public CEnumValueItem {
 public:
@@ -631,8 +611,6 @@ bool CEnable480PValue::SetBody(DWORD id)
 DWORD CEnable480PValue::GetBody() { return g_config.Has480p() ? 0x1114 : 0x1115; }
 
 // -- CEnable720PValue
-extern "C" void* const Enable720PValue_table[] XS_ORIGINAL(0007c990);
-extern "C" char Enable720PValue_description[] XS_ORIGINAL(001b54ac);
 
 class CEnable720PValue : public CEnumValueItem {
 public:
@@ -669,8 +647,6 @@ bool CEnable720PValue::SetBody(DWORD id)
 DWORD CEnable720PValue::GetBody() { return g_config.Has720p() ? 0x1114 : 0x1115; }
 
 // -- CEnable1080IValue
-extern "C" void* const Enable1080IValue_table[] XS_ORIGINAL(0007c9d0);
-extern "C" char Enable1080IValue_description[] XS_ORIGINAL(001b572c);
 
 class CEnable1080IValue : public CEnumValueItem {
 public:
@@ -707,8 +683,6 @@ bool CEnable1080IValue::SetBody(DWORD id)
 DWORD CEnable1080IValue::GetBody() { return g_config.Has1080i() ? 0x1114 : 0x1115; }
 
 // -- CEnablePAL60Value
-extern "C" void* const EnablePAL60Value_table[] XS_ORIGINAL(0007ca10);
-extern "C" char EnablePAL60Value_description[] XS_ORIGINAL(001b59ac);
 
 class CEnablePAL60Value : public CEnumValueItem {
 public:
@@ -747,8 +721,6 @@ bool CEnablePAL60Value::SetBody(DWORD id)
 DWORD CEnablePAL60Value::GetBody() { return g_config.HasPal60() ? 0x1116 : 0x1117; }
 
 // -- CSpeakersValue
-extern "C" void* const SpeakersValue_table[] XS_ORIGINAL(0007ca50);
-extern "C" char SpeakersValue_description[] XS_ORIGINAL(001b5cf4);
 
 class CSpeakersValue : public CEnumValueItem {
 public:
@@ -794,8 +766,6 @@ DWORD CSpeakersValue::GetBody()
 }
 
 // -- CEnableDolbyDigitalValue
-extern "C" void* const EnableDolbyDigitalValue_table[] XS_ORIGINAL(0007ca90);
-extern "C" char EnableDolbyDigitalValue_description[] XS_ORIGINAL(001b5f74);
 
 class CEnableDolbyDigitalValue : public CEnumValueItem {
 public:
@@ -832,8 +802,6 @@ bool CEnableDolbyDigitalValue::SetBody(DWORD id)
 DWORD CEnableDolbyDigitalValue::GetBody() { return g_config.HasDolby() ? 0x1114 : 0x1115; }
 
 // -- CEnableDTSValue
-extern "C" void* const EnableDTSValue_table[] XS_ORIGINAL(0007cad0);
-extern "C" char EnableDTSValue_description[] XS_ORIGINAL(001b61f4);
 
 class CEnableDTSValue : public CEnumValueItem {
 public:
@@ -869,8 +837,6 @@ bool CEnableDTSValue::SetBody(DWORD id)
 
 DWORD CEnableDTSValue::GetBody() { return g_config.HasDts() ? 0x1114 : 0x1115; }
 
-extern "C" char g_dateControlDescription[] XS_ORIGINAL(001af708);
-extern "C" char g_yearFirstControlDescription[] XS_ORIGINAL(001af754);
 extern "C" void XS_STDCALL SetSystemClock(const SYSTEMTIME* time) XS_REPLACE(000a1462);
 
 CDateTimeValue* CDateTimeValue::Construct()

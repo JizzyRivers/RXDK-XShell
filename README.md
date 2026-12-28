@@ -179,6 +179,7 @@ it can be used for comparison.
 | Saved settings, and what a network change does | `src/saved_settings.cpp` | |
 | The menu sounds | `src/sounds.cpp` | |
 | The tables that make controls and screens from descriptions | `src/registry.cpp` | |
+| The descriptions themselves: every screen, setting and message | `src/descriptions.cpp` | |
 | The wipe and restore screens and their work | `src/wipe.cpp` | |
 | The record of which titles own the utility partitions | `src/cache_partitions.cpp` | |
 | The Xbox Live network quality test's control | `src/live_qos.cpp` | |
@@ -189,8 +190,8 @@ it can be used for comparison.
 | The global objects made before `main` | `src/globals.cpp` | |
 | Start-up, the main loop, controller polling, dimming and the display mode | `src/startup.cpp` | 26 |
 
-What comes from the console's binary is data (control descriptions, type
-information, the memory of the global objects), library code, and fourteen
+What comes from the console's binary is data (type
+information, the memory of the global objects), library code, and sixteen
 `this`-adjusting jumps and the pure-call handler that `src/vtables.cpp` marks
 `XS_ORIGINAL`.
 The virtual tables are in `src/vtables.cpp`, and `python tools/test_vtables.py`
@@ -202,6 +203,8 @@ anything left in the console's code or data still reads one, and
 `python tools/test_variables.py` checks them after a relink. The plain constant
 tables and strings are in `src/tables.cpp`, and `python tools/test_tables.py`
 compares each with the console's.
+The descriptions of screens and settings are in `src/descriptions.cpp`, and
+`python tools/test_descriptions.py` follows every one through both programs.
 Making an account, dropping subscriptions, testing an account and
 setting its status still call the console's library code: RXDK's library does
 not have them. Signing on is RXDK's.
@@ -329,7 +332,7 @@ Rules learned so far:
 | Purpose | Scripts |
 |---|---|
 | Build | `prepare.py`, `delink.py`, `match_symbols.py`, `relink.sh`, `relink_rxdk.sh`, `rxdk_shims.c`, `imagebuild.json` |
-| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py`, `test_variables.py`, `test_tables.py`, `test_vtables.py`, `test_storage.py` |
+| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py`, `test_variables.py`, `test_tables.py`, `test_vtables.py`, `test_descriptions.py`, `test_storage.py` |
 | Debug a hang or fault | `xemu_sample.py`, `xemu_fault.py`, `xemu_step.py`, `drill.py`, `calls_of.py` |
 | Study the binary | `xbe2pe.py`, `ExportFunctions.java`, `ExportRefs.java`, `ExportDecomp.java`, `make_names.py`, `split_shell.py`, `classes.py`, `vtables.py`, `measure.py`, `summarize.py`, `name_functions.py`, `gaps.py` |
 

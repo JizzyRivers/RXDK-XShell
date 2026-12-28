@@ -12,11 +12,10 @@
 #include "startup.h"
 #include "render_frame.h"
 #include "sounds.h"
+#include "descriptions.h"
 
 extern "C" char g_programList[] XS_ORIGINAL(001c60c0);
 // The picture left on screen while the program loads, plain and letterboxed.
-extern "C" char g_launchDescription[] XS_ORIGINAL(001a7e9c);
-extern "C" char g_launchLetterboxDescription[] XS_ORIGINAL(001a7ed4);
 
 void NotifyDebugMonitor(DWORD what);
 void RestartConsole();
