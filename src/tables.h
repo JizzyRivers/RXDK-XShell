@@ -1,5 +1,4 @@
 // The constant tables and strings XShell reads, taken from the console's binary.
-// tools/test_tables.py checks each one against it.
 #pragma once
 
 #include <xtl.h>

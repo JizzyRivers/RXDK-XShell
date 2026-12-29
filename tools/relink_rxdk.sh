@@ -5,7 +5,6 @@ set -e
 cd "$(dirname "$0")/.."
 SDK=${RXDK_SDK_LIB:-C:/ProgramData/RXDK/sdk/lib}
 LLVM=C:/ProgramData/RXDK/llvm/xbox-windows-x64
-PYTHONPATH=tools python -c 'import prepare; prepare.check_sdk()'
 mkdir -p analysis
 cd analysis
 export MSYS_NO_PATHCONV=1

@@ -1,5 +1,4 @@
-// XShell's plain variables. The address after each is where the console's binary kept it:
-// tools/delink.py checks that nothing left in the console's code or data points there.
+// XShell's plain variables. The address after each is where the console's binary kept it.
 #include "variables.h"
 
 

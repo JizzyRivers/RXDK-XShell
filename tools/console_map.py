@@ -1,9 +1,7 @@
-"""Which function and variable of the console's XShell each part of src/ is.
+"""Where a function of the console's XShell is in our build.
 
-tools/console_functions.tsv and tools/console_variables.tsv record it by the
-console's address and the name in the linked program, so the tests can compare
-analysis/xshell_rxdk.exe with analysis/xshell.exe. A new or renamed function
-that replaces one of the console's needs its row updated.
+tools/console_functions.tsv records it by the console's address and the name in
+the linked program, which is how the tests name what to watch.
 """
 import re
 import struct
@@ -23,11 +21,6 @@ def rows(name):
 def functions():
     """{console address: name in the linked program}"""
     return {int(address, 16): name for address, name in rows("console_functions.tsv")}
-
-
-def variables():
-    """[(console address, size, name)]"""
-    return [(int(address, 16), int(size), name) for address, size, name in rows("console_variables.tsv")]
 
 
 def symbols(map_file=MAP):

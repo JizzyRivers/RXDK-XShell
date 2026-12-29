@@ -29,7 +29,7 @@ DWORD* TitleId() { return reinterpret_cast<DWORD*>(*reinterpret_cast<BYTE**>(0x1
 }  // namespace
 
 
-// The console's convention; delink.py adapts these to RXDK's __cdecl copies.
+// The console's convention; RXDK's own copies are __cdecl.
 extern "C" HRESULT __thiscall StorageSetLabel(CStorage*, const wchar_t*);
 // Keeps a copy of the label in the field after the table pointer.
 extern "C" HRESULT __thiscall StorageSetLabel(CStorage* storage, const wchar_t* label)

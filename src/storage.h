@@ -3,7 +3,7 @@
 //
 // The objects keep the console's virtual tables, so the methods are declared
 // here in slot order and never defined: each has a body of the same name with
-// "Body" or a plain name beside it, which delink.py puts into the slot.
+// "Body" or a plain name beside it, which its virtual table holds.
 #pragma once
 
 #include <xtl.h>
