@@ -125,6 +125,15 @@ sounds, and has music:
 `Amber Terminal`, `Ember`, `Deep Sea`, `Vanguard`, `Nitro` and `Blockworld`
 replace the backgrounds, buttons and colours, and use `Default`'s sounds.
 
+The `Xbox Homebrew Store` theme, in the colours of xboxhomebrew.store, which replaces
+the backgrounds, buttons, colours, launch screens and heading font
+([Orbitron](https://github.com/theleagueof/orbitron), SIL Open Font License):
+
+<p>
+  <img src="docs/theme-xbox-homebrew-store-programs.png" width="49%" alt="The program list in the Xbox Homebrew Store theme: neon panels, a dim striped sun and the store's logo">
+  <img src="docs/theme-xbox-homebrew-store-keyboard.png" width="49%" alt="The on-screen keyboard in the Xbox Homebrew Store theme">
+</p>
+
 ### Colours
 
 A theme's `theme.json` sets the colours of what XShell draws itself: text, the
