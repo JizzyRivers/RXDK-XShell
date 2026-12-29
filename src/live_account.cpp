@@ -3,15 +3,8 @@
 #include "live_account.h"
 
 #include <string.h>
+#include <xsystem.h>
 
-// libxonline has these; the SDK's headers do not declare them.
-extern "C" HRESULT __stdcall _XOnlineGetMachineID(ULONGLONG* id);
-extern "C" HRESULT __stdcall _XOnlineAddUserToHD(void* user);
-extern "C" BOOL __stdcall _XOnlineIsUserCredentialPresent(void* user);
-extern "C" HRESULT __stdcall XOnlineUploadFromMemory(DWORD service, const char* path, BYTE* response,
-                                                     DWORD* size, BYTE* headers, DWORD headerSize,
-                                                     BYTE* data, DWORD dataSize, DWORD timeout,
-                                                     HANDLE event, XONLINETASK_HANDLE* task);
 
 namespace {
 
@@ -62,7 +55,7 @@ HRESULT PutUser(DWORD index, BYTE* request, BYTE** user, bool mustExist = true)
     memcpy(&id, request, 8);
     if (!id && mustExist)
         return 0x80150003;  // no such user
-    if (!_XOnlineIsUserCredentialPresent(*user))
+    if (!_XOnlineIsUserCredentialPresent(reinterpret_cast<PXONLINE_USER>(*user)))
         return 0x8015000d;  // the user's key is not saved
     return S_OK;
 }
@@ -157,7 +150,7 @@ extern "C" HRESULT __stdcall CreateOwnerAccountResults(XONLINETASK_HANDLE task, 
         static_cast<DWORD>((time + 0xfe40a38d010495a0ULL) / 20000000);
     memcpy(s_newUser + 0x60, &stamp, 4);
 
-    hr = _XOnlineAddUserToHD(s_newUser);
+    hr = _XOnlineAddUserToHD(reinterpret_cast<PXONLINE_USER>(s_newUser));
     if (FAILED(hr))
         return hr;
     if (user)

@@ -5,12 +5,11 @@
 #include "tables.h"
 #include "vtables.h"
 #include "typeinfo.h"
+#include <xsystem.h>
 
 // The symbols the passcode pad shows, one for each button.
 
 extern "C" void __thiscall PlaySortSound(void* sounds);
-extern "C" int FormatWideUnbounded(wchar_t* to, const wchar_t* format,
-                                   ...) __asm__("__swprintf");
 
 namespace {
 
@@ -308,11 +307,11 @@ bool CDateTimeControl::Update()
     if (m_setting->FormatTime(&m_time, text, &count, true))
         m_preview->SetText(text, 0);
 
-    FormatWideUnbounded(text, L"%d", m_time.wDay);
+    _swprintf(text, L"%d", m_time.wDay);
     (m_swapped ? m_first : m_second)->SetText(text, 0);
-    FormatWideUnbounded(text, L"%d", m_time.wMonth);
+    _swprintf(text, L"%d", m_time.wMonth);
     (m_swapped ? m_second : m_first)->SetText(text, 0);
-    FormatWideUnbounded(text, L"%d", m_time.wYear);
+    _swprintf(text, L"%d", m_time.wYear);
     m_year->SetText(text, 0);
 
     int hour = m_time.wHour;
@@ -325,10 +324,10 @@ bool CDateTimeControl::Update()
     }
     if (hour == 0)
         hour = 12;
-    FormatWideUnbounded(text, L"%d", hour);
+    _swprintf(text, L"%d", hour);
     m_hour->SetText(text, 0);
     m_meridiem->SetText(meridiem, 0);
-    FormatWideUnbounded(text, L"%0.2d", m_time.wMinute);
+    _swprintf(text, L"%0.2d", m_time.wMinute);
     m_minute->SetText(text, 0);
     return true;
 }

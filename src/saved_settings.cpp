@@ -14,6 +14,7 @@
 #include "saved_settings.h"
 #include "settings.h"
 #include "variables.h"
+#include <xsystem.h>
 
 namespace {
 
@@ -237,10 +238,6 @@ SAVED_SETTER(SetNoIconView, BYTE, noIconView)
 
 // The network.
 
-extern "C" INT __stdcall LoadNetworkParams(NetworkParams* params)
-    __asm__("_XNetLoadConfigParams@4");
-extern "C" INT WINAPI XNetConfig(const NetworkParams* params, DWORD flags);
-extern "C" DWORD WINAPI XNetGetConfigStatus(void* status);
 
 extern "C" void NetworkChanged();
 extern "C" void NetworkChanged()
@@ -265,8 +262,8 @@ extern "C" void ReloadNetwork()
     memset(&g_configStatus, 0, sizeof(g_configStatus));
     NetworkParams params;
     memset(&params, 0, sizeof(params));
-    LoadNetworkParams(&params);
-    XNetConfig(&params, 0);
+    XNetLoadConfigParams(reinterpret_cast<XNetConfigParams*>(&params));
+    XNetConfig(reinterpret_cast<const XNetConfigParams*>(&params), 0);
     g_haveConfigStatus = false;
     NetworkChanged();
 }
@@ -296,7 +293,7 @@ extern "C" bool LinkStatusChanged()
     s_first = false;
     XNADDR address;
     if (!g_haveConfigStatus && XNetGetTitleXnAddr(&address)) {
-        XNetGetConfigStatus(&g_configStatus);
+        XNetGetConfigStatus(reinterpret_cast<XNetConfigStatus*>(&g_configStatus));
         g_haveConfigStatus = true;
         NetworkChanged();
         changed = true;

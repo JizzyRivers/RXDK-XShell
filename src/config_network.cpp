@@ -6,16 +6,10 @@
 #include <winsockx.h>
 
 #include "config.h"
+#include <xbdm.h>
+#include <xsystem.h>
 
-extern "C" void __stdcall SaveNetworkParams(NetworkParams* params)
-    __asm__("_XNetSaveConfigParams@4");
-extern "C" int FormatWideUnbounded(wchar_t* to, const wchar_t* format,
-                                   ...) __asm__("__swprintf");
 
-extern "C" HRESULT(__stdcall* MonitorGetName)(char* name,
-                                              DWORD* size) __asm__("__imp__DmGetXboxName@8");
-extern "C" HRESULT(__stdcall* MonitorSetName)(const char* name) __asm__(
-    "__imp__DmSetXboxName@4");
 
 // The debug monitor's settings call, found through the processor block. Zero
 // without a debug kernel.
@@ -66,7 +60,7 @@ static bool Widen(const char* from, DWORD limit, wchar_t* text, DWORD* count)
 
 static void FormatMac(const BYTE* mac, BYTE low, wchar_t* text)
 {
-    FormatWideUnbounded(text, L"%0.2x-%0.2x-%0.2x-%0.2x-%0.2x-%0.2x", mac[0], mac[1], mac[2],
+    _swprintf(text, L"%0.2x-%0.2x-%0.2x-%0.2x-%0.2x-%0.2x", mac[0], mac[1], mac[2],
                         mac[3], mac[4], mac[5] | low);
 }
 
@@ -150,7 +144,7 @@ bool CXboxConfig::GetDebugName(wchar_t* text, DWORD* count)
 {
     char name[0x100];
     DWORD length = *count;
-    MonitorGetName(name, &length);
+    DmGetXboxName(name, &length);
     _snwprintf(text, *count, L"%.*hs", static_cast<int>(*count) - 1, name);
     text[*count - 1] = 0;
     *count = length;
@@ -206,7 +200,7 @@ HRESULT CXboxConfig::SetDebugNameNarrow(const char* name)
 {
     if (!name)
         return E_INVALIDARG;
-    return NameIsTaken(name) ? E_FAIL : MonitorSetName(name);
+    return NameIsTaken(name) ? E_FAIL : DmSetXboxName(name);
 }
 
 HRESULT CXboxConfig::SetDebugName(const wchar_t* text)
@@ -246,7 +240,7 @@ HRESULT CXboxConfig::SetIpAutomatic(int on)
     m_network.flags &= ~4;
     if (!static_cast<char>(on))
         m_network.flags |= 4;
-    SaveNetworkParams(&m_network);
+    XNetSaveConfigParams(reinterpret_cast<const XNetConfigParams*>(&m_network));
     const DWORD address = static_cast<char>(on) ? 0 : m_network.ip;
     const HRESULT result = ConfigResult(ConfigSaveValue(0xd, kValueDword, &address, 4));
     Reload();
@@ -258,7 +252,7 @@ HRESULT CXboxConfig::SetDnsAutomatic(int on)
     m_network.flags &= ~8;
     if (!static_cast<char>(on))
         m_network.flags |= 8;
-    SaveNetworkParams(&m_network);
+    XNetSaveConfigParams(reinterpret_cast<const XNetConfigParams*>(&m_network));
     const DWORD address = static_cast<char>(on) ? 0 : m_network.dns1;
     const HRESULT result = ConfigResult(ConfigSaveValue(0xe, kValueDword, &address, 4));
     Reload();
@@ -270,7 +264,7 @@ HRESULT CXboxConfig::SetPppoeEnabled(int on)
     m_network.flags &= ~2;
     if (static_cast<char>(on))
         m_network.flags |= 2;
-    SaveNetworkParams(&m_network);
+    XNetSaveConfigParams(reinterpret_cast<const XNetConfigParams*>(&m_network));
     return S_OK;
 }
 
@@ -350,7 +344,7 @@ HRESULT CXboxConfig::SetAddress(const char* text, DWORD* field, DWORD index)
     if (!ParseAddress(text, &address))
         return E_INVALIDARG;
     *field = address;
-    SaveNetworkParams(&m_network);
+    XNetSaveConfigParams(reinterpret_cast<const XNetConfigParams*>(&m_network));
     const HRESULT result = ConfigResult(ConfigSaveValue(index, kValueDword, &address, 4));
     Reload();
     return result;
@@ -363,7 +357,7 @@ HRESULT CXboxConfig::SetDns2Narrow(const char* text)
     if (!ParseAddress(text, &address))
         return E_INVALIDARG;
     m_network.dns2 = address;
-    SaveNetworkParams(&m_network);
+    XNetSaveConfigParams(reinterpret_cast<const XNetConfigParams*>(&m_network));
     Reload();
     return S_OK;
 }
@@ -416,7 +410,7 @@ HRESULT CXboxConfig::SetDns2(const wchar_t* text)
 HRESULT CXboxConfig::SetNetworkString(char* field, size_t size, const char* text)
 {
     strncpy(field, text, size);
-    SaveNetworkParams(&m_network);
+    XNetSaveConfigParams(reinterpret_cast<const XNetConfigParams*>(&m_network));
     return S_OK;
 }
 
@@ -491,7 +485,7 @@ HRESULT CXboxConfig::SetMacNarrow(char* text)
     m_network.flags &= ~1;
     if (digits > 0)
         m_network.flags |= 1;
-    SaveNetworkParams(&m_network);
+    XNetSaveConfigParams(reinterpret_cast<const XNetConfigParams*>(&m_network));
     return S_OK;
 }
 

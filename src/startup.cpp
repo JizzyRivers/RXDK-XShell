@@ -24,10 +24,9 @@
 #include "tables.h"
 #include "descriptions.h"
 #include "typeinfo.h"
+#include <xboxkrnl/xboxkrnl.h>
+#include <xsystem.h>
 
-extern "C" DWORD WINAPI XWriteTitleInfoAndRebootA(const char* title, const char* drive,
-                                                  DWORD dataType, DWORD titleId,
-                                                  void* data);
 
 extern "C" char g_programList[];
 extern "C" DWORD g_buttonHints[];  // button_hints.cpp
@@ -217,7 +216,7 @@ extern "C" void __stdcall RebootToDashboard(void* data)
     char drive[0x105];
     _snprintf(drive, 0x104, "%s", kPartition2);
     drive[0x104] = 0;
-    XWriteTitleInfoAndRebootA("XBOXDASH.XBE", drive, 1, 0, data);
+    XWriteTitleInfoAndRebootA("XBOXDASH.XBE", drive, 1, 0, reinterpret_cast<PLAUNCH_DATA>(data));
 }
 
 // Takes what the last program left for this one, and frees it.

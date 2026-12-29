@@ -10,6 +10,8 @@
 #include "accounts.h"
 #include "cache_partitions.h"
 #include "variables.h"
+#include <xboxkrnl/xboxkrnl.h>
+#include <xsystem.h>
 
 namespace {
 
@@ -19,7 +21,6 @@ const DWORD kSignatureOffset = 0x24;
 const DWORD kSignatureSize = 0x48;  // the part of it that is searched for
 }  // namespace
 
-extern "C" DWORD* const g_cachePartitionCount __asm__("__imp__HalDiskCachePartitionCount");
 
 namespace {
 
@@ -204,7 +205,7 @@ HRESULT CCertTools::ListAllFiles()
 
     char drive[3] = {};
     sprintf(drive, "%c:", 'W');
-    const DWORD cached = *g_cachePartitionCount;
+    const DWORD cached = HalDiskCachePartitionCount;
     for (DWORD partition = 1; partition < 3 + cached; ++partition) {
         char device[0x104] = {};
         _snprintf(device, 0x103, "%s%d", "\\Device\\Harddisk0\\Partition", partition);

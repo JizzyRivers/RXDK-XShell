@@ -5,31 +5,18 @@
 
 #include "config.h"
 #include "tables.h"
+#include <xboxkrnl/xboxkrnl.h>
+#include <xsystem.h>
 
-extern "C" DWORD __stdcall QueryValue(DWORD index, DWORD* type, void* value, DWORD size,
-                                       DWORD* used) __asm__("_XQueryValue@20");
-extern "C" INT __stdcall LoadNetworkParams(NetworkParams* params)
-    __asm__("_XNetLoadConfigParams@4");
 extern "C" void __stdcall SetSystemClock(const SYSTEMTIME* time);
 
 // The kernel's own, and XAPI's time zone.
-struct ClockFields {
-    SHORT year, month, day, hour, minute, second, milliseconds, weekday;
-};
-extern "C" LONG(__stdcall* KernelSaveSetting)(DWORD, DWORD, const void*, DWORD)
-    __asm__("__imp__ExSaveNonVolatileSetting@16");
-extern "C" DWORD(__stdcall* KernelStatusToError)(LONG)
-    __asm__("__imp__RtlNtStatusToDosError@4");
-extern "C" BOOLEAN(__stdcall* KernelFieldsToTime)(const ClockFields*, LARGE_INTEGER*)
-    __asm__("__imp__RtlTimeFieldsToTime@8");
-extern "C" LONG(__stdcall* KernelSetTime)(const LARGE_INTEGER*, LARGE_INTEGER*)
-    __asm__("__imp__NtSetSystemTime@8");
-extern "C" void XapipGetTimeZoneBias(LARGE_INTEGER* bias);
 
 extern "C" DWORD __stdcall ConfigSaveValue(DWORD index, DWORD type, const void* value,
                                             DWORD size)
 {
-    return KernelStatusToError(KernelSaveSetting(index, type, value, size));
+    return RtlNtStatusToDosError(
+        ExSaveNonVolatileSetting(index, type, const_cast<void*>(value), size));
 }
 
 // Sets the clock to a local time.
@@ -37,18 +24,18 @@ extern "C" void __stdcall SetSystemClock(const SYSTEMTIME* time)
 {
     LARGE_INTEGER bias;
     XapipGetTimeZoneBias(&bias);
-    const ClockFields fields = {
+    TIME_FIELDS fields = {
         static_cast<SHORT>(time->wYear),   static_cast<SHORT>(time->wMonth),
         static_cast<SHORT>(time->wDay),    static_cast<SHORT>(time->wHour),
         static_cast<SHORT>(time->wMinute), static_cast<SHORT>(time->wSecond),
         static_cast<SHORT>(time->wMilliseconds), 0};
     LARGE_INTEGER local;
-    if (!KernelFieldsToTime(&fields, &local)) {
+    if (!RtlTimeFieldsToTime(&fields, &local)) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return;
     }
     local.QuadPart += bias.QuadPart;
-    KernelSetTime(&local, nullptr);
+    NtSetSystemTime(&local, nullptr);
 }
 // The kernel keeps a time zone's name as four narrow characters.
 static void TimeZoneNameToWide(const BYTE* name, wchar_t* wide)
@@ -60,17 +47,6 @@ static void TimeZoneNameToWide(const BYTE* name, wchar_t* wide)
 
 const int kTimeZones = 75;
 
-// Kernel imports: each slot holds the address of the function or variable.
-extern "C" BYTE* g_eepromKey __asm__("__imp__XboxEEPROMKey");
-extern "C" void(__stdcall* Hmac)(const BYTE* key, DWORD keySize, const BYTE* data, DWORD size,
-                                 const BYTE* more, DWORD moreSize,
-                                 BYTE* digest) __asm__("__imp__XcHMAC@28");
-extern "C" void(__stdcall* Rc4Key)(BYTE* state, DWORD keySize,
-                                   const BYTE* key) __asm__("__imp__XcRC4Key@12");
-extern "C" void(__stdcall* Rc4Crypt)(BYTE* state, DWORD size,
-                                     BYTE* data) __asm__("__imp__XcRC4Crypt@12");
-extern "C" LONG(__stdcall* ReadWriteRefurbInfo)(
-    void* info, DWORD size, BOOLEAN write) __asm__("__imp__ExReadWriteRefurbInfo@12");
 
 // The EEPROM's security section: a digest, then an encrypted confounder and the
 // hard disk key with the game region. Decrypted, the first two are zero.
@@ -97,13 +73,14 @@ static DWORD Decrypt(BYTE* eeprom)
 
     BYTE key[0x14];
     BYTE state[0x104];
-    Hmac(g_eepromKey, 0x10, copy, 0x14, 0, 0, key);
-    Rc4Key(state, sizeof(key), key);
-    Rc4Crypt(state, sizeof(confounder), confounder);
-    Rc4Crypt(state, sizeof(secret), secret);
+    XcHMAC(XboxEEPROMKey, 0x10, const_cast<BYTE*>(copy), 0x14, 0, 0, key);
+    XcRC4Key(state, sizeof(key), key);
+    XcRC4Crypt(state, sizeof(confounder), confounder);
+    XcRC4Crypt(state, sizeof(secret), secret);
 
     BYTE digest[0x14];
-    Hmac(g_eepromKey, 0x10, confounder, sizeof(confounder), secret, sizeof(secret), digest);
+    XcHMAC(XboxEEPROMKey, 0x10, const_cast<BYTE*>(confounder), sizeof(confounder),
+           const_cast<BYTE*>(secret), sizeof(secret), digest);
     if (memcmp(copy, digest, sizeof(digest)))
         return ERROR_BAD_NET_RESP;  // 56
 
@@ -120,14 +97,15 @@ static DWORD Encrypt(BYTE* eeprom)
     static const BYTE confounder[8] = {0x4c, 0x70, 0x33, 0xcb, 0x5b, 0xb5, 0x97, 0xd2};
     memset(eeprom, 0, 0x14);
     memcpy(eeprom + 0x14, confounder, sizeof(confounder));
-    Hmac(g_eepromKey, 0x10, eeprom + 0x14, 8, eeprom + 0x1c, 0x14, eeprom);
+    XcHMAC(XboxEEPROMKey, 0x10, const_cast<BYTE*>(eeprom + 0x14), 8,
+           const_cast<BYTE*>(eeprom + 0x1c), 0x14, eeprom);
 
     BYTE key[0x14];
     BYTE state[0x104];
-    Hmac(g_eepromKey, 0x10, eeprom, 0x14, 0, 0, key);
-    Rc4Key(state, sizeof(key), key);
-    Rc4Crypt(state, 8, eeprom + 0x14);
-    Rc4Crypt(state, 0x14, eeprom + 0x1c);
+    XcHMAC(XboxEEPROMKey, 0x10, const_cast<BYTE*>(eeprom), 0x14, 0, 0, key);
+    XcRC4Key(state, sizeof(key), key);
+    XcRC4Crypt(state, 8, eeprom + 0x14);
+    XcRC4Crypt(state, 0x14, eeprom + 0x1c);
     return 0;
 }
 
@@ -169,7 +147,7 @@ void CXboxConfig::Destroy()
 HRESULT CXboxConfig::CheckKeyAndReload()
 {
     static const BYTE none[16] = {};
-    BYTE* key = g_eepromKey;
+    BYTE* key = XboxEEPROMKey;
     if (!memcmp(key, none, sizeof(none)))
         memcpy(key, g_defaultEepromKey, sizeof(none));
     return Reload();
@@ -179,10 +157,10 @@ HRESULT CXboxConfig::Reload()
 {
     memcpy(m_previous, m_eeprom, sizeof(m_eeprom));
     DWORD type;
-    HRESULT result = ConfigResult(QueryValue(0xffff, &type, m_eeprom, sizeof(m_eeprom), 0));
+    HRESULT result = ConfigResult(XQueryValue(0xffff, &type, m_eeprom, sizeof(m_eeprom), 0));
     if (Decrypt(m_encrypted))
         result = E_FAIL;
-    LoadNetworkParams(&m_network);
+    XNetLoadConfigParams(reinterpret_cast<XNetConfigParams*>(&m_network));
     return result;
 }
 
@@ -199,7 +177,7 @@ HRESULT CXboxConfig::SetGameRegion(DWORD region)
     BYTE eeprom[0x100];
     DWORD type;
     DWORD used;
-    DWORD error = QueryValue(0xffff, &type, eeprom, sizeof(eeprom), &used);
+    DWORD error = XQueryValue(0xffff, &type, eeprom, sizeof(eeprom), &used);
     if (!error) {
         if (IsDecrypted(eeprom))
             return E_FAIL;
@@ -348,7 +326,7 @@ static void SaveTimeZone(const TIME_ZONE_INFORMATION& zone)
     BYTE user[0x100];
     DWORD type;
     DWORD used;
-    if (QueryValue(0xff, &type, user, sizeof(user), &used))
+    if (XQueryValue(0xff, &type, user, sizeof(user), &used))
         return;
     *reinterpret_cast<LONG*>(user + 0x04) = zone.Bias;
     StoreZoneName(user + 0x08, zone.StandardName);
@@ -396,7 +374,7 @@ HRESULT CXboxConfig::FactoryReset()
     const HRESULT result = ConfigResult(ConfigSaveValue(0xff, 0, user, sizeof(user)));
 
     BYTE refurb[0x10] = {};
-    ReadWriteRefurbInfo(refurb, sizeof(refurb), TRUE);
+    ExReadWriteRefurbInfo(reinterpret_cast<XBOX_REFURB_INFO*>(refurb), sizeof(refurb), TRUE);
 
     SYSTEMTIME time;
     memset(&time, 0, sizeof(time));

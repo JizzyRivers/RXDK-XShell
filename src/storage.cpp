@@ -10,6 +10,7 @@
 #include "vtables.h"
 #include "soundtrack_db.h"
 #include "variables.h"
+#include <xsystem.h>
 
 
 namespace {
@@ -21,12 +22,6 @@ const DWORD kFragmentFolderFiles = 2000;
 const DWORD kMoveFlags = 0xb;               // replace, copy if needed, write through
 const char kFragmentDirectory[] = "c:\\devkit\\xdk_frag_files";
 const char kFillFile[] = "c:\\devkit\\xdk_frag_files\\xdk_fill_file.xdk";
-
-struct KernelString {
-    USHORT length;
-    USHORT maximum;
-    char* buffer;
-};
 
 struct Name {
     Name* next;
@@ -55,37 +50,26 @@ wchar_t TestCharacter() { return static_cast<wchar_t>(rand() % 74 + '0'); }
 
 // Which fragment file comes next, up to 2000.
 
-extern "C" void(__stdcall* KernelInitString)(KernelString*, const char*)
-    __asm__("__imp__RtlInitAnsiString@8");
-extern "C" LONG(__stdcall* KernelCreateLink)(KernelString*, KernelString*)
-    __asm__("__imp__IoCreateSymbolicLink@8");
-extern "C" LONG(__stdcall* KernelDeleteLink)(KernelString*)
-    __asm__("__imp__IoDeleteSymbolicLink@4");
-extern "C" DWORD(__stdcall* KernelToWin32Error)(LONG)
-    __asm__("__imp__RtlNtStatusToDosError@4");
 
-extern "C" LONG(__stdcall* KernelOpenFile)(HANDLE*, ACCESS_MASK, void*, void*, ULONG, ULONG)
-    __asm__("__imp__NtOpenFile@24");
-extern "C" LONG(__stdcall* KernelClose)(HANDLE) __asm__("__imp__NtClose@4");
 
 // Maps \??\<letter>: onto a device path.
 DWORD CStorage::MapBody(char letter, const char* device)
 {
     char link[20] = {};
     sprintf(link, "\\??\\%c:", letter);
-    KernelString from, to;
-    KernelInitString(&from, link);
-    KernelInitString(&to, device);
-    return KernelToWin32Error(KernelCreateLink(&from, &to));
+    STRING from, to;
+    RtlInitAnsiString(&from, link);
+    RtlInitAnsiString(&to, device);
+    return RtlNtStatusToDosError(IoCreateSymbolicLink(&from, &to));
 }
 
 DWORD CStorage::UnmapBody(char letter)
 {
     char link[20] = {};
     sprintf(link, "\\??\\%c:", letter);
-    KernelString from;
-    KernelInitString(&from, link);
-    return KernelToWin32Error(KernelDeleteLink(&from));
+    STRING from;
+    RtlInitAnsiString(&from, link);
+    return RtlNtStatusToDosError(IoDeleteSymbolicLink(&from));
 }
 
 // Makes the title's folder under UDATA and maps U: to it.
@@ -692,23 +676,20 @@ void CStorage::CopyTreeBody(const char* from, const char* to)
 // Zeroes the first 4 KB of a volume, named as the kernel names it.
 BOOL CStorage::ClearStartBody(void* device)
 {
-    struct {
-        HANDLE root;
-        void* name;
-        ULONG attributes;
-    } object = {nullptr, device, 0x40};  // case does not matter
-    ULONG_PTR status[2];
+    // Case does not matter.
+    OBJECT_ATTRIBUTES object = {nullptr, static_cast<PSTRING>(device), 0x40};
+    IO_STATUS_BLOCK status;
     HANDLE volume;
-    const LONG opened = KernelOpenFile(&volume, SYNCHRONIZE | FILE_READ_DATA | FILE_WRITE_DATA, &object,
-                                       status, 0, 0x18);
+    const LONG opened = NtOpenFile(&volume, SYNCHRONIZE | FILE_READ_DATA | FILE_WRITE_DATA, &object,
+                                       &status, 0, 0x18);
     if (opened < 0) {
-        SetLastError(KernelToWin32Error(opened));
+        SetLastError(RtlNtStatusToDosError(opened));
         return FALSE;
     }
     BYTE zeroes[0x1000] = {};
     DWORD written;
     const BOOL cleared = WriteFile(volume, zeroes, sizeof(zeroes), &written, nullptr) != 0;
-    KernelClose(volume);
+    NtClose(volume);
     return cleared;
 }
 

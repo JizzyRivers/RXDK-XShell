@@ -8,22 +8,9 @@
 #include "xbe_file.h"
 #include "descriptions.h"
 #include "typeinfo.h"
-
-// Kernel and debug monitor calls, through the import table.
-struct XsAnsiString {
-    USHORT length;
-    USHORT maximum;
-    const char* text;
-};
-extern "C" void(__stdcall* const g_fileAccessCount)(DWORD* count)
-    __asm__("__imp__DmGetFileAccessCount@4");
-extern "C" LONG(__stdcall* const g_readTrayState)(DWORD* state, DWORD* count)
-    __asm__("__imp__HalReadSMCTrayState@8");
-extern "C" void(__stdcall* const g_initString)(XsAnsiString* string, const char* text)
-    __asm__("__imp__RtlInitAnsiString@8");
-extern "C" LONG(__stdcall* const g_dismount)(XsAnsiString* name)
-    __asm__("__imp__IoDismountVolumeByName@4");
-extern "C" const DWORD* const g_hardwareFlags __asm__("__imp__XboxHardwareInfo");
+#include <xboxkrnl/xboxkrnl.h>
+#include <xbdm.h>
+#include <xsystem.h>
 
 // The entry shown until the first title arrives, and the dashboard's.
 static bool s_placeholderShown = true;
@@ -174,7 +161,7 @@ DWORD WINAPI CTitleScanner::Thread(void* scanner)
 void CTitleScanner::Pass()
 {
     DWORD count = 0;
-    g_fileAccessCount(&count);
+    DmGetFileAccessCount(&count);
     if (m_first || m_accessCount != count) {
         m_accessCount = count;
         m_depth = 0;
@@ -206,14 +193,14 @@ bool CTitleScanner::DiscChanged()
 {
     bool changed = m_first;
     DWORD state = 0x40;
-    if (*g_hardwareFlags & 0x100)
+    if (XboxHardwareInfo.Flags & 0x100)
         return false;
     DWORD count;
-    if (g_readTrayState(&state, &count) >= 0 && count != m_trayCount) {
+    if (HalReadSMCTrayState(&state, &count) >= 0 && count != m_trayCount) {
         m_trayCount = count;
-        XsAnsiString drive;
-        g_initString(&drive, "\\??\\CdRom0:");
-        g_dismount(&drive);
+        STRING drive;
+        RtlInitAnsiString(&drive, "\\??\\CdRom0:");
+        IoDismountVolumeByName(&drive);
         changed = true;
         m_discParity = !m_discParity;
     }

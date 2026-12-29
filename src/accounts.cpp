@@ -11,28 +11,15 @@
 #include "variables.h"
 #include "tables.h"
 #include "live_account.h"
+#include <xboxkrnl/xboxkrnl.h>
+#include <xsystem.h>
 
-// Private calls in RXDK's XOnline and XNet libraries.
-extern "C" HRESULT WINAPI _XOnlineGetUsersFromHD(void* users, DWORD* count);
-extern "C" HRESULT WINAPI _XOnlineGetUserFromMU(DWORD port, DWORD slot, void* user);
-extern "C" HRESULT WINAPI _XOnlineRemoveUserFromHD(void* user);
-extern "C" HRESULT WINAPI _XOnlineSetUserInMU(DWORD unit, void* user);
-extern "C" HRESULT WINAPI _XOnlineAddUserToHD(void* user);
-extern "C" HANDLE WINAPI XNetOpenConfigVolume();
-extern "C" BOOL WINAPI XNetSaveConfigSector(HANDLE volume, DWORD sector, const void* data,
-                                            DWORD size);
-extern "C" void WINAPI XNetCloseConfigVolume(HANDLE volume);
 
 // The library's object, and its call to drop a cached file.
-extern "C" BYTE* g_xonline __asm__("?g_pXo@@3PAVCXo@@A");
-extern "C" HRESULT __thiscall CacheFileDelete(void* xonline, int type)
-    __asm__("?CacheFileDelete@CXo@@IAEJW4XONLC_TYPE@@@Z");
 
 extern "C" int __stdcall ReadXonlineSetting(const char* key, char* value,
                                              int size);
 
-// RXDK's swprintf with the console's behaviour: it takes no buffer size.
-extern "C" int FormatUnbounded(wchar_t* to, const wchar_t* format, ...) __asm__("__swprintf");
 
 namespace {
 
@@ -130,12 +117,12 @@ extern "C" HRESULT __stdcall ReadUsersOnDisk(void* users, DWORD* count)
         return E_INVALIDARG;
     *count = 0;
     memset(users, 0, kMaxAccounts * sizeof(XONLINE_USER));
-    return _XOnlineGetUsersFromHD(users, count);
+    return _XOnlineGetUsersFromHD(static_cast<PXONLINE_USER>(users), count);
 }
 
 extern "C" HRESULT __stdcall RemoveUserFromDisk(void* user)
 {
-    return user ? _XOnlineRemoveUserFromHD(user) : E_INVALIDARG;
+    return user ? _XOnlineRemoveUserFromHD(static_cast<PXONLINE_USER>(user)) : E_INVALIDARG;
 }
 
 extern "C" HRESULT __stdcall ReadUserOnUnit(DWORD port, DWORD slot, void* user, BOOL* found)
@@ -143,7 +130,7 @@ extern "C" HRESULT __stdcall ReadUserOnUnit(DWORD port, DWORD slot, void* user, 
     if (!user)
         return E_INVALIDARG;
     memset(user, 0, sizeof(XONLINE_USER));
-    HRESULT hr = _XOnlineGetUserFromMU(port, slot, user);
+    HRESULT hr = _XOnlineGetUserFromMU(port, slot, static_cast<PXONLINE_USER>(user));
     if (hr >= 0 || hr == kNoUser) {
         if (hr == kNoUser) {
             hr = S_OK;
@@ -158,12 +145,13 @@ extern "C" HRESULT __stdcall ReadUserOnUnit(DWORD port, DWORD slot, void* user, 
 
 extern "C" HRESULT __stdcall WriteUserToUnit(DWORD unit, void* user)
 {
-    return user ? _XOnlineSetUserInMU(unit, user) : E_INVALIDARG;
+    return user ? _XOnlineSetUserInMU(static_cast<CHAR>(unit), static_cast<PXONLINE_USER>(user))
+                : E_INVALIDARG;
 }
 
 extern "C" HRESULT __stdcall AddUserToDisk(void* user)
 {
-    return user ? _XOnlineAddUserToHD(user) : E_INVALIDARG;
+    return user ? _XOnlineAddUserToHD(static_cast<PXONLINE_USER>(user)) : E_INVALIDARG;
 }
 
 extern "C" HRESULT __stdcall ClearUnitUser(DWORD unit)
@@ -215,7 +203,7 @@ extern "C" HRESULT __stdcall MakeWideAccountName(wchar_t* name)
     narrow[15] = 0;
     const HRESULT hr = MakeAccountName(narrow);
     if (hr >= 0)
-        FormatUnbounded(name, L"%hs", narrow);
+        _swprintf(name, L"%hs", narrow);
     return hr;
 }
 
@@ -235,7 +223,7 @@ extern "C" const wchar_t* __stdcall ClusterName()
     char setting[0x108];
     if (ReadXonlineSetting("CLUSTER", setting, 0x104)) {
         setting[0x104] = 0;
-        FormatUnbounded(g_clusterName, L"%hs", setting);
+        _swprintf(g_clusterName, L"%hs", setting);
         return g_clusterName;
     }
     // A code in the running executable's certificate.
@@ -302,7 +290,10 @@ extern "C" BOOL __stdcall WriteDefaultNetworkConfig()
         done = FALSE;
     } else {
         BYTE blank[0x1EC] = {};
-        const DWORD sector = *reinterpret_cast<DWORD*>(g_xonline + 0x1C) == 0x56525347 ? 12 : 0;
+        // Some machine accounts are kept twelve sectors further on.
+        ULONGLONG machine = 0;
+        _XOnlineGetMachineID(&machine);
+        const DWORD sector = (machine >> 32) == 0x56525347 ? 12 : 0;
         if (!XNetSaveConfigSector(volume, sector + 1, blank, sizeof(blank)))
             done = FALSE;
         XNetCloseConfigVolume(volume);
@@ -312,13 +303,13 @@ extern "C" BOOL __stdcall WriteDefaultNetworkConfig()
 
 namespace {
 
-BOOL DeleteCacheFiles(int first, int second)
+BOOL DeleteCacheFiles(DWORD first, DWORD second)
 {
     BOOL done = TRUE;
-    HRESULT hr = CacheFileDelete(g_xonline, first);
+    HRESULT hr = _XOnlineDeleteCacheFile(first);
     if (hr < 0 && hr != kNotFound)
         done = FALSE;
-    hr = CacheFileDelete(g_xonline, second);
+    hr = _XOnlineDeleteCacheFile(second);
     if (hr < 0 && hr != kNotFound)
         done = FALSE;
     return done;
@@ -326,9 +317,15 @@ BOOL DeleteCacheFiles(int first, int second)
 
 }  // namespace
 
-extern "C" BOOL __stdcall DeleteLiveCacheAccounts() { return DeleteCacheFiles(1, 2); }
+extern "C" BOOL __stdcall DeleteLiveCacheAccounts()
+{
+    return DeleteCacheFiles(XONLINE_CACHE_USER_TICKETS, XONLINE_CACHE_SERVICE_TICKETS);
+}
 
-extern "C" BOOL __stdcall DeleteLiveCacheOther() { return DeleteCacheFiles(5, 6); }
+extern "C" BOOL __stdcall DeleteLiveCacheOther()
+{
+    return DeleteCacheFiles(XONLINE_CACHE_LICENSING, XONLINE_CACHE_BILLING);
+}
 
 // Waits on the task for as long as the event keeps being signalled and, when
 // there is a second task, until that one finishes.
@@ -359,7 +356,7 @@ extern "C" HRESULT __stdcall PumpLiveTask(CProgressControl* progress, XONLINETAS
         if (progress->Cancelled())
             return kCancelled;
         wchar_t text[0x400];
-        FormatUnbounded(text, format, (now - start) / 1000);
+        _swprintf(text, format, (now - start) / 1000);
         progress->SetText(text);
         // The console also stops here if the first wait was not signalled.
     } while (!hr && connection == kTaskRunning);
@@ -411,7 +408,7 @@ extern "C" HRESULT __stdcall TestLiveConnection(CProgressControl* progress, XNQO
                 const DWORD elapsed = (GetTickCount() - start) / 1000;
                 if (format) {
                     wchar_t text[0x400];
-                    FormatUnbounded(text, format, elapsed);
+                    _swprintf(text, format, elapsed);
                     progress->SetText(text);
                 }
                 const DWORD waited = WaitForSingleObject(g_logonEvent, 100);

@@ -26,6 +26,7 @@
 #include "typeinfo.h"
 #include "live_account.h"
 #include "creators.h"
+#include <xsystem.h>
 
 // -- still original ----------------------------------------------------------
 
@@ -35,8 +36,6 @@ extern "C" void __thiscall DestructStringValue(void* value);
 extern "C" int ShutDown();
 extern "C" HRESULT __stdcall RegisterScreenType(const void* type);
 
-extern "C" int FormatWideUnbounded(wchar_t* to, const wchar_t* format,
-                                   ...) __asm__("__swprintf");
 
 namespace {
 
@@ -727,7 +726,7 @@ void CSetUserAccountCtrl::Show(XONLINE_USER* user, const AccountStatus* status)
         stored = status->m_billingDate;
         FileTimeToLocalFileTime(&stored, &local);
         FormatFileTime(date, 0x32, &local);
-        FormatWideUnbounded(text, LocalisedString(0x11DF), date);
+        _swprintf(text, LocalisedString(0x11DF), date);
         SetEntryValue(0x11CA, text);
     } else {
         SetEntryValue(0x11CA, LocalisedString(0x11DE));
@@ -736,7 +735,7 @@ void CSetUserAccountCtrl::Show(XONLINE_USER* user, const AccountStatus* status)
         stored = status->m_otherDate;
         FileTimeToLocalFileTime(&stored, &local);
         FormatFileTime(date, 0x32, &local);
-        FormatWideUnbounded(text, LocalisedString(0x11DF), date);
+        _swprintf(text, LocalisedString(0x11DF), date);
         SetEntryValue(0x11CB, text);
     } else {
         SetEntryValue(0x11CB, LocalisedString(0x11DD));
@@ -746,10 +745,10 @@ void CSetUserAccountCtrl::Show(XONLINE_USER* user, const AccountStatus* status)
 
     const DWORD options = AccountWord(user, 0x1C);
     if (static_cast<long>(options) < 0)
-        FormatWideUnbounded(text, LocalisedString(0x1200), Gamertag(user), UnitPort(options),
+        _swprintf(text, LocalisedString(0x1200), Gamertag(user), UnitPort(options),
                             UnitSlot(options));
     else
-        FormatWideUnbounded(text, LocalisedString(0x1201), Gamertag(user));
+        _swprintf(text, LocalisedString(0x1201), Gamertag(user));
     m_heading->SetText(text, 0);
     SelectEntry(SavedBlock()->accountOption);
 }
@@ -1044,10 +1043,10 @@ void CLiveToolsManageAccounts::SetEntry(CTextControl* entry, const XONLINE_USER*
     wchar_t text[0x100];
     const DWORD options = AccountWord(const_cast<XONLINE_USER*>(user), 0x1C);
     if (static_cast<long>(options) < 0)
-        FormatWideUnbounded(text, LocalisedString(0x11B2), Gamertag(user), UnitPort(options),
+        _swprintf(text, LocalisedString(0x11B2), Gamertag(user), UnitPort(options),
                             UnitSlot(options));
     else
-        FormatWideUnbounded(text, LocalisedString(0x11B3), Gamertag(user));
+        _swprintf(text, LocalisedString(0x11B3), Gamertag(user));
     entry->SetText(text, 0);
 }
 
@@ -1103,7 +1102,7 @@ void CLiveToolsManageAccounts::ShowActions()
     if (!m_selected)
         return;
     wchar_t text[0x100];
-    FormatWideUnbounded(text, LocalisedString(0x11BB), Gamertag(m_selected));
+    _swprintf(text, LocalisedString(0x11BB), Gamertag(m_selected));
     AskConfirm(g_menuSystem, g_accountActions, text, reinterpret_cast<void*>(1), 0, nullptr);
 }
 
@@ -1112,7 +1111,7 @@ void CLiveToolsManageAccounts::ConfirmRemove()
     if (!m_selected)
         return;
     wchar_t text[0x100];
-    FormatWideUnbounded(text, LocalisedString(0x11B4), Gamertag(m_selected));
+    _swprintf(text, LocalisedString(0x11B4), Gamertag(m_selected));
     AskConfirm(g_menuSystem, g_confirmDescription, text, reinterpret_cast<void*>(2),
                kChosenNothing, nullptr);
 }

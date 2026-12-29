@@ -2,30 +2,8 @@
 #include "cache_partitions.h"
 
 #include <string.h>
-
-// The kernel's own, as src/memory_unit.cpp takes them.
-struct DiskName {
-    USHORT length, maximumLength;
-    const char* buffer;
-};
-struct DiskObject {
-    HANDLE root;
-    DiskName* name;
-    ULONG attributes;
-};
-struct DiskStatus {
-    LONG status;
-    ULONG_PTR information;
-};
-
-extern "C" LONG(__stdcall* DiskOpen)(HANDLE*, ULONG, DiskObject*, DiskStatus*, ULONG,
-                                      ULONG) __asm__("__imp__NtOpenFile@24");
-extern "C" LONG(__stdcall* DiskRead)(HANDLE, HANDLE, void*, void*, DiskStatus*, void*, ULONG,
-                                      LARGE_INTEGER*) __asm__("__imp__NtReadFile@32");
-extern "C" LONG(__stdcall* DiskWrite)(HANDLE, HANDLE, void*, void*, DiskStatus*, const void*,
-                                       ULONG, LARGE_INTEGER*) __asm__("__imp__NtWriteFile@32");
-extern "C" LONG(__stdcall* DiskClose)(HANDLE) __asm__("__imp__NtClose@4");
-extern "C" DWORD* const g_partitionSlots __asm__("__imp__HalDiskCachePartitionCount");
+#include <xboxkrnl/xboxkrnl.h>
+#include <xsystem.h>
 
 namespace {
 
@@ -50,17 +28,17 @@ bool IsValid(const Record& record)
 
 DWORD EntryCount()
 {
-    DWORD count = *g_partitionSlots;
+    DWORD count = HalDiskCachePartitionCount;
     return count > kCachePartitions ? kCachePartitions : count;
 }
 
 LONG OpenDisk(HANDLE* disk)
 {
     static const char path[] = "\\Device\\Harddisk0\\partition0";
-    DiskName name = {sizeof(path) - 1, sizeof(path), path};
-    DiskObject attributes = {nullptr, &name, 0x40};
-    DiskStatus status;
-    return DiskOpen(disk, 0xC0100000, &attributes, &status,
+    STRING name = {sizeof(path) - 1, sizeof(path), const_cast<PCHAR>(path)};
+    OBJECT_ATTRIBUTES attributes = {nullptr, &name, 0x40};
+    IO_STATUS_BLOCK status;
+    return NtOpenFile(disk, 0xC0100000, &attributes, &status,
                       FILE_SHARE_READ | FILE_SHARE_WRITE, 0x10);
 }
 
@@ -76,10 +54,10 @@ extern "C" LONG __stdcall ReadCachePartitions(CachePartition* entries, DWORD siz
         return result;
 
     Record record;
-    DiskStatus status;
+    IO_STATUS_BLOCK status;
     LARGE_INTEGER at;
     at.QuadPart = kRecordOffset;
-    result = DiskRead(disk, nullptr, nullptr, nullptr, &status, &record, sizeof(record), &at);
+    result = NtReadFile(disk, nullptr, nullptr, nullptr, &status, &record, sizeof(record), &at);
     if (result >= 0) {
         if (!IsValid(record))
             memset(&record, 0, sizeof(record));
@@ -91,7 +69,7 @@ extern "C" LONG __stdcall ReadCachePartitions(CachePartition* entries, DWORD siz
             ++*count;
         }
     }
-    DiskClose(disk);
+    NtClose(disk);
     return result;
 }
 
@@ -103,10 +81,10 @@ extern "C" LONG __stdcall ForgetCachePartition(DWORD titleId)
         return result;
 
     Record record;
-    DiskStatus status;
+    IO_STATUS_BLOCK status;
     LARGE_INTEGER at;
     at.QuadPart = kRecordOffset;
-    result = DiskRead(disk, nullptr, nullptr, nullptr, &status, &record, sizeof(record), &at);
+    result = NtReadFile(disk, nullptr, nullptr, nullptr, &status, &record, sizeof(record), &at);
     if (result >= 0 && IsValid(record)) {
         for (DWORD i = 0; i < EntryCount(); ++i) {
             if (record.entries[i].titleId == titleId) {
@@ -115,7 +93,7 @@ extern "C" LONG __stdcall ForgetCachePartition(DWORD titleId)
                 break;
             }
         }
-        DiskWrite(disk, nullptr, nullptr, nullptr, &status, &record, sizeof(record), &at);
+        NtWriteFile(disk, nullptr, nullptr, nullptr, &status, &record, sizeof(record), &at);
     }
-    return DiskClose(disk);
+    return NtClose(disk);
 }

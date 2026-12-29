@@ -80,13 +80,16 @@ class Cpu:
             self.u.mem_map(at, 0x10000)
 
     def use_our_heap(self, symbols):
-        """There is no kernel here for malloc; long formats are copied to one."""
+        """There is no kernel here for malloc; long formats are copied to one, and
+        text that exactly fills its buffer is formatted in another."""
         def allocate(u, address, size, data):
             esp = u.reg_read(x86.UC_X86_REG_ESP)
             back, wanted = struct.unpack("<II", u.mem_read(esp, 8))
             if address == symbols["_malloc"]:
-                assert wanted < 0x10000
-                u.reg_write(x86.UC_X86_REG_EAX, HEAP)
+                # Both can be live at once, so each gets its own.
+                assert self.heap + wanted <= HEAP + 0x10000
+                u.reg_write(x86.UC_X86_REG_EAX, self.heap)
+                self.heap += (wanted + 15) & ~15
             u.reg_write(x86.UC_X86_REG_ESP, esp + 4)
             u.reg_write(x86.UC_X86_REG_EIP, back)
         for name in ("_malloc", "_free"):
@@ -94,6 +97,7 @@ class Cpu:
             self.u.hook_add(unicorn.UC_HOOK_CODE, allocate, begin=at, end=at)
 
     def call(self, function, arguments):
+        self.heap = HEAP
         esp = STACK + 0xF000
         self.u.mem_write(esp, struct.pack(f"<{len(arguments) + 1}I", END, *arguments))
         self.u.reg_write(x86.UC_X86_REG_ESP, esp)

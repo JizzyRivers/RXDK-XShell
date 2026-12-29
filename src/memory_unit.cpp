@@ -6,6 +6,7 @@
 
 #include "menu.h"
 #include "storage.h"
+#include <xsystem.h>
 
 namespace {
 
@@ -14,23 +15,6 @@ const ULONG kEraseSize = 0x2000;
 const ULONG kFsctlDismountVolume = 0x90020;
 const ULONG kFsctlWriteVolumeName = 0x98120;
 const ULONG kCaseInsensitive = 0x40;
-
-struct KernelString {
-    USHORT length;
-    USHORT maximum;
-    void* buffer;
-};
-
-struct KernelObject {
-    HANDLE root;
-    KernelString* name;
-    ULONG attributes;
-};
-
-struct KernelStatus {
-    LONG status;
-    ULONG information;
-};
 
 // What the file system is told when a volume is named.
 struct VolumeName {
@@ -44,21 +28,6 @@ DWORD* TitleId() { return reinterpret_cast<DWORD*>(*reinterpret_cast<BYTE**>(0x1
 
 }  // namespace
 
-// libxapi has these two; the SDK's headers do not declare them.
-extern "C" BOOL __stdcall XapiFormatFATVolume(POBJECT_STRING);
-extern "C" DWORD __stdcall XMountMURootA(DWORD port, DWORD slot, char* drive);
-extern "C" void(__stdcall* KernelInitName)(KernelString*, const char*)
-    __asm__("__imp__RtlInitAnsiString@8");
-extern "C" LONG(__stdcall* KernelOpenFile)(HANDLE*, ULONG, KernelObject*, KernelStatus*, ULONG,
-                                            ULONG) __asm__("__imp__NtOpenFile@24");
-extern "C" LONG(__stdcall* KernelWriteFile)(HANDLE, HANDLE, void*, void*, KernelStatus*,
-                                             const void*, ULONG, LARGE_INTEGER*)
-    __asm__("__imp__NtWriteFile@32");
-extern "C" LONG(__stdcall* KernelFsControl)(HANDLE, HANDLE, void*, void*, KernelStatus*, ULONG,
-                                             void*, ULONG, void*, ULONG)
-    __asm__("__imp__NtFsControlFile@40");
-extern "C" LONG(__stdcall* KernelClose)(HANDLE) __asm__("__imp__NtClose@4");
-extern "C" DWORD(__stdcall* KernelError)(LONG) __asm__("__imp__RtlNtStatusToDosError@4");
 
 // The console's convention; delink.py adapts these to RXDK's __cdecl copies.
 extern "C" HRESULT __thiscall StorageSetLabel(CStorage*, const wchar_t*);
@@ -85,22 +54,22 @@ extern "C" DWORD __stdcall WriteVolumeName(char drive, const wchar_t* name)
 {
     char path[8];
     sprintf(path, "\\??\\%c:", drive);
-    KernelString device;
-    KernelInitName(&device, path);
+    STRING device;
+    RtlInitAnsiString(&device, path);
 
-    KernelObject object = {nullptr, &device, kCaseInsensitive};
-    KernelStatus status;
+    OBJECT_ATTRIBUTES object = {nullptr, &device, kCaseInsensitive};
+    IO_STATUS_BLOCK status;
     HANDLE volume;
-    LONG result = KernelOpenFile(&volume, 0x40100000, &object, &status, 7, 0x10);
+    LONG result = NtOpenFile(&volume, 0x40100000, &object, &status, 7, 0x10);
     if (result >= 0) {
         wchar_t copy[kNameLength];
         lstrcpynW(copy, name, kNameLength);
         VolumeName request = {0x10, sizeof(copy), copy};
-        result = KernelFsControl(volume, nullptr, nullptr, nullptr, &status,
+        result = NtFsControlFile(volume, nullptr, nullptr, nullptr, &status,
                                  kFsctlWriteVolumeName, &request, sizeof(request), nullptr, 0);
-        KernelClose(volume);
+        NtClose(volume);
     }
-    return KernelError(result);
+    return RtlNtStatusToDosError(result);
 }
 
 HRESULT CMemoryUnit::Unmount()
@@ -198,7 +167,7 @@ DWORD CMemoryUnit::Index() { return m_port * 2 + m_slot; }
 HRESULT CMemoryUnit::Erase()
 {
     wchar_t buffer[0x40];
-    KernelString device = {0, sizeof(buffer) - 1, buffer};
+    STRING device = {0, sizeof(buffer) - 1, reinterpret_cast<PCHAR>(buffer)};
     if (m_mounted && FAILED(Unmount()))
         return E_FAIL;
     if (MU_CreateDeviceObject(m_port, m_slot, reinterpret_cast<POBJECT_STRING>(&device)) < 0)
@@ -210,15 +179,15 @@ HRESULT CMemoryUnit::Erase()
     BYTE* block = reinterpret_cast<BYTE*>((reinterpret_cast<DWORD>(memory) & ~0xFFF) + 0x1000);
     memset(block, 0xFF, kEraseSize);
 
-    KernelObject object = {nullptr, &device, kCaseInsensitive};
-    KernelStatus status;
+    OBJECT_ATTRIBUTES object = {nullptr, &device, kCaseInsensitive};
+    IO_STATUS_BLOCK status;
     HANDLE volume;
-    if (KernelOpenFile(&volume, 0x10100000, &object, &status, 3, 0x18) >= 0) {
+    if (NtOpenFile(&volume, 0x10100000, &object, &status, 3, 0x18) >= 0) {
         LARGE_INTEGER offset = {};
-        KernelWriteFile(volume, nullptr, nullptr, nullptr, &status, block, kEraseSize, &offset);
-        KernelFsControl(volume, nullptr, nullptr, nullptr, &status, kFsctlDismountVolume, nullptr,
+        NtWriteFile(volume, nullptr, nullptr, nullptr, &status, block, kEraseSize, &offset);
+        NtFsControlFile(volume, nullptr, nullptr, nullptr, &status, kFsctlDismountVolume, nullptr,
                         0, nullptr, 0);
-        KernelClose(volume);
+        NtClose(volume);
         LocalFree(memory);
         result = S_OK;
     }
@@ -283,7 +252,7 @@ HRESULT CMemoryUnit::MountAsTitleId(DWORD titleId)
 HRESULT CMemoryUnit::Format(int mountAfter)
 {
     wchar_t buffer[0x20];
-    KernelString device = {0, sizeof(buffer) - 1, buffer};
+    STRING device = {0, sizeof(buffer) - 1, reinterpret_cast<PCHAR>(buffer)};
     if (m_mounted && FAILED(Unmount()))
         return E_FAIL;
     if (MU_CreateDeviceObject(m_port, m_slot, reinterpret_cast<POBJECT_STRING>(&device)) < 0)

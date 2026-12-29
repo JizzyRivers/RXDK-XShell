@@ -53,6 +53,10 @@ repository does not fully reproduce: `tools/ExportFunctions.java` and
 | Testing: `xdvdfs` | `D:\Git\xdvdfs\target\release\xdvdfs.exe` | edit `tools/xemu_test.py` |
 | Control build: XDK 5849 `xbox` directory | `D:\Git\RXDK\POC\XDKSetup5849.17\XDK\xbox` | edit `tools/relink.sh` |
 
+XShell needs `xsystem.h`, which SDK v1.3.25 does not have. Until a later release,
+build the libraries from [RXDK-Libs](https://github.com/Team-Resurgent/RXDK-Libs)
+`main` (`build.ps1`) and put them in your SDK.
+
 For the tests and the control build you also need:
 
 - **Your console's files** in `original/C`. `python pull_xshell.py <console-ip>`
