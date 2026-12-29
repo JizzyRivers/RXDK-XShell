@@ -24,8 +24,7 @@ def make_iso(xbe, work, label):
     tree.mkdir(parents=True)
     shutil.copy(xbe, tree / "default.xbe")
     source = ROOT / "assets"
-    for name in ("media", "images", "data", "sounds"):
-        shutil.copytree(source / name, tree / name)
+    shutil.copytree(source / "XShell", tree / "XShell")
     shutil.copy(source / "xlaunch.ini", tree)
     iso = work / f"{label}.iso"
     iso.unlink(missing_ok=True)

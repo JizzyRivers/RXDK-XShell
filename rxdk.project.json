@@ -65,10 +65,7 @@
     "src/ftp_account.cpp"
   ],
   "deployPaths": [
-    "media=assets/media",
-    "images=assets/images",
-    "data=assets/data",
-    "sounds=assets/sounds",
+    "XShell=assets/XShell",
     "xlaunch.ini=assets/xlaunch.ini"
   ],
   "createIso": true,

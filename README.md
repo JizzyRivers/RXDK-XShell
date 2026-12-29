@@ -27,6 +27,11 @@ Things the console's own XDK Launcher doesn't have:
   disc drive (`D`, read again each time it is listed, so a swapped disc shows) can
   be browsed, and all but the disc written to. Only machines on your own network
   are answered, but anyone on it can sign in.
+- **Assets in one folder.** Everything XShell loads is in `C:\XShell\Default`
+  instead of loose in the root of `C:`, ready for other skins to sit beside it,
+  and its pictures are PNG files.
+  When updating, copy the `XShell` folder over too: this build does not read the
+  old folders.
 - **Clock sync.** The clock is set from an internet time server when XShell
   starts. **System Settings > Synchronise Clock** shows how that went and tries
   again. The clock shows local time, so set the time zone to yours.
@@ -39,7 +44,19 @@ restart the console with the cable in.
 
 `xshell.zip` in the
 [latest release](https://github.com/Team-Resurgent/RXDK-XShell/releases/latest)
-holds `xshell.xbe` and the assets, as they go in the root of the console's `C:`.
+holds `xshell.xbe` and the assets, as they go in the root of the console's `C:`:
+
+```
+C:\
+  xshell.xbe
+  xlaunch.ini            settings, shared by every skin
+  XShell\
+    Default\
+      data\  images\  media\  sounds\
+```
+
+Copying the zip over an earlier install replaces `xlaunch.ini`, and so your
+settings, unless you leave that file out.
 
 ## Build
 
@@ -55,11 +72,14 @@ RXDK runs on Windows, Linux and macOS. Build from the project folder with the
 | Linux | `~/.local/share/rxdk/tools/Rxdk.Cli build --project-root .` |
 | macOS | `~/Library/Application\ Support/RXDK/tools/Rxdk.Cli build --project-root .` |
 
-This makes `out/Release/XShell.xbe`, and lays it out with the files in `assets/` as
-they go on the console. Every push and pull request is also built by
+This makes `out/Release/XShell.xbe`, and lays it out in `out/Release/Build/XShell/`
+with the files in `assets/` as they go on the console. Every push and pull request is also built by
 GitHub Actions, which uploads `xshell.xbe` and the assets as an artifact.
 
 ## Test
+
+`python tools/test_assets.py` checks that every file XShell opens is in the skin
+folder; the build on GitHub runs it too.
 
 `python tools/test_ftp.py` boots the build in xemu and tests the FTP server and clock
 sync; `--unplugged` does it with the cable put in late, and `--host <console-ip>`
@@ -67,16 +87,34 @@ runs it against a console. The emulator paths are at the top of `tools/xemu_test
 
 ## Run on a console
 
-XShell reads its assets from the root of `C:`. If your console's XDK Launcher put
-them there already, only the XBE is needed:
+XShell reads its assets from `C:\XShell\Default`, or from `XShell\Default` on the
+disc when it is started from one. To copy the build and the assets over FTP:
 
 ```powershell
 python push_xshell.py <console-ip>
 ```
 
-This copies it over FTP to `C:\xshell.xbe`, keeping the console's own as
+This writes `C:\XShell` and `C:\xshell.xbe`, keeping the console's own XBE as
 `xshell_original.xbe`. The settings, restore and format screens change the console for real, so
 keep a backup of its EEPROM.
+
+## Skins
+
+A skin is a folder in `XShell`, holding a whole set of the assets. Its pictures
+are all PNG; the `.xbx` files in `data` are not the skin's pictures but the icons
+copied into saved games, in the format the console expects. `Default` is
+the only one, and XShell maps it as drive `B:` in `Initialise`
+(`src/startup.cpp`). Every asset is named on `B:`, by `src/` and by the paths in
+`media\xlaunch.strings`, so a skin needs no paths of its own.
+
+Choosing a skin is not built yet. The plan:
+
+- A `Skin="Name"` line in `xlaunch.ini`, which stays outside the skins and is
+  read before `B:` is mapped.
+- `B:` is mapped to `XShell\Name`, or to `XShell\Default` when that folder has
+  no `media\xlaunch.strings`.
+- A skin is complete: there is no falling back to `Default` file by file.
+- A change takes effect when XShell restarts, as a change of language does.
 
 ## Working on `src/`
 

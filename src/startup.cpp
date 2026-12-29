@@ -112,7 +112,9 @@ namespace {
 const char kPartition1[] = "\\Device\\Harddisk0\\Partition1";
 const char kPartition2[] = "\\Device\\Harddisk0\\Partition2";
 const char kDisc[] = "\\Device\\CdRom0";
-const char kStrings[] = "y:\\media\\xlaunch.strings";
+const char kStrings[] = "b:\\media\\xlaunch.strings";
+const char kDiskSkin[] = "\\Device\\Harddisk0\\Partition2\\XShell\\Default";
+const char kDiscSkin[] = "\\Device\\CdRom0\\XShell\\Default";
 
 const DWORD kLaunchDataSize = 0xC00;
 const DWORD kDimAfter = 300000;  // five minutes
@@ -630,23 +632,9 @@ extern "C" HRESULT Initialise()
     HardDisk()->Map('A', kDisc);
     DWORD flags = StartupFlags();
 
-    if (LaunchedFromDisc()) {
-        HardDisk()->Map('B', kDisc);
-    } else {
-        // B: is the dashboard's folder when it is there.
-        char path[] = "\\Device\\Harddisk0\\partition2\\xodash\\media\\tahoma.ttf";
-        ANSI_STRING name = { sizeof(path) - 1, sizeof(path), path };
-        OBJECT_ATTRIBUTES attributes = { nullptr, &name, 0x40 };
-        IO_STATUS_BLOCK status;
-        HANDLE file;
-        const char* folder = kPartition2;
-        if (NtOpenFile(&file, 0x80100000, &attributes, &status, FILE_SHARE_READ, 0x10) >= 0) {
-            // The console closes the name instead of the file.
-            NtClose(reinterpret_cast<HANDLE>(&name));
-            folder = "\\Device\\Harddisk0\\Partition2\\XODash";
-        }
-        HardDisk()->Map('B', folder);
-    }
+    // B: is the skin's folder, where every asset is: on the disc when started
+    // from one, else on the console's C:. See "Skins" in README.md.
+    HardDisk()->Map('B', LaunchedFromDisc() ? kDiscSkin : kDiskSkin);
 
     AsSavedSettings(g_settings)->Load();
     g_controlContext = LoadStrings(kStrings, g_settings);

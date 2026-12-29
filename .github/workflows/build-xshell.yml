@@ -55,6 +55,9 @@ jobs:
       - name: Build
         run: '"$RXDK_CLI" build --project-root .'
 
+      - name: Check the assets
+        run: python tools/test_assets.py
+
       - name: Lay out the console files
         run: |
           set -euo pipefail
