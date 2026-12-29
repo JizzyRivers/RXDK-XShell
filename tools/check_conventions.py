@@ -1,17 +1,19 @@
-"""Check that src/ declares each console function the way the console calls it.
+"""Check that each of XShell's functions is called the way the console calls it.
 
 A wrong calling convention or argument count still compiles and links, then
 unbalances the stack when the call returns (ResetDisplay was once declared
-__cdecl while the console's copy ends in `ret 0xc`). For every function declared
-with XS_ORIGINAL or XS_REPLACE this compares the bytes its declaration makes the
-callee pop with the `ret N` of the function at that address in analysis/xshell.exe.
+__cdecl while the console's copy ends in `ret 0xc`). For every function in
+tools/console_functions.tsv this compares the `ret N` of the compiled one in
+analysis/xshell_rxdk.exe with that of the console's in analysis/xshell.exe.
 
-It also checks functions src/ replaces and declares `void`: if a call to one in
-the console's code reads eax afterwards, the function returns something after all
+It also checks functions src/ declares `void`: if a call to one in the console's
+code reads eax afterwards, the function returns something after all
 (ShowProgress was once declared void while a caller tests whether it started).
+Run after tools/relink_rxdk.sh.
 
 Usage: python tools/check_conventions.py [source dir]
 """
+import bisect
 import re
 import struct
 import sys
@@ -20,17 +22,20 @@ from pathlib import Path
 import capstone
 from capstone import x86_const as x86
 
+import console_map
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 0x10000
-# Types that take more than one stack slot when passed by value.
-WIDE = {"double": 8, "__int64": 8, "LONGLONG": 8, "ULONGLONG": 8, "DWORD64": 8,
-        "LARGE_INTEGER": 8, "ULARGE_INTEGER": 8, "FILETIME": 8}
-MARK = re.compile(r"\bXS_(ORIGINAL|REPLACE)\(([0-9a-fA-F]{8})\)")
-STDCALL = re.compile(r"\b(XS_STDCALL|__stdcall|WINAPI|CALLBACK|NTAPI|STDMETHODCALLTYPE)\b")
 
 
-def returns(image, address):
-    """The byte counts of the `ret` instructions reachable from address."""
+def returns(image, address, starts=()):
+    """The byte counts of the `ret` instructions reachable from address.
+
+    With the sorted starts of the functions, a walk does not run on into the
+    next one after a call that never returns, or out of one through its
+    neighbour's switch table.
+    """
+    owner = lambda a: bisect.bisect_right(starts, a)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     decoder.detail = True
     found, seen, work = set(), set(), [address]
@@ -52,13 +57,15 @@ def returns(image, address):
                     table = struct.unpack_from("<I", image, at - BASE + 3)[0]
                     while BASE <= table < BASE + len(image) - 4:
                         target = struct.unpack_from("<I", image, table - BASE)[0]
-                        if abs(target - at) >= 0x2000:
+                        if abs(target - at) >= 0x2000 or (starts and owner(target) != owner(at)):
                             break
                         work.append(target)
                         table += 4
                 if insn.mnemonic == "jmp":
                     break
             at += insn.size
+            if starts and starts[owner(at) - 1] == at:
+                break
     return found
 
 
@@ -102,11 +109,6 @@ def reads_result(image, address):
     return False
 
 
-def returns_nothing(statement):
-    statement = re.sub(r'^(extern "C"|static|virtual|inline)\s+', "", statement)
-    return bool(re.match(r"void\b(?!\s*\*)", statement))
-
-
 def strip_comments(text):
     """Blank out comments and preprocessor lines, keeping line numbers."""
     blank = lambda m: re.sub(r"[^\n]", " ", m.group(0))
@@ -114,103 +116,65 @@ def strip_comments(text):
     return re.sub(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", blank, text, flags=re.M)
 
 
-def in_class(text, end):
-    """Whether position end is directly inside a class or struct body."""
+def enclosing_class(text, end):
+    """The class or struct whose body position end is directly inside, or None."""
     stack, start = [], 0
     for m in re.finditer(r"[{};]", text[:end]):
         if m.group(0) == "{":
             head = text[start:m.start()]
-            stack.append(bool(re.search(r"\b(class|struct)\b", head)) and ")" not in head)
+            found = re.search(r"\b(?:class|struct)\s+(\w+)", head)
+            stack.append(found.group(1) if found and ")" not in head else None)
         elif m.group(0) == "}" and stack:
             stack.pop()
         start = m.end()
-    return bool(stack) and stack[-1]
+    return stack[-1] if stack else None
 
 
-def split_parameters(text):
-    parts, depth, last = [], 0, 0
-    for i, c in enumerate(text):
-        if c in "(<[":
-            depth += 1
-        elif c in ")>]":
-            depth -= 1
-        elif c == "," and not depth:
-            parts.append(text[last:i])
-            last = i + 1
-    parts.append(text[last:])
-    return [p.strip() for p in parts if p.strip() not in ("", "void")]
-
-
-def size_of(parameter):
-    if re.search(r"[*&\[(]", parameter):
-        return 4
-    return next((size for name, size in WIDE.items()
-                 if re.search(rf"\b{name}\b", parameter)), 4)
-
-
-def declarations(path):
-    """Yield (line, address, declaration, bytes the callee pops) for functions."""
-    text = strip_comments(path.read_text(encoding="utf-8"))
-    for mark in MARK.finditer(text):
-        head = text[:mark.start()]
-        start = max(head.rfind(c) for c in ";{}") + 1
-        statement = re.sub(r"\b(public|private|protected)\s*:", " ", head[start:])
-        statement = " ".join(statement.split())
-        body = re.sub(r"\)\s*(const|override|final)$", ")", statement)
-        if not body.endswith(")"):
-            continue  # data
-        depth, open_at = 0, len(body) - 1
-        while open_at >= 0:
-            depth += {")": 1, "(": -1}.get(body[open_at], 0)
-            if not depth:
-                break
-            open_at -= 1
-        if body[:open_at].rstrip().endswith(")"):
-            continue  # a pointer to a function, so data
-        parameters = split_parameters(body[open_at + 1:-1])
-        member = (not statement.startswith('extern "C"') and in_class(text, start)
-                  and not re.search(r"\bstatic\b", statement))
-        if "..." in parameters:
-            pops = 0
-        elif "XS_THISCALL" in statement:
-            pops = sum(map(size_of, parameters if member else parameters[1:]))
-        elif STDCALL.search(statement) or member:
-            pops = sum(map(size_of, parameters))
-        elif re.search(r"\b(__fastcall|XS_FASTCALL)\b", statement):
-            pops = sum(map(size_of, parameters[2:]))
-        else:
-            pops = 0
-        line = text.count("\n", 0, mark.start()) + 1
-        yield line, int(mark.group(2), 16), statement, pops, mark.group(1) == "REPLACE"
-
-
-def main(source=ROOT / "src"):
-    image = (ROOT / "analysis" / "xshell.exe").read_bytes()
-    checked, unknown, wrong = 0, [], []
-    sites = call_sites(image)
+def declared_void(source):
+    """`name` or `Class::name` of every function src/ declares to return nothing."""
+    found = set()
     for path in sorted(Path(source).rglob("*")):
         if path.suffix not in (".cpp", ".h"):
             continue
-        for line, address, statement, pops, replaced in declarations(path):
-            where = f"{path.name}:{line}: {address:08x}"
-            if replaced and returns_nothing(statement):
-                used = [a for a in sites.get(address, []) if reads_result(image, a)]
-                if used:
-                    wrong.append(f"{where}: declared void, but the console reads a result "
-                                 f"after the call at {used[0] - 5:08x}: {statement}")
-            actual = returns(image, address)
-            if not actual:
-                unknown.append(where)
-                continue
-            checked += 1
-            if actual != {pops}:
-                wrong.append(f"{where}: declared to pop {pops} bytes, the console's "
-                             f"pops {sorted(actual)}: {statement}")
+        text = strip_comments(path.read_text(encoding="utf-8"))
+        for m in re.finditer(r"\bvoid\s+(?:(?:__\w+|WINAPI|CALLBACK)\s+)?((?:\w+::)?~?\w+)\s*\(", text):
+            name = m.group(1)
+            owner = None if "::" in name else enclosing_class(text, m.start())
+            found.add(f"{owner}::{name}" if owner else name)
+    return found
+
+
+def main(source=ROOT / "src"):
+    theirs = (ROOT / "analysis" / "xshell.exe").read_bytes()
+    ours = console_map.flat(console_map.EXE.read_bytes(), BASE)
+    symbols = console_map.symbols()
+    functions = console_map.functions()
+    void = declared_void(source)
+    sites = call_sites(theirs)
+    checked, unknown, wrong = 0, [], []
+    starts = sorted(set(symbols.values()))
+    for address, symbol in sorted(functions.items()):
+        where = f"{address:08x} {symbol}"
+        if symbol not in symbols:
+            wrong.append(f"{where}: not in the linked program")
+            continue
+        if console_map.plain(symbol) in void:
+            used = [a for a in sites.get(address, []) if reads_result(theirs, a)]
+            if used:
+                wrong.append(f"{where}: declared void, but the console reads a result "
+                             f"after the call at {used[0] - 5:08x}")
+        expected, actual = returns(theirs, address), returns(ours, symbols[symbol], starts)
+        if not expected or not actual:
+            unknown.append(where)
+            continue
+        checked += 1
+        if actual != expected:
+            wrong.append(f"{where}: pops {sorted(actual)} bytes, the console's pops {sorted(expected)}")
     for message in wrong:
         print(message)
     for where in unknown:
         print(f"{where}: no return found, not checked")
-    print(f"{checked} function declarations checked, {len(wrong)} wrong")
+    print(f"{checked} functions checked, {len(wrong)} wrong, {len(unknown)} without a return to compare")
     return 1 if wrong or not checked else 0
 
 

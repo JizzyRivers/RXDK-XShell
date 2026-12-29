@@ -1,8 +1,8 @@
-"""Check the virtual tables in src/vtables.cpp against the console's binary.
+"""Check the virtual tables in src/ against the console's binary.
 
-Every slot must name the function the console's table reaches, no slot may be
-missing from the end, and the linked program must hold those functions'
-addresses with the same type information before them. Run after
+Every slot of the linked program's tables must hold the function that
+tools/console_functions.tsv gives for the console's, no slot may be missing
+from the end, and the same type information must come before them. Run after
 tools/relink_rxdk.sh.
 
 Usage: python tools/test_vtables.py
@@ -11,8 +11,12 @@ import re
 import struct
 import sys
 
+import console_map
 import delink
-from test_variables import EXE, MAP, ROOT, read
+from console_map import EXE, ROOT, read
+
+PURE_CALL = 0x92459  # the console's __purecall
+
 
 def word(address):
     return delink.u32(address)
@@ -36,68 +40,75 @@ def type_name(info, at):
     return at(descriptor + 8, 64).split(b"\0")[0]
 
 
-def left_behind():
-    """Tables src/ still takes from the console: ones reaching its own functions."""
-    replaced = delink.source_addresses()[0]
-    out = []
-    for path in sorted((ROOT / "src").glob("*.[ch]*")):
-        if path.name == "vtables.cpp":
+def adjustor_failures(adjustors, names, symbols, exe):
+    """Each jump moves `this` back as far as the console's, to the same method."""
+    failures = []
+    for address, (name, back) in adjustors.items():
+        theirs = delink.image[address - delink.BASE:address - delink.BASE + 8]
+        jump = through_thunk((address + 8 + struct.unpack("<i", theirs[4:8])[0]) & 0xFFFFFFFF)
+        if theirs[:4] != bytes([0x83, 0xE9, back, 0xE9]):
+            failures.append(f"{name}: the console's jump does not move `this` by {back}")
             continue
-        for name, address in re.findall(r"(\w+)(?:\[\w*\])?\s+XS_ORIGINAL\(([0-9a-f]{8})\)",
-                                        path.read_text(encoding="utf-8")):
-            address = int(address, 16)
-            if delink.CODE_START <= address < delink.APP_CODE.stop \
-                    and any(through_thunk(word(address + 4 * i)) in replaced for i in range(3)):
-                out.append(f"{path.name}: {name} is a table still in the console's binary")
-    return out
+        at = symbols.get("_" + name)
+        ours = read(exe, at, 8) if at else b""
+        if ours[:4] != theirs[:4] or \
+                (at + 8 + struct.unpack("<i", ours[4:8])[0]) != symbols.get(names.get(jump)):
+            failures.append(f"{name}: the program's jump differs")
+    return failures
 
 
 def main():
-    source = (ROOT / "src" / "vtables.cpp").read_text(encoding="utf-8")
-    declared = {name: (int(address, 16), macro) for name, macro, address in re.findall(
-        r'^extern "C" \w+ (\w+)(?:\(\)|\[\]) (XS_SLOT|XS_ORIGINAL)\(([0-9a-f]{8})\);', source, re.M)}
-    tables = re.findall(r"^// ([0-9a-f]{8})\nconst VTable<(\d+)> (\w+) = \{\n    (\w+),\n    \{\n(.*?)    \},",
-                        source, re.M | re.S)
+    tables, adjustors = [], {}
+    for path in sorted((ROOT / "src").glob("*.cpp")):
+        source = path.read_text(encoding="utf-8")
+        tables += re.findall(r"^// ([0-9a-f]{8})\nconst VTable<(\d+)> (\w+) = \{\n    (\w+),\n    \{\n(.*?)    \},",
+                             source, re.M | re.S)
+        for address, back in re.findall(r"^ADJUSTOR\(Adjust_([0-9a-f]+), (\d+), ", source, re.M):
+            adjustors[int(address, 16)] = (f"Adjust_{address}", int(back))
+    names = console_map.functions()
+    # What a slot of the console's holds, and what ours must hold for it.
+    names.update({address: "_" + name for address, (name, _) in adjustors.items()})
+    names[PURE_CALL] = "_PureCall"
     functions = {int(l.split("\t")[0], 16)
                  for l in (delink.A / "functions.tsv").read_text(encoding="utf-8").splitlines()}
-    functions |= delink.source_addresses()[0]
-    linked = MAP.read_text(encoding="utf-8", errors="replace")
-    symbols = {name: 0x10000 + int(at, 16)
-               for at, name in re.findall(r"^([0-9a-f]+)\s.*\s(_\w+)$", linked, re.M)}
+    functions |= set(names)
+    symbols = console_map.symbols()
     exe = EXE.read_bytes()
     original = lambda a, n: delink.image[a - delink.BASE:a - delink.BASE + n]
     starts = {int(t[0], 16) for t in tables}
 
     failures, total = [], 0
     for address, count, name, info, body in tables:
-        address, slots = int(address, 16), re.findall(r"SLOT\((\w+)\)", body)
-        total += len(slots)
-        if len(slots) != int(count):
-            failures.append(f"{name}: declared with {count} slots, lists {len(slots)}")
+        address = int(address, 16)
+        slots = len(re.findall(r"\b(?:PLAIN_)?SLOT\(", body))
+        total += int(count)
+        if slots != int(count):
+            failures.append(f"{name}: declared with {count} slots, lists {slots}")
         ours = symbols.get("_" + name)
         if ours is None:
             failures.append(f"{name}: not in the linked program")
             continue
-        for i, slot in enumerate(slots):
-            target, macro = declared[slot]
-            if through_thunk(word(address + 4 * i)) != target:
-                failures.append(f"{name} slot {i}: {slot} is not what the console has")
-            symbol = f"_xs_{'new' if macro == 'XS_SLOT' else 'at'}_{target:08x}"
-            if symbol not in symbols or struct.unpack("<I", read(exe, ours + 4 + 4 * i, 4))[0] != symbols[symbol]:
+        for i in range(int(count)):
+            target = through_thunk(word(address + 4 * i))
+            symbol = names.get(target)
+            if symbol not in symbols:
+                failures.append(f"{name} slot {i}: nothing in the program for {target:08x}")
+            elif struct.unpack("<I", read(exe, ours + 4 + 4 * i, 4))[0] != symbols[symbol]:
                 failures.append(f"{name} slot {i}: the program does not hold {symbol}")
-        end = address + 4 * len(slots)
+        end = address + 4 * int(count)
         if end not in starts and is_code_address(word(end), functions):
-            failures.append(f"{name}: the console's table goes on after {len(slots)} slots")
+            failures.append(f"{name}: the console's table goes on after {count} slots")
         theirs = word(address - 4)
         held = struct.unpack("<I", read(exe, ours, 4))[0]
         if (info == "nullptr") != (theirs == 0) or (held == 0) != (theirs == 0):
             failures.append(f"{name}: type information is missing or unexpected")
         elif theirs and type_name(held, lambda a, n: read(exe, a, n)) != type_name(theirs, original):
             failures.append(f"{name}: type information names another class")
-    failures += left_behind()
+    failures += adjustor_failures(adjustors, names, symbols, exe)
     for line in failures:
         print("FAIL:", line)
-    print(f"{'FAIL' if failures or not tables else 'OK'}: {len(tables)} tables, {total} slots checked")
+    print(f"{'FAIL' if failures or not tables else 'OK'}: {len(tables)} tables, {total} slots, "
+          f"{len(adjustors)} adjustors checked")
     return 1 if failures or not tables else 0
 
 

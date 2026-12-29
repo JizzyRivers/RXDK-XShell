@@ -1,14 +1,18 @@
-"""Emit XShell's own code and data as a relocatable COFF object (experimental).
+"""Emit XShell's own code and data as a relocatable COFF object (the control).
 
-Usage: python delink.py <xdk xbox lib dir> <rxdk lib dir>
+Usage: python delink.py <xdk xbox lib dir> [object name]
 Reads analysis/{xshell.exe,functions.tsv,symbols.tsv,refs.tsv} and
 original/C/xshell.xbe. Writes analysis/xshell_shell.obj, then checks that
 applying its relocations at the original addresses gives the original bytes.
 
+tools/relink.sh links the object with the XDK libraries, to show what the
+console's own code does when a build from src/ behaves differently. It reads
+nothing from src/.
+
 Code:  XShell's functions, moved as one block.
 Data:  .data and XON_RD carried whole; pointers in them are found by value,
        which is a heuristic.
-Names: library targets RXDK exports keep their names; anything else becomes
+Names: library targets the XDK exports keep their names; anything else becomes
        _xs_fn_<address> or _xs_data_<address> and stays unresolved.
 """
 import collections
@@ -36,43 +40,6 @@ KNOWN_DATA = {0x1963B4: "_XDEVICE_TYPE_GAMEPAD_TABLE"}
 # Library arrays the application indexes into (sizes from the 5849 d3d8.lib).
 # A copy would hold settings Direct3D never reads.
 ARRAYS = {"_D3D__TextureState": 0x200, "_D3D__RenderState": 0x298}
-# Library functions whose names RXDK spells differently, or that byte matching
-# could not tell apart (each settled from what the code calls or writes). Left
-# on the carried copy they would run old code against RXDK's library state.
-RXDK_NAMES = {
-    0x8728F: "_CloseHandle@4", 0x872D3: "_ReadFile@20", 0x873C0: "_WriteFile@20",
-    0x88356: "_GetTickCount@0", 0x8B0BA: "_XGetAVPack@0", 0x8A4B5: "_SetEvent@4",
-    0x8B36D: "_XMemAlloc@8", 0x8B40D: "_XMemFree@8", 0x8CF3F: "_LocalAlloc@8",
-    0x881C3: "_XboxTimeZoneNameToWstr", 0x887DB: "_XapipGetTimeZoneBias",
-    0x8898B: "_XapiSetLastNTError", 0xAABB0: "_InterlockedExchange@8",
-    0x91980: "_memmove", 0xABEB0: "_memmove",
-    0x93137: "__wtof",
-    0xFCB60: "_D3DDevice_Swap@4", 0xFC0A0: "_D3DResource_AddRef@4",
-    0x1063A0: "_D3DDevice_AddRef@0", 0x10A730: "_D3DDevice_SetTransform@8",
-    0x101EB0: "_D3DDevice_SetRenderState_OcclusionCullEnable@4",
-    0x101F20: "_D3DDevice_SetRenderState_StencilCullEnable@4",
-    0x101F90: "_D3DDevice_SetRenderState_RopZCmpAlwaysRead@4",
-    0x101FB0: "_D3DDevice_SetRenderState_RopZRead@4",
-    0x101FD0: "_D3DDevice_SetRenderState_DoNotCullUncompressed@4",
-    0x1044B0: "_Direct3DCreate8@4",
-    0x12AF3A: "_D3DDevice_CreateTexture@28", 0x12AFEC: "_D3DTexture_GetSurfaceLevel@12",
-    0x199990: "_MU_CloseDeviceObject", 0x1999FD: "_MU_CreateDeviceObject",
-    # Too short to match by its bytes. The console's copy asks a network stack
-    # that nothing starts, so the launcher never learned the game's address.
-    0xDFB0B: "_XNetGetTitleXnAddr@4",
-}
-# RXDK builds these __cdecl where the console's copies are __stdcall, so the
-# console's calls go to adapters in rxdk_shims.c instead of the names above.
-RXDK_STDCALL = {
-    0x887DB: "_XsGetTimeZoneBias@4", 0x8898B: "_XsSetLastNTError@4",
-    0x199990: "_XsMuCloseDeviceObject@8", 0x1999FD: "_XsMuCreateDeviceObject@12",
-}
-# C runtime calls whose standard-C namesakes behave differently: these go to
-# the Microsoft-behaviour versions in RXDK's libc.
-RXDK_CRT = {
-    0x92DD0: "__swprintf", 0x92D60: "__snwprintf", 0x92FD6: "__vsnwprintf",
-    0x935D3: "__wcstok", 0x92EAD: "_is_wctype",
-}
 # XShell's incremental-link jump table at the front of .text.
 THUNKS = range(0x77A65, 0x79716, 5)
 BLOBS = {".data": (".xsdata", 0xC0300040), "XON_RD": (".xsrdata", 0x40300040),
@@ -310,35 +277,7 @@ def debug_imports(xdk, xbe):
     return slots
 
 
-def source_addresses():
-    """Addresses src/ replaces with compiled code, and ones it refers to."""
-    replaced, referred = set(), set()
-    for path in sorted((ROOT / "src").rglob("*")):
-        if path.suffix in (".cpp", ".h"):
-            text = path.read_text(encoding="utf-8")
-            replaced |= {int(a, 16) for a in re.findall(r"XS_REPLACE\(([0-9a-f]{8})\)", text)}
-            referred |= {int(a, 16) for a in re.findall(r"XS_ORIGINAL\(([0-9a-f]{8})\)", text)}
-    # A replaced function is filled with int3, so calling it as an original traps.
-    both = sorted(replaced & referred)
-    if both:
-        raise SystemExit("XS_ORIGINAL names a function that src/ replaces: "
-                         + ", ".join(f"{a:08x}" for a in both))
-    return replaced, referred
-
-
-def moved_variables():
-    """(address, size, initial value, name) of each variable src/ now defines."""
-    out = []
-    for path in sorted((ROOT / "src").rglob("*.cpp")):
-        text = path.read_text(encoding="utf-8")
-        for name, addr, size in re.findall(r"^XS_MOVED\((\w+), ([0-9a-f]{8}), (\d+)\);", text, re.M):
-            given = re.search(rf"\b{name}(?:\[\w]*\])? = (\d+);", text)
-            out.append((int(addr, 16), int(size),
-                        int(given.group(1)) if given else 0, name))
-    return out
-
-
-def main(xdk_dir, rxdk_dir, carry=()):
+def main(xdk_dir, carry=()):
     """Build the object; return code sections that placeholders still point into."""
     xdk = Path(xdk_dir)
     sections = load_sections()
@@ -355,27 +294,19 @@ def main(xdk_dir, rxdk_dir, carry=()):
             named[int(addr, 16)] = name
     end = min(a for a in functions if a >= LAST_FUNC + functions[LAST_FUNC][0])
 
-    rxdk = set()
-    libs = {p.name.lower(): p for p in Path(rxdk_dir).glob("*.[lL]ib")}
+    exported = set()
+    libs = {p.name.lower(): p for p in xdk.glob("*.[lL]ib")}
     for file_name, path in libs.items():
-        if "xboxkrnl.lib" in libs and file_name[:-4].lower() not in XDK_LINK:
+        if file_name[:-4].lower() not in XDK_LINK:
             continue
         if not (file_name.endswith("d.lib") and file_name[:-5] + ".lib" in libs):
-            rxdk |= public_symbols(path)
+            exported |= public_symbols(path)
 
     # String literals are constants: copy them rather than depend on a library
     # happening to define the same compiler-generated name.
-    rxdk = {n for n in rxdk if not n.startswith("??_C@")}
+    exported = {n for n in exported if not n.startswith("??_C@")}
 
     imports = kernel_imports(xdk)
-
-    # Only the RXDK library set needs the overrides.
-    renamed = {} if "xboxkrnl.lib" in libs else {a: n for a, n in RXDK_NAMES.items() if n in rxdk}
-    if "xboxkrnl.lib" not in libs:
-        renamed.update(RXDK_CRT)
-        renamed.update(RXDK_STDCALL)
-    if renamed or "xboxkrnl.lib" not in libs:
-        print("RXDK names not exported:", [n for n in RXDK_NAMES.values() if n not in rxdk])
 
     # Learn the addresses of library globals from the matched library functions.
     wanted = collections.defaultdict(list)
@@ -397,7 +328,7 @@ def main(xdk_dir, rxdk_dir, carry=()):
                             a != b for i, (a, b) in enumerate(zip(code, there)) if i not in mask):
                         continue
                     for at, symbol in data:
-                        if symbol in rxdk and at + 4 <= len(code):
+                        if symbol in exported and at + 4 <= len(code):
                             target = u32(addr + at) - struct.unpack_from("<I", code, at)[0]
                             globals_at.setdefault(target & 0xFFFFFFFF, symbol)
 
@@ -426,20 +357,13 @@ def main(xdk_dir, rxdk_dir, carry=()):
         parts[new] = [bytearray(image[lo - BASE:hi - BASE]), flags, lo, []]
     expected = {name: bytearray(p[0]) for name, p in parts.items()}
 
-    # src/ is compiled for the RXDK build only; the XDK relink stays the control.
-    replaced, referred = (set(), set()) if "xboxkrnl.lib" in libs else source_addresses()
-
     def destination(va):
         """(symbol name or section name, addend) that stands for this address."""
-        if va in replaced:
-            return f"_xs_new_{va:08x}", 0
         if CODE_START <= va < end:
             return ".xstext", va - CODE_START
         if va in imports:
             return imports[va], 0
-        if va in renamed:
-            return renamed[va], 0
-        if va in named and named[va] in rxdk and va not in APP_CODE:
+        if va in named and named[va] in exported and va not in APP_CODE:
             return named[va], 0
         if va in globals_at:
             return globals_at[va], 0
@@ -564,9 +488,9 @@ def main(xdk_dir, rxdk_dir, carry=()):
     # so XShell's own entries are listed again in one.
     XC_A, XC_Z = 0x1A4CD0, 0x1A4F1C
     inits = [resolve_thunk(u32(a)) for a in range(XC_A, XC_Z, 4)]
-    # Entries for carried code must run too, and ones src/ replaces; ones bound to
-    # a linked library by name are run by that library.
-    inits = [t for t in inits if t and (t in replaced or destination(t)[0] in blocks)]
+    # Entries for carried code must run too; ones bound to a linked library by
+    # name are run by that library.
+    inits = [t for t in inits if t and destination(t)[0] in blocks]
     # Read/write like the runtime's own table, or the linker keeps them apart.
     parts[".CRT$XCU"] = [bytearray(4 * len(inits)), 0xC0300040, 0, []]
     expected[".CRT$XCU"] = bytearray(4 * len(inits))
@@ -579,7 +503,7 @@ def main(xdk_dir, rxdk_dir, carry=()):
     address = collections.defaultdict(list)
     for name, (_, _, origin, _) in parts.items():
         address[name] = [origin]
-    for va in sorted(set(imports) | set(named) | set(globals_at) | set(renamed) | replaced):
+    for va in sorted(set(imports) | set(named) | set(globals_at)):
         symbol_name = destination(va)[0]
         if symbol_name not in parts:
             address[symbol_name].append(va)
@@ -595,82 +519,6 @@ def main(xdk_dir, rxdk_dir, carry=()):
                 if built[off:off + 4] == expected[name][off:off + 4]:
                     break
         mismatches += sum(x != y for x, y in zip(built, expected[name]))
-
-    # Fill each replaced function with int3, so that a missed reference traps
-    # instead of quietly running the old code.
-    starts = sorted(functions)
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    removed = []
-    for va in sorted(replaced):
-        part = block_of(va)
-        if not part:  # not carried on this pass, so there is nothing to remove
-            continue
-        if va in functions:
-            size = functions[va][0]
-        else:  # the analysis missed it: it runs to its first return
-            size = 0
-            for insn in md.disasm(image[va - BASE:va - BASE + 64], va):
-                size += insn.size
-                if insn.mnemonic == "ret":
-                    break
-        following = next((a for a in starts if a > va), va + size)
-        lo = va - blocks[part][0]
-        hi = lo + min(size, following - va)
-        parts[part][0][lo:hi] = b"\xcc" * (hi - lo)
-        removed.append((list(parts).index(part) + 1, lo, hi))
-        parts[part][3][:] = [r for r in parts[part][3] if not lo <= r[0] < hi]
-    print(f"functions replaced by src/: {len(replaced)}")
-
-    # What still reaches the console's data: a global nothing here points into
-    # can be defined in src/ instead.
-    reaching = []
-    for name, (_, _, origin, relocs) in parts.items():
-        for off, _, kind in relocs:
-            value = struct.unpack_from("<I", expected[name], off)[0]
-            if kind == REL32:
-                value = (value + origin + off + 4) & 0xFFFFFFFF
-            found = section_of(value)
-            if found:
-                reaching.append((value, origin + off if origin else 0, name))
-    (A / "data_refs.tsv").write_text(
-        "".join(f"{value:08x}\t{at:08x}\t{name}\n" for value, at, name in sorted(reaching)),
-        encoding="utf-8")
-
-    # A variable src/ defines must have no other reader of the console's copy.
-    moved = [] if "xboxkrnl.lib" in libs else moved_variables()
-    for start, size, initial, name in moved:
-        stale = [f"{at:08x} in {part}" for value, at, part in reaching if start <= value < start + size]
-        stale += [f"XS_ORIGINAL({va:08x})" for va in sorted(referred) if start <= va < start + size]
-        if stale:
-            raise SystemExit(f"{name} is defined in src/, but the console's copy is still used: "
-                             + ", ".join(stale[:5]))
-        _, lo, _ = section_of(start)
-        data = parts[BLOBS[section_of(start)[0]][0]][0]
-        if data[start - lo:start - lo + size] != initial.to_bytes(size, "little"):
-            raise SystemExit(f"{name} does not start with the same value in src/ as in the console's binary")
-        data[start - lo:start - lo + size] = b"\xcc" * size
-    print(f"variables moved to src/: {len(moved)}")
-
-    # A library function that src/ names by address has to be the one the original
-    # code calls. Where that is RXDK's rather than the carried copy (which has its
-    # own, unused, globals), the name leads to a jump to it.
-    aliases = {}
-    stubs, jumps = bytearray(), []
-    for va in sorted(referred):
-        name = destination(resolve_thunk(va))[0]
-        if va in functions and name not in parts and not name.startswith("_xs_"):
-            aliases[va] = len(stubs)
-            jumps.append((len(stubs) + 1, name, REL32))
-            stubs += b"\xe9\0\0\0\0"
-    # XAPI's startup calls main() by name, so a replaced one needs a jump too.
-    main_alias = None
-    if MAIN in replaced:
-        main_alias = len(stubs)
-        jumps.append((len(stubs) + 1, f"_xs_new_{MAIN:08x}", REL32))
-        stubs += b"\xe9\0\0\0\0"
-    if stubs:
-        parts[".xsalias"] = [stubs, 0x60500020, 0, jumps]
-    print(f"src/ calls sent to a library: {len(aliases)}")
 
     # Write the COFF object.
     symbols, index = [], {}
@@ -688,32 +536,11 @@ def main(xdk_dir, rxdk_dir, carry=()):
                   (l.split("\t") for l in (A / "app_names.tsv").read_text(encoding="utf-8").splitlines())}
     for number, name in enumerate(parts, 1):
         symbol(name, 0, number, 3)
-    if main_alias is None:
-        symbol("_main", MAIN - CODE_START, 1)
-    else:
-        symbol("_main", main_alias, list(parts).index(".xsalias") + 1)
+    symbol("_main", MAIN - CODE_START, 1)
     for addr in sorted(a for a in functions if CODE_START <= a < end):
         symbol(f"_xs_{labels.get(addr, f'{addr:08x}')}", addr - CODE_START, 1)
 
-    for va in sorted(referred):
-        if va in aliases:
-            symbol(f"_xs_at_{va:08x}", aliases[va], list(parts).index(".xsalias") + 1)
-            continue
-        found = next((n for n, p in parts.items()
-                      if p[2] and p[2] <= va < p[2] + len(p[0])), None)
-        if not found:  # carried on the next pass
-            continue
-        symbol(f"_xs_at_{va:08x}", va - parts[found][2], list(parts).index(found) + 1)
-
-    if "xboxkrnl.lib" in libs:
-        symbol("__wcmdln", 4, 0, 2)
-
-    # A name that code calls must not be left on a removed function. The others
-    # defined there, _xs_<label>, only name it in the map.
-    for name, value, section, _ in symbols:
-        if (name == "_main" or name.startswith("_xs_at_")) and any(
-                section == number and lo <= value < hi for number, lo, hi in removed):
-            raise SystemExit(f"{name} is defined on a function that src/ replaces")
+    symbol("__wcmdln", 4, 0, 2)
 
     body, headers = bytearray(), bytearray()
     start = 20 + 40 * len(parts)
@@ -747,7 +574,7 @@ def main(xdk_dir, rxdk_dir, carry=()):
     for name, (data, _, _, relocs) in parts.items():
         print(f"  {name:9} {len(data):7} bytes {len(relocs):5} relocations")
     print(f"external symbols: {len(external)}, of which placeholders: "
-          f"{sum(t.startswith(('_xs_', '__imp__xs_')) and not t.startswith('_xs_new_')
+          f"{sum(t.startswith(('_xs_', '__imp__xs_'))
               for t in external)}")
     print(f"round-trip mismatched bytes: {mismatches}")
     short = sum(1 for a, _ in unlocated if a not in set(recovered))
@@ -756,23 +583,18 @@ def main(xdk_dir, rxdk_dir, carry=()):
     print(f"unflagged values that look like data addresses: {len(suspicious)}")
     wanted_sections = set()
     for name in external:
-        if name.startswith("_xs_") and not name.startswith("_xs_new_"):
+        if name.startswith("_xs_"):
             found = section_of(int(name.rsplit("_", 1)[1], 16))
             if found and found[0] not in BLOBS and found[0] != ".XTLID":
                 wanted_sections.add(found[0])
-    # What src/ replaces or uses must be carried too.
-    for va in replaced | referred:
-        found = section_of(va)
-        if found and found[0] not in BLOBS and not block_of(va):
-            wanted_sections.add(found[0])
     return wanted_sections
 
 
 if __name__ == "__main__":
-    OUT = sys.argv[3] if len(sys.argv) > 3 else "xshell_shell.obj"
+    OUT = sys.argv[2] if len(sys.argv) > 2 else "xshell_shell.obj"
     carried = []
     while True:
-        more = sorted(main(*sys.argv[1:3], carry=carried) - set(carried))
+        more = sorted(main(sys.argv[1], carry=carried) - set(carried))
         if not more:
             break
         carried += more

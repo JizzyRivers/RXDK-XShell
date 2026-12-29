@@ -8,9 +8,9 @@
 
 #include "dialogs.h"
 
-extern "C" char g_fontCache[] XS_ORIGINAL(001c9864);
+extern "C" char g_fontCache[];
 
-extern "C" HRESULT XS_THISCALL OpenCachedFont(void* cache, void* context,
+extern "C" HRESULT __thiscall OpenCachedFont(void* cache, void* context,
                                               const FontDescription* description,
-                                              XFONT** font) XS_REPLACE(000a6bd0);
-extern "C" void XS_THISCALL ReleaseCachedFont(void* cache, XFONT* font) XS_REPLACE(000a6ef0);
+                                              XFONT** font);
+extern "C" void __thiscall ReleaseCachedFont(void* cache, XFONT* font);

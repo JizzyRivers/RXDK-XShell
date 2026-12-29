@@ -13,19 +13,19 @@ public:
     // that care have it.
     virtual void SelectionChanged();  // 22
 
-    CModalMessageControl* Construct() XS_REPLACE(000131df);
-    void Destruct() XS_REPLACE(00012bdd);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0001321e);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CModalMessageControl** created) XS_REPLACE(0001be8a);
+    CModalMessageControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CModalMessageControl** created);
     // Finds the list or grid and the heading among the children just made.
-    HRESULT Finish(void* context) XS_REPLACE(0001ae3c);
-    bool SetHeading(const wchar_t* text) XS_REPLACE(0001afd9);
-    void SelectEntry(DWORD id) XS_REPLACE(0001b004);
-    CCommonControl* Current() XS_REPLACE(0001b02a);
-    DWORD CurrentEntry() XS_REPLACE(0001bcbc);
-    bool Move(int button) XS_REPLACE(0001aeeb);
-    void SelectionChangedBody() XS_REPLACE(00013214);
+    HRESULT Finish(void* context);
+    bool SetHeading(const wchar_t* text);
+    void SelectEntry(DWORD id);
+    CCommonControl* Current();
+    DWORD CurrentEntry();
+    bool Move(int button);
+    void SelectionChangedBody();
 
     CPopupHandler* Handler()
     {
@@ -48,10 +48,10 @@ static_assert(sizeof(CModalMessageControl) == 0x74);
 // The message box seen as a pop-up: `this` is 64 bytes into it.
 class CModalMessageHandler {
 public:
-    bool HandleButtonBody(int button, int* result) XS_REPLACE(0001bba6);
-    int GetButtonHintBody(int kind) XS_REPLACE(0001bc41);
-    bool Slot3Body() XS_REPLACE(0001bc94);
-    bool Slot4Body() XS_REPLACE(0001bca6);
+    bool HandleButtonBody(int button, int* result);
+    int GetButtonHintBody(int kind);
+    bool Slot3Body();
+    bool Slot4Body();
 
     CModalMessageControl* Dialog()
     {
@@ -62,21 +62,21 @@ public:
 // A progress bar with three lines of text, and the thread that does the work.
 class CProgressControl : public CCompositeControl {
 public:
-    typedef int(XS_STDCALL* Work)(void* progress, void* context);
+    typedef int(__stdcall* Work)(void* progress, void* context);
 
-    CProgressControl* Construct() XS_REPLACE(0001c212);
-    void Destruct() XS_REPLACE(0001c2cd);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0001c439);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CProgressControl** created) XS_REPLACE(0001c354);
-    void Finish() XS_REPLACE(0001b062);
-    bool Start(Work work, void* context, bool cancellable) XS_REPLACE(0001bcd0);
-    void HandleInputBody(void* a, void* b) XS_REPLACE(0001bf39);
+    CProgressControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CProgressControl** created);
+    void Finish();
+    bool Start(Work work, void* context, bool cancellable);
+    void HandleInputBody(void* a, void* b);
 
     // The thread calls these; the text is put on screen at the next frame.
-    void SetTitle(const wchar_t* text) XS_REPLACE(0001c59e);
-    void SetText(const wchar_t* text) XS_REPLACE(0001c5dd);
-    void SetStatus(const wchar_t* text) XS_REPLACE(0001c61c);
+    void SetTitle(const wchar_t* text);
+    void SetText(const wchar_t* text);
+    void SetStatus(const wchar_t* text);
 
     bool Cancelled() const { return m_cancelled != 0; }
     CPopupHandler* Handler()
@@ -109,9 +109,9 @@ static_assert(sizeof(CProgressControl) == 0x10C);
 // The progress bar seen as a pop-up.
 class CProgressHandler {
 public:
-    bool HandleButtonBody(int button, int* result) XS_REPLACE(0001b0fb);
-    int GetButtonHintBody(int kind) XS_REPLACE(0001b12b);
-    void InputBody(void* a, void* b) XS_REPLACE(0001c2c3);
+    bool HandleButtonBody(int button, int* result);
+    int GetButtonHintBody(int kind);
+    void InputBody(void* a, void* b);
 
     CProgressControl* Progress()
     {
@@ -119,7 +119,21 @@ public:
     }
 };
 
-extern "C" bool XS_STDCALL RegisterControlType(const void* type) XS_REPLACE(000a2510);
+// What a pop-up does when its class says nothing else.
+class CDefaultPopupHandler {
+public:
+    void* DeletingDestructor(unsigned flags);
+    bool Slot3Body();
+    bool Slot4Body();
+    int Slot5Body();
+    void RefreshBody();
+    void Slot7Body(void* a, void* b);
+    void Slot8Body(void* a, void* b);
+
+    void* const* m_table;
+};
+
+extern "C" bool __stdcall RegisterControlType(const void* type);
 
 // Tells the menu system how to make a kind of control named in a description.
 template <class Create> HRESULT RegisterControl(DWORD id, Create create)

@@ -42,6 +42,33 @@ def text_at(va):
     return narrow.group().decode() if narrow else None
 
 
+# Library functions whose names RXDK spells differently, or that byte matching
+# could not tell apart (each settled from what the code calls or writes). Left
+# on the carried copy they would run old code against RXDK's library state.
+RXDK_NAMES = {
+    0x8728F: "_CloseHandle@4", 0x872D3: "_ReadFile@20", 0x873C0: "_WriteFile@20",
+    0x88356: "_GetTickCount@0", 0x8B0BA: "_XGetAVPack@0", 0x8A4B5: "_SetEvent@4",
+    0x8B36D: "_XMemAlloc@8", 0x8B40D: "_XMemFree@8", 0x8CF3F: "_LocalAlloc@8",
+    0x881C3: "_XboxTimeZoneNameToWstr", 0x887DB: "_XapipGetTimeZoneBias",
+    0x8898B: "_XapiSetLastNTError", 0xAABB0: "_InterlockedExchange@8",
+    0x91980: "_memmove", 0xABEB0: "_memmove",
+    0x93137: "__wtof",
+    0xFCB60: "_D3DDevice_Swap@4", 0xFC0A0: "_D3DResource_AddRef@4",
+    0x1063A0: "_D3DDevice_AddRef@0", 0x10A730: "_D3DDevice_SetTransform@8",
+    0x101EB0: "_D3DDevice_SetRenderState_OcclusionCullEnable@4",
+    0x101F20: "_D3DDevice_SetRenderState_StencilCullEnable@4",
+    0x101F90: "_D3DDevice_SetRenderState_RopZCmpAlwaysRead@4",
+    0x101FB0: "_D3DDevice_SetRenderState_RopZRead@4",
+    0x101FD0: "_D3DDevice_SetRenderState_DoNotCullUncompressed@4",
+    0x1044B0: "_Direct3DCreate8@4",
+    0x12AF3A: "_D3DDevice_CreateTexture@28", 0x12AFEC: "_D3DTexture_GetSurfaceLevel@12",
+    0x199990: "_MU_CloseDeviceObject", 0x1999FD: "_MU_CreateDeviceObject",
+    # Too short to match by its bytes. The console's copy asks a network stack
+    # that nothing starts, so the launcher never learned the game's address.
+    0xDFB0B: "_XNetGetTitleXnAddr@4",
+}
+
+
 def slug(text):
     text = re.sub(r"^XSHELL_", "", text)  # localised string keys: keep the key
     words = re.findall(r"[A-Za-z]{2,}", re.sub(r"%[-0-9.]*(?:I64)?[lhw]?[a-zA-Z]", " ", text))
@@ -57,7 +84,7 @@ def main(xdk_dir):
         addr, _, _, status, name, _, _ = line.split("\t")
         if status == "named":
             symbols[int(addr, 16)] = name
-    overrides = dict(delink.RXDK_NAMES)
+    overrides = dict(RXDK_NAMES)
     functions = sorted(int(line.split("\t")[0], 16) for line in
                        (analysis / "functions.tsv").read_text(encoding="utf-8").splitlines())
     ours = [f for f in functions if app(f) and not delink.THUNKS.start <= f < delink.THUNKS.stop]

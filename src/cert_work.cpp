@@ -124,7 +124,7 @@ HRESULT CCertTools::CreateSavedGame(char* titleId)
     return S_OK;
 }
 
-int XS_STDCALL CCertTools::Cancelled(void* popup)
+int __stdcall CCertTools::Cancelled(void* popup)
 {
     return *reinterpret_cast<int*>(static_cast<BYTE*>(popup) + 0x74) != 0;
 }
@@ -412,7 +412,7 @@ HRESULT CCertTools::FindUserSignature(char* titleId, int* found, BYTE* user, cha
 }
 
 // Deletes the files under `directory` whose names end in `suffix`.
-HRESULT XS_STDCALL CCertTools::DeleteBySuffix(const char* directory, const char* suffix)
+HRESULT __stdcall CCertTools::DeleteBySuffix(const char* directory, const char* suffix)
 {
     if (!directory || !suffix)
         return E_INVALIDARG;

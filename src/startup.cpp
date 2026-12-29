@@ -23,99 +23,87 @@
 #include "variables.h"
 #include "tables.h"
 #include "descriptions.h"
+#include "typeinfo.h"
 
 extern "C" DWORD WINAPI XWriteTitleInfoAndRebootA(const char* title, const char* drive,
                                                   DWORD dataType, DWORD titleId,
                                                   void* data);
 
-extern "C" CXboxConfig g_config XS_ORIGINAL(001c5908);
-extern "C" char g_shutdownState[] XS_ORIGINAL(001c60c0);  // the program list's screen
+extern "C" char g_programList[];
+extern "C" DWORD g_buttonHints[];  // button_hints.cpp
 
-extern "C" DWORD g_direct3dFlag XS_ORIGINAL(001263c8);
 
-// The frame's buffers, the list of titles being looked for and other objects whose
-// classes are still the console's own.
-extern "C" char g_tasks[] XS_ORIGINAL(001bdda8);
-
-extern "C" char TypeTextControlInfo[] XS_ORIGINAL(001a76e0);
-extern "C" char TypeSwitchValue[] XS_ORIGINAL(001bcde8);
-extern "C" char TypeRegionValue[] XS_ORIGINAL(001bcd24);
-
-extern "C" void* XS_STDCALL LoadStrings(const char* path,
-                                        const void* language) XS_REPLACE(000a1132);
-extern "C" bool XS_THISCALL InputHeld(CMenuSystem* menu, int input) XS_REPLACE(0001aa14);
-extern "C" bool XS_THISCALL InputHeld(CMenuSystem* menu, int input)
+extern "C" void* __stdcall LoadStrings(const char* path,
+                                        const void* language);
+extern "C" bool __thiscall InputHeld(CMenuSystem* menu, int input);
+extern "C" bool __thiscall InputHeld(CMenuSystem* menu, int input)
 {
     return menu->m_held[input];
 }
-extern "C" bool LinkStatusChanged() XS_REPLACE(0001ede5);
+extern "C" bool LinkStatusChanged();
 // The console only notes the time of the first call here, and nothing reads it.
-extern "C" void PollTitleScanner() XS_REPLACE(00021eed);
+extern "C" void PollTitleScanner();
 extern "C" void PollTitleScanner() {}
-// RXDK's _vsnwprintf with the console's behaviour.
-extern "C" int FormatArguments(wchar_t* out, size_t count, const wchar_t* format,
-                               va_list arguments) __asm__("__vsnwprintf");
 
-extern "C" HRESULT XS_STDCALL CreateFrame(void* context, int width,
-                                          int height) XS_REPLACE(0001c4e4);
-extern "C" HRESULT XS_THISCALL CreateTasks(void* hints, void* context) XS_REPLACE(00014fe8);
-extern "C" void XS_THISCALL RunTasks(void* hints, CMenuSystem* menu) XS_REPLACE(000152cc);
-extern "C" void XS_THISCALL DrawTasks(void* hints, void* surface) XS_REPLACE(0001555c);
-extern "C" HRESULT XS_STDCALL RegisterMessageControl() XS_REPLACE(0001c187);
-extern "C" HRESULT XS_STDCALL RegisterProgressControl() XS_REPLACE(0001c45c);
+extern "C" HRESULT __stdcall CreateFrame(void* context, int width,
+                                          int height);
+extern "C" HRESULT __thiscall CreateTasks(void* hints, void* context);
+extern "C" void __thiscall RunTasks(void* hints, CMenuSystem* menu);
+extern "C" void __thiscall DrawTasks(void* hints, void* surface);
+extern "C" HRESULT __stdcall RegisterMessageControl();
+extern "C" HRESULT __stdcall RegisterProgressControl();
 
 // What start-up registers, in the order it does.
-extern "C" HRESULT XS_STDCALL RegisterPasscodeControl() XS_REPLACE(0002049b);
-extern "C" HRESULT XS_STDCALL RegisterDateTimeControl() XS_REPLACE(00015dfb);
-extern "C" HRESULT XS_STDCALL RegisterEnumEditControl() XS_REPLACE(00016507);
-extern "C" void RegisterStrings() XS_REPLACE(0001fafd);
-extern "C" void RegisterSettings() XS_REPLACE(00023695);
-extern "C" HRESULT RegisterTextures() XS_REPLACE(00020bb7);
-extern "C" HRESULT Register21eb0() XS_REPLACE(00021eb0);
-extern "C" HRESULT Register23d1e() XS_REPLACE(00023d1e);
-extern "C" HRESULT Register259fa() XS_REPLACE(000259fa);
-extern "C" HRESULT Register25a37() XS_REPLACE(00025a37);
-extern "C" HRESULT Register24b05() XS_REPLACE(00024b05);
-extern "C" HRESULT Register1938c() XS_REPLACE(0001938c);
-extern "C" HRESULT Register193b1() XS_REPLACE(000193b1);
-extern "C" HRESULT Register193d6() XS_REPLACE(000193d6);
-extern "C" HRESULT Register19be5() XS_REPLACE(00019be5);
-extern "C" HRESULT Register1d866() XS_REPLACE(0001d866);
-extern "C" HRESULT Register1d8a3() XS_REPLACE(0001d8a3);
-extern "C" HRESULT Register1a134() XS_REPLACE(0001a134);
-extern "C" HRESULT Register1a171() XS_REPLACE(0001a171);
-extern "C" HRESULT Register1d841() XS_REPLACE(0001d841);
-extern "C" HRESULT Register26d3d() XS_REPLACE(00026d3d);
-extern "C" HRESULT Register14b87() XS_REPLACE(00014b87);
-extern "C" HRESULT Register13c37() XS_REPLACE(00013c37);
-extern "C" HRESULT Register13c74() XS_REPLACE(00013c74);
-extern "C" HRESULT Register26d62() XS_REPLACE(00026d62);
+extern "C" HRESULT __stdcall RegisterPasscodeControl();
+extern "C" HRESULT __stdcall RegisterDateTimeControl();
+extern "C" HRESULT __stdcall RegisterEnumEditControl();
+extern "C" void RegisterStrings();
+extern "C" void RegisterSettings();
+extern "C" HRESULT RegisterTextures();
+extern "C" HRESULT RegisterSubMenuEntry();
+extern "C" HRESULT RegisterQosTestControl();
+extern "C" HRESULT RegisterValueEntry();
+extern "C" HRESULT RegisterToggleEntry();
+extern "C" HRESULT RegisterValueScreen();
+extern "C" HRESULT RegisterClearConfigScreen();
+extern "C" HRESULT RegisterCreateAccountScreen();
+extern "C" HRESULT RegisterManageAccountsScreen();
+extern "C" HRESULT RegisterDeleteAccountsScreen();
+extern "C" HRESULT RegisterUnitChooser();
+extern "C" HRESULT RegisterUnitActions();
+extern "C" HRESULT RegisterSetUserAccountControl();
+extern "C" HRESULT RegisterAccountOptionControl();
+extern "C" HRESULT RegisterMemoryUnitScreen();
+extern "C" HRESULT RegisterWipeConfirmation();
+extern "C" HRESULT RegisterCertToolsScreen();
+extern "C" HRESULT RegisterUtilityPartitionChooser();
+extern "C" HRESULT RegisterSavedGameTitleChooser();
+extern "C" HRESULT RegisterRestoreConfirmation();
 
-extern "C" void XS_STDCALL RebootToDashboard(void* data) XS_REPLACE(0002a802);
-extern "C" DWORD XS_STDCALL ReadLaunchData(DWORD* type, void* data,
-                                           DWORD* titleId) XS_REPLACE(0002ab5b);
-extern "C" void UpdateMemoryUnits() XS_REPLACE(0002abf3);
-extern "C" BOOL LaunchedFromDisc() XS_REPLACE(0002ac7a);
-extern "C" void UpdateFreeSpace() XS_REPLACE(0002b26b);
-extern "C" void CreateSoundDevice() XS_REPLACE(0002b2f2);
-extern "C" DWORD StartupFlags() XS_REPLACE(0002b543);
-extern "C" bool XS_STDCALL ShowStartupSetting(DWORD id, DWORD remaining) XS_REPLACE(0002b659);
-extern "C" void XS_STDCALL StartupStep(int result, void* flags) XS_REPLACE(0002b6aa);
-extern "C" int ShutDown() XS_REPLACE(0002b7eb);
-extern "C" int PollPads() XS_REPLACE(0002b85e);
-extern "C" HRESULT CreateMainControls() XS_REPLACE(0002b95a);
-extern "C" void RegisterAll() XS_REPLACE(0002bd57);
-extern "C" void UpdateAddressText() XS_REPLACE(0002bf15);
-extern "C" void CheckButtonCombinations() XS_REPLACE(0002c04c);
-extern "C" DWORD DisplayWidth() XS_REPLACE(0002c1df);
-extern "C" DWORD DisplayHeight() XS_REPLACE(0002c207);
-extern "C" void XS_STDCALL SetBrightness(float scale) XS_REPLACE(0002c22f);
-extern "C" void XS_STDCALL DrawSafeArea(IDirect3DDevice8* device, float percent,
-                                        DWORD colour) XS_REPLACE(0002c3cb);
-extern "C" HRESULT Initialise() XS_REPLACE(0002c46e);
-extern "C" void DimWhenIdle() XS_REPLACE(0002c75c);
-extern "C" int RunLauncher() XS_REPLACE(0002c7ff);
-extern "C" void FormatString(XsString* to, DWORD id, ...) XS_REPLACE(0002caa3);
+extern "C" void __stdcall RebootToDashboard(void* data);
+extern "C" DWORD __stdcall ReadLaunchData(DWORD* type, void* data,
+                                           DWORD* titleId);
+extern "C" void UpdateMemoryUnits();
+extern "C" BOOL LaunchedFromDisc();
+extern "C" void UpdateFreeSpace();
+extern "C" void CreateSoundDevice();
+extern "C" DWORD StartupFlags();
+extern "C" bool __stdcall ShowStartupSetting(DWORD id, DWORD remaining);
+extern "C" void __stdcall StartupStep(int result, void* flags);
+extern "C" int ShutDown();
+extern "C" int PollPads();
+extern "C" HRESULT CreateMainControls();
+extern "C" void RegisterAll();
+extern "C" void UpdateAddressText();
+extern "C" void CheckButtonCombinations();
+extern "C" DWORD DisplayWidth();
+extern "C" DWORD DisplayHeight();
+extern "C" void __stdcall SetBrightness(float scale);
+extern "C" void __stdcall DrawSafeArea(IDirect3DDevice8* device, float percent,
+                                        DWORD colour);
+extern "C" HRESULT Initialise();
+extern "C" void DimWhenIdle();
+extern "C" void FormatString(XsString* to, DWORD id, ...);
 
 namespace {
 
@@ -190,19 +178,19 @@ HRESULT MakeText(const ControlDescription* description, CTextControl** text)
     CCommonControl* control;
     const HRESULT hr = CreateControl(g_controlContext, description, &control);
     if (hr >= 0)
-        *text = ControlAs<CTextControl>(control, TypeTextControlInfo);
+        *text = ControlAs<CTextControl>(control, CTextControl_type);
     return hr;
 }
 
 template <class T> T* SettingAs(DWORD id, char* type)
 {
     return static_cast<T*>(DynamicCast(FindSetting(reinterpret_cast<void*>(id)), 0,
-                                       TypeValueItem, type, FALSE));
+                                       CValueItem_type, type, FALSE));
 }
 
 }  // namespace
 
-extern "C" const wchar_t* XS_STDCALL LocalisedString(DWORD id)
+extern "C" const wchar_t* __stdcall LocalisedString(DWORD id)
 {
     const wchar_t* text = nullptr;
     if (g_controlContext)
@@ -210,7 +198,7 @@ extern "C" const wchar_t* XS_STDCALL LocalisedString(DWORD id)
     return text ? text : L"";
 }
 
-extern "C" void XS_STDCALL FormatSize(DWORD low, DWORD high, wchar_t* out, DWORD count)
+extern "C" void __stdcall FormatSize(DWORD low, DWORD high, wchar_t* out, DWORD count)
 {
     double size = static_cast<double>((static_cast<ULONGLONG>(high) << 32) | low);
     DWORD unit = 0x5B;  // the formats for bytes, KB, MB and GB
@@ -218,11 +206,11 @@ extern "C" void XS_STDCALL FormatSize(DWORD low, DWORD high, wchar_t* out, DWORD
         size *= 1.0 / 1024;
         ++unit;
     }
-    PrintWide(out, count, LocalisedString(unit), size);
+    _snwprintf(out, count, LocalisedString(unit), size);
     out[count - 1] = 0;
 }
 
-extern "C" void XS_STDCALL RebootToDashboard(void* data)
+extern "C" void __stdcall RebootToDashboard(void* data)
 {
     if (!HardDisk()->Exists("y:\\XBOXDASH.XBE"))
         return;
@@ -233,7 +221,7 @@ extern "C" void XS_STDCALL RebootToDashboard(void* data)
 }
 
 // Takes what the last program left for this one, and frees it.
-extern "C" DWORD XS_STDCALL ReadLaunchData(DWORD* type, void* data, DWORD* titleId)
+extern "C" DWORD __stdcall ReadLaunchData(DWORD* type, void* data, DWORD* titleId)
 {
     if (!type || !data || !titleId)
         return ERROR_INVALID_PARAMETER;
@@ -282,7 +270,7 @@ extern "C" void UpdateFreeSpace()
     wchar_t size[20];
     FormatSize(free_.LowPart, free_.HighPart, size, 20);
     wchar_t text[100];
-    PrintWide(text, 100, LocalisedString(0x18), size);
+    _snwprintf(text, 100, LocalisedString(0x18), size);
     g_freeSpaceText->SetText(Terminated(text, 100), FALSE);
 }
 
@@ -295,7 +283,7 @@ extern "C" void CreateSoundDevice()
     DirectSoundCreate(nullptr, &g_directSound, nullptr);
 }
 
-extern "C" HRESULT XS_STDCALL ResetDisplay(int width, int height, int widescreen)
+extern "C" HRESULT __stdcall ResetDisplay(int width, int height, int widescreen)
 {
     // The console asks for 640 by 480 whatever it is given.
     (void)width;
@@ -305,7 +293,6 @@ extern "C" HRESULT XS_STDCALL ResetDisplay(int width, int height, int widescreen
         D3DDevice_Release();
         g_device = nullptr;
     }
-    g_direct3dFlag = 0;
     IDirect3D8* direct3d = Direct3DCreate8(0);
     if (!direct3d)
         return E_FAIL;
@@ -372,7 +359,7 @@ extern "C" DWORD StartupFlags()
 }
 
 // Puts up the pop-up that changes a setting; `remaining` is done when it closes.
-extern "C" bool XS_STDCALL ShowStartupSetting(DWORD id, DWORD remaining)
+extern "C" bool __stdcall ShowStartupSetting(DWORD id, DWORD remaining)
 {
     CValueItem* setting = FindSetting(reinterpret_cast<void*>(id));
     if (!setting)
@@ -386,7 +373,7 @@ extern "C" bool XS_STDCALL ShowStartupSetting(DWORD id, DWORD remaining)
 }
 
 // One pop-up at a time, until nothing in `flags` is left.
-extern "C" void XS_STDCALL StartupStep(int, void* context)
+extern "C" void __stdcall StartupStep(int, void* context)
 {
     const DWORD flags = reinterpret_cast<DWORD>(context);
     if (flags & kChooseLanguage) {
@@ -490,10 +477,10 @@ extern "C" HRESULT CreateMainControls()
         control->SetOrigin(640, 480);
     }
 
-    hr = CreateTasks(g_tasks, g_controlContext);
+    hr = CreateTasks(&g_buttonHints, g_controlContext);
     if (hr >= 0) {
         wchar_t version[0x80];
-        PrintWide(version, 0x80, L"%hs", "1.00.5849.1");
+        _snwprintf(version, 0x80, L"%hs", "1.00.6800.0");
         g_versionText->SetText(Terminated(version, 0x80), FALSE);
         UpdateFreeSpace();
     }
@@ -501,7 +488,7 @@ extern "C" HRESULT CreateMainControls()
 }
 
 // The menu system, and the two controls its message boxes are made from.
-extern "C" HRESULT XS_STDCALL CreateFrame(void*, int width, int height)
+extern "C" HRESULT __stdcall CreateFrame(void*, int width, int height)
 {
     if (g_menuSystem)
         return E_FAIL;
@@ -521,8 +508,8 @@ extern "C" void RegisterAll()
         return;
     RegisterStrings();
     RegisterSettings();
-    HRESULT(*const first[])() = { RegisterTextures, Register21eb0, Register23d1e,
-                                  Register259fa, Register25a37 };
+    HRESULT(*const first[])() = { RegisterTextures, RegisterSubMenuEntry, RegisterQosTestControl,
+                                  RegisterValueEntry, RegisterToggleEntry };
     for (auto step : first) {
         if (step() < 0)
             return;
@@ -530,20 +517,20 @@ extern "C" void RegisterAll()
     if (RegisterPasscodeControl() < 0 || RegisterDateTimeControl() < 0 ||
         RegisterEnumEditControl() < 0)
         return;
-    HRESULT(*const rest[])() = { Register24b05, Register1938c, Register193b1, Register193d6,
-                                 Register19be5, Register1d866, Register1d8a3, Register1a134,
-                                 Register1a171, Register1d841, Register26d3d, Register14b87,
-                                 Register13c37, Register13c74, Register26d62 };
+    HRESULT(*const rest[])() = { RegisterValueScreen, RegisterClearConfigScreen, RegisterCreateAccountScreen, RegisterManageAccountsScreen,
+                                 RegisterDeleteAccountsScreen, RegisterUnitChooser, RegisterUnitActions, RegisterSetUserAccountControl,
+                                 RegisterAccountOptionControl, RegisterMemoryUnitScreen, RegisterWipeConfirmation, RegisterCertToolsScreen,
+                                 RegisterUtilityPartitionChooser, RegisterSavedGameTitleChooser, RegisterRestoreConfirmation };
     for (auto step : rest) {
         if (step() < 0)
             return;
     }
     if (CVirtualKeyboard::Create(g_controlContext, g_keyboardDescription) < 0)
         return;
-    reinterpret_cast<CLaunchMenu*>(g_shutdownState)
+    reinterpret_cast<CLaunchMenu*>(g_programList)
         ->InitBody(g_controlContext,
                    reinterpret_cast<const ControlDescription*>(g_programListDescription));
-    g_menuSystem->m_unknown04 = reinterpret_cast<DWORD>(g_shutdownState);
+    g_menuSystem->m_unknown04 = reinterpret_cast<DWORD>(g_programList);
 }
 
 extern "C" void UpdateAddressText()
@@ -569,7 +556,7 @@ extern "C" void UpdateAddressText()
     g_config.GetDebugName(name, &size);
     const BYTE* ip = reinterpret_cast<const BYTE*>(&address.ina);
     wchar_t text[0x200];
-    PrintWide(text, 0x200, title ? L"%s (%d.%d.%d.%d T)" : L"%s (%d.%d.%d.%d)", name, ip[0],
+    _snwprintf(text, 0x200, title ? L"%s (%d.%d.%d.%d T)" : L"%s (%d.%d.%d.%d)", name, ip[0],
               ip[1], ip[2], ip[3]);
     g_addressText->SetText(Terminated(text, 0x200), FALSE);
 }
@@ -582,7 +569,7 @@ extern "C" void CheckButtonCombinations()
         return;
     DWORD region;
     if (InputHeld(menu, 0xC) || InputHeld(menu, 0xD)) {
-        CIntegerValue* value = SettingAs<CIntegerValue>(0x9A, TypeSwitchValue);
+        CIntegerValue* value = SettingAs<CIntegerValue>(0x9A, CEnablePAL60Value_type);
         if (value)
             value->Set(InputHeld(menu, 0xC) ? 0x1117 : 0x1116);
         region = 0x1102;
@@ -593,7 +580,7 @@ extern "C" void CheckButtonCombinations()
     } else {
         return;
     }
-    CIntegerValue* value = SettingAs<CIntegerValue>(0x8A, TypeRegionValue);
+    CIntegerValue* value = SettingAs<CIntegerValue>(0x8A, CAvRegionValue_type);
     if (value)
         value->Set(region);
 }
@@ -612,7 +599,7 @@ extern "C" DWORD DisplayHeight()
     return mode.Height;
 }
 
-extern "C" void XS_STDCALL SetBrightness(float scale)
+extern "C" void __stdcall SetBrightness(float scale)
 {
     D3DGAMMARAMP ramp;
     SetRamp(scale, &ramp);
@@ -620,7 +607,7 @@ extern "C" void XS_STDCALL SetBrightness(float scale)
 }
 
 // The outline of the middle `percent` of the screen.
-extern "C" void XS_STDCALL DrawSafeArea(IDirect3DDevice8*, float percent, DWORD colour)
+extern "C" void __stdcall DrawSafeArea(IDirect3DDevice8*, float percent, DWORD colour)
 {
     const float width = static_cast<float>(DisplayWidth());
     const float height = static_cast<float>(DisplayHeight());
@@ -687,8 +674,8 @@ extern "C" HRESULT Initialise()
     const HRESULT hr = CreateMainControls();
     if (hr < 0)
         return hr;
-    g_menuSystem->m_unknown04 = reinterpret_cast<DWORD>(g_shutdownState);
-    g_menuSystem->SetScreen(reinterpret_cast<CMenuScreen*>(g_shutdownState));
+    g_menuSystem->m_unknown04 = reinterpret_cast<DWORD>(g_programList);
+    g_menuSystem->SetScreen(reinterpret_cast<CMenuScreen*>(g_programList));
     StartupStep(0, reinterpret_cast<void*>(flags));
     return S_OK;
 }
@@ -712,8 +699,8 @@ extern "C" void DimWhenIdle()
     }
 }
 
-// main(). Returns only if the launcher could not start.
-extern "C" int RunLauncher()
+// Returns only if the launcher could not start.
+int main()
 {
     DWORD measured = 0;
     if (Initialise() < 0)
@@ -735,13 +722,13 @@ extern "C" int RunLauncher()
             PollTitleScanner();
             UpdateAddressText();
             g_menuSystem->HandleInput(reinterpret_cast<void*>(GetTickCount()), 0);
-            RunTasks(g_tasks, g_menuSystem);
+            RunTasks(&g_buttonHints, g_menuSystem);
             g_menuSystem->Draw(surface);
             if (g_menuSystem->Query3())
                 g_otherOverlay->Draw(surface);
             if (g_menuSystem->Query4())
                 g_overlay->Draw(surface);
-            DrawTasks(g_tasks, surface);
+            DrawTasks(&g_buttonHints, surface);
             g_headingText->Draw(surface);
             if (g_menuSystem->m_titleStale)
                 g_titleText->SetText(g_menuSystem->Title(), FALSE);
@@ -772,7 +759,7 @@ extern "C" void FormatString(XsString* to, DWORD id, ...)
     wchar_t text[0x1000];
     va_list arguments;
     va_start(arguments, id);
-    FormatArguments(text, 0x1000, LocalisedString(id), arguments);
+    _vsnwprintf(text, 0x1000, LocalisedString(id), arguments);
     va_end(arguments);
     StringAssign(to, Terminated(text, 0x1000));
 }

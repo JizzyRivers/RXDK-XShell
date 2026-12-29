@@ -7,6 +7,7 @@
 #pragma once
 
 #include "menu.h"
+#include "typeinfo.h"
 
 class CValueItem {
 public:
@@ -20,20 +21,20 @@ public:
     virtual bool Reset();                                   // 7  to the factory value
     virtual CPopupHandler* Handler();                       // 8
 
-    CValueItem* Construct() XS_REPLACE(00014777);
-    void Register(DWORD id, DWORD title, DWORD caption, DWORD help) XS_REPLACE(00025820);
-    const wchar_t* TitleBody() XS_REPLACE(00023dc0);
-    void ShowHelpBody() XS_REPLACE(00024507);
-    const wchar_t* CaptionBody() XS_REPLACE(00023dcb);
-    bool CheckTextBody(const wchar_t* text, int flag) XS_REPLACE(00014790);
-    bool ResetBody() XS_REPLACE(00014795);
+    CValueItem* Construct();
+    void Register(DWORD id, DWORD title, DWORD caption, DWORD help);
+    const wchar_t* TitleBody();
+    void ShowHelpBody();
+    const wchar_t* CaptionBody();
+    bool CheckTextBody(const wchar_t* text, int flag);
+    bool ResetBody();
 
     // Listeners are told when the value changes.
-    bool AddListener(void* listener) XS_REPLACE(00025510);
-    bool RemoveListener(void* listener) XS_REPLACE(00024de5);
-    void SetTitle(DWORD title) XS_REPLACE(00024e23);
-    void NotifyChanged() XS_REPLACE(00024e50);
-    void NotifyState() XS_REPLACE(00024e73);
+    bool AddListener(void* listener);
+    bool RemoveListener(void* listener);
+    void SetTitle(DWORD title);
+    void NotifyChanged();
+    void NotifyState();
 
     DWORD m_allocator;  // 04  the listeners are a std::vector
     void** m_begin;     // 08
@@ -53,12 +54,10 @@ public:
     virtual void Toggle(int button);  // 0
 };
 
-extern "C" char TypeValueItem[] XS_ORIGINAL(001a7794);
-
-extern "C" CValueItem* XS_STDCALL FindSetting(void* id) XS_REPLACE(00024e96);
+extern "C" CValueItem* __stdcall FindSetting(void* id);
 
 // Asked before a value is taken. `final` is false while it is being typed.
-typedef bool(XS_STDCALL* NumberCheck)(DWORD value, int final);
+typedef bool(__stdcall* NumberCheck)(DWORD value, int final);
 
 // A number typed on the keyboard.
 class CIntegerValue : public CValueItem {
@@ -66,24 +65,23 @@ public:
     virtual DWORD Value();           // 9
     virtual bool Set(DWORD value);   // 10
 
-    CIntegerValue* Construct(DWORD value, int isSigned, int isHex, DWORD title, DWORD caption)
-        XS_REPLACE(00014798);
-    void Destruct() XS_REPLACE(00013f05);
+    CIntegerValue* Construct(DWORD value, int isSigned, int isHex, DWORD title, DWORD caption);
+    void Destruct();
 
-    const wchar_t* CaptionBody() XS_REPLACE(00024b78);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(000240f8);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(00024f07);
-    DWORD StateBody() XS_REPLACE(0001483f);
-    bool CheckTextBody(const wchar_t* text, int flag) XS_REPLACE(00024f3a);
-    bool ResetBody() XS_REPLACE(00014842);
-    CPopupHandler* HandlerBody() XS_REPLACE(000247fa);
-    DWORD ValueBody() XS_REPLACE(00024155);
-    bool SetBody(DWORD value) XS_REPLACE(00024159);
+    const wchar_t* CaptionBody();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    bool CheckTextBody(const wchar_t* text, int flag);
+    bool ResetBody();
+    CPopupHandler* HandlerBody();
+    DWORD ValueBody();
+    bool SetBody(DWORD value);
 
-    bool Parse(const wchar_t* text, DWORD* value, bool final) XS_REPLACE(00024b9c);
+    bool Parse(const wchar_t* text, DWORD* value, bool final);
     // Why a number was refused, in the help line.
-    void SayTooLarge() XS_REPLACE(0002470e);
-    void SayTooSmall() XS_REPLACE(00024784);
+    void SayTooLarge();
+    void SayTooSmall();
 
     bool m_ownCaption;      // 24
     XsString m_caption;     // 28
@@ -98,20 +96,20 @@ public:
 static_assert(sizeof(CIntegerValue) == 0x58);
 
 // Asked before a line of text is taken. `final` is false while it is being typed.
-typedef bool(XS_STDCALL* TextCheck)(const wchar_t* text, int final);
+typedef bool(__stdcall* TextCheck)(const wchar_t* text, int final);
 
 // A line of text typed on the keyboard.
 class CStringValue : public CValueItem {
 public:
     CStringValue* Construct(const wchar_t* text, DWORD title, DWORD caption, TextCheck check,
-                            int shortKeys) XS_REPLACE(0001a81e);
+                            int shortKeys);
 
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(00024b2a);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(000251d2);
-    DWORD StateBody() XS_REPLACE(0001a897);
-    bool CheckTextBody(const wchar_t* text, int flag) XS_REPLACE(000240dd);
-    bool ResetBody() XS_REPLACE(0001a89a);
-    CPopupHandler* HandlerBody() XS_REPLACE(000246a4);
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    bool CheckTextBody(const wchar_t* text, int flag);
+    bool ResetBody();
+    CPopupHandler* HandlerBody();
 
     TextCheck m_check;  // 24
     XsString m_text;    // 28
@@ -123,20 +121,19 @@ static_assert(sizeof(CStringValue) == 0x48);
 // The date and time. How they are written comes from the string table.
 class CDateTimeValue : public CValueItem {
 public:
-    CDateTimeValue* Construct() XS_REPLACE(00022c21);
-    void Destruct() XS_REPLACE(00022b87);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00022bd6);
+    CDateTimeValue* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
 
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(000228ed);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(00021f44);
-    DWORD StateBody() XS_REPLACE(00022bd3);
-    bool ResetBody() XS_REPLACE(000221bb);
-    CPopupHandler* HandlerBody() XS_REPLACE(00021f49);
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    bool ResetBody();
+    CPopupHandler* HandlerBody();
 
-    bool GetTime(SYSTEMTIME* time) XS_REPLACE(00022180);
-    bool SetTime(const SYSTEMTIME* time) XS_REPLACE(00022197);
-    bool FormatTime(const SYSTEMTIME* time, wchar_t* text, DWORD* count, bool longForm)
-        XS_REPLACE(00021fce);
+    bool GetTime(SYSTEMTIME* time);
+    bool SetTime(const SYSTEMTIME* time);
+    bool FormatTime(const SYSTEMTIME* time, wchar_t* text, DWORD* count, bool longForm);
 
     bool m_hour24;                  // 24
     bool m_dayFirst;                // 25

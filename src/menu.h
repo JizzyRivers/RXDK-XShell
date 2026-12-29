@@ -4,10 +4,12 @@
 // Virtual methods are declared only to make calls through the original tables;
 // their bodies are the non-virtual methods tagged with addresses.
 #pragma once
+#include <new>
 #include <stdlib.h>
 #include <wchar.h>
 
 #include "controls.h"
+#include "typeinfo.h"
 
 class CMenuScreen;
 
@@ -32,7 +34,7 @@ public:
     virtual void Refresh();                                // 6
 };
 
-typedef void(XS_STDCALL* PopupCallback)(int result, void* context);
+typedef void(__stdcall* PopupCallback)(int result, void* context);
 
 struct Popup {
     PopupCallback callback;
@@ -77,26 +79,26 @@ public:
     virtual bool Back();                                    // 5
     virtual bool SetScreen(CMenuScreen* screen);            // 6
 
-    CMenuSystem* Construct(LONG width, LONG height) XS_REPLACE(0001b2d9);
-    bool HandlePadsBody(const PadState* const* pads) XS_REPLACE(0001b36f);
-    int GetButtonHintBody(int kind) XS_REPLACE(0001abc1);
-    bool HandleButtonBody(int button) XS_REPLACE(0001b68b);
-    void DrawBody(void* context) XS_REPLACE(0001b6ed);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(0001b717);
-    bool BackBody() XS_REPLACE(0001ab97);
-    bool SetScreenBody(CMenuScreen* screen) XS_REPLACE(0001b755);
+    CMenuSystem* Construct(LONG width, LONG height);
+    bool HandlePadsBody(const PadState* const* pads);
+    int GetButtonHintBody(int kind);
+    bool HandleButtonBody(int button);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, DWORD b);
+    bool BackBody();
+    bool SetScreenBody(CMenuScreen* screen);
 
     bool ShowPopup(CPopupHandler* handler, void* context, PopupCallback callback,
-                   bool owns) XS_REPLACE(0001b79c);
-    void DismissPopup(int result) XS_REPLACE(0001aabd);
-    void DismissAllPopups() XS_REPLACE(0001ab7c);
-    bool Query3() XS_REPLACE(0001abee);
-    bool Query4() XS_REPLACE(0001ac18);
-    int Query5() XS_REPLACE(0001ac42);
-    const wchar_t* Title() XS_REPLACE(0001ac6c);
-    void SetHelpText(const wchar_t* text, BYTE flag, DWORD colour) XS_REPLACE(0001ac87);
-    void SetHelpTextNarrow(const char* text, BYTE flag, DWORD colour) XS_REPLACE(0001ace7);
-    static int XS_STDCALL NextRepeat(int now, unsigned count) XS_REPLACE(0001aa21);
+                   bool owns);
+    void DismissPopup(int result);
+    void DismissAllPopups();
+    bool Query3();
+    bool Query4();
+    int Query5();
+    const wchar_t* Title();
+    void SetHelpText(const wchar_t* text, BYTE flag, DWORD colour);
+    void SetHelpTextNarrow(const char* text, BYTE flag, DWORD colour);
+    static int __stdcall NextRepeat(int now, unsigned count);
 
     DWORD m_unknown04;        // 004
     CMenuScreen* m_screen;    // 008
@@ -123,7 +125,7 @@ public:
     virtual bool HandleButton(int button);         // 1
     virtual int GetButtonHint(int kind);           // 2
     virtual void Highlighted();                    // 3
-    void HighlightedBody() XS_REPLACE(000206ff);
+    void HighlightedBody();
 };
 
 class CMenuScreen {
@@ -146,15 +148,15 @@ public:
     virtual int Slot15();                                               // 15
 
     // Shared by the screen classes.
-    HRESULT SetTitleBody(const wchar_t* title) XS_REPLACE(0001b857);
-    const wchar_t* TitleBody() XS_REPLACE(00012ae8);
-    CMenuScreen* ParentBody() XS_REPLACE(00012aec);
-    void SetParentBody(CMenuScreen* parent) XS_REPLACE(00012af0);
-    void OnEnterBody() XS_REPLACE(00012afc);
-    void OnLeaveBody() XS_REPLACE(00012afd);
-    void Slot11Body(void* a) XS_REPLACE(00012b18);
-    void OnPopupResultBody(int result, void* context) XS_REPLACE(00012b1b);
-    int Slot15Body() XS_REPLACE(00012b24);
+    HRESULT SetTitleBody(const wchar_t* title);
+    const wchar_t* TitleBody();
+    CMenuScreen* ParentBody();
+    void SetParentBody(CMenuScreen* parent);
+    void OnEnterBody();
+    void OnLeaveBody();
+    void Slot11Body(void* a);
+    void OnPopupResultBody(int result, void* context);
+    int Slot15Body();
 
     wchar_t* m_title;       // 04
     CMenuScreen* m_parent;  // 08
@@ -167,19 +169,19 @@ public:
     virtual void* Destroy(unsigned flags);                              // 17
     virtual HRESULT Init(void* context, const ControlDescription* d);   // 18
 
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CStdMenuScreen** created) XS_REPLACE(0001b8d1);
-    void Destruct() XS_REPLACE(00012b41);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00012b5a);
-    HRESULT InitBody(void* context, const ControlDescription* description) XS_REPLACE(0001b94e);
-    bool HandleButtonBody(int button) XS_REPLACE(0001ba90);
-    int GetButtonHintBody(int kind) XS_REPLACE(0001ad96);
-    void DrawBody(void* context) XS_REPLACE(0001ad82);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(0001ad8c);
-    void RefreshBody() XS_REPLACE(0001ad4d);
-    bool Slot13Body() XS_REPLACE(0001bb7e);
-    bool Slot14Body() XS_REPLACE(0001bb90);
-    void UpdateHighlightBody() XS_REPLACE(0001adfb);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CStdMenuScreen** created);
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    HRESULT InitBody(void* context, const ControlDescription* description);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, DWORD b);
+    void RefreshBody();
+    bool Slot13Body();
+    bool Slot14Body();
+    void UpdateHighlightBody();
 
     CCompositeControl* m_menu;  // 0c  the list
     CCompositeControl* m_root;  // 10  what is drawn; may be the list itself
@@ -188,10 +190,10 @@ public:
 // An entry that opens another screen.
 class CSubMenuItemEntry : public CMenuItem {
 public:
-    void SetScreenBody(CMenuScreen* screen) XS_REPLACE(00021ce5);
-    bool HandleButtonBody(int button) XS_REPLACE(00021df6);
-    int GetButtonHintBody(int kind) XS_REPLACE(00021cd0);
-    void HighlightedBody() XS_REPLACE(00021e41);
+    void SetScreenBody(CMenuScreen* screen);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void HighlightedBody();
 
     CMenuScreen* m_target;
     DWORD m_helpId;
@@ -199,11 +201,11 @@ public:
 
 class CSubMenuItem : public CCompositeControl {
 public:
-    CSubMenuItem* Construct() XS_REPLACE(00021cfa);
-    void Destruct() XS_REPLACE(00021eab);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00021e88);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CSubMenuItem** created) XS_REPLACE(00021d27);
+    CSubMenuItem* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CSubMenuItem** created);
 
     CSubMenuItemEntry m_item;  // 64
 };
@@ -217,13 +219,13 @@ static_assert(sizeof(CStdMenuScreen) == 0x14);
 static_assert(sizeof(CSubMenuItem) == 0x70);
 
 // Still original code and data.
-extern "C" CMenuSystem* g_menuSystem XS_ORIGINAL(001c5038);
-extern "C" char g_sounds[] XS_ORIGINAL(001c5d20);
+extern "C" CMenuSystem* g_menuSystem;
+extern "C" char g_sounds[];
 
-extern "C" void XS_THISCALL PlaySelectSound(void* sounds) XS_REPLACE(00021c8c);
-extern "C" void XS_THISCALL PlayBackSound(void* sounds) XS_REPLACE(00021c93);
-extern "C" void XS_THISCALL PlayMoveSound(void* sounds) XS_REPLACE(00021c9f);
-extern "C" void XS_THISCALL PlayErrorSound(void* sounds) XS_REPLACE(00021cbb);
+extern "C" void __thiscall PlaySelectSound(void* sounds);
+extern "C" void __thiscall PlayBackSound(void* sounds);
+extern "C" void __thiscall PlayMoveSound(void* sounds);
+extern "C" void __thiscall PlayErrorSound(void* sounds);
 
 // In list.cpp.
 void* ListCurrent(CCompositeControl* list);
@@ -232,23 +234,25 @@ bool ListMoveDown(CCompositeControl* list);
 bool ListQuery(CCompositeControl* list);
 bool ListSelect(CCompositeControl* list, DWORD id);
 
-extern "C" HRESULT XS_STDCALL CreateControl(void* context, const void* description,
-                                            CCommonControl** created) XS_REPLACE(000a25b0);
-extern "C" HRESULT XS_STDCALL CreateScreen(void* context, void* a, void* b,
-                                           CMenuScreen** created) XS_REPLACE(0001c0c3);
-extern "C" const wchar_t* XS_STDCALL LookupString(void* table, DWORD id) XS_REPLACE(000a12cd);
-extern "C" const wchar_t* XS_STDCALL LocalisedString(DWORD id) XS_REPLACE(0002ac9e);
+extern "C" HRESULT __stdcall CreateControl(void* context, const void* description,
+                                            CCommonControl** created);
+extern "C" HRESULT __stdcall CreateScreen(void* context, void* a, void* b,
+                                           CMenuScreen** created);
+extern "C" const wchar_t* __stdcall LookupString(void* table, DWORD id);
+extern "C" const wchar_t* __stdcall LocalisedString(DWORD id);
 
 // The original casts with Microsoft's run-time type information.
 extern "C" void* DynamicCast(void* object, LONG offset, void* from, void* to,
-                             BOOL reference) XS_ORIGINAL(00092a40);
-extern "C" char TypeCommonControl[] XS_ORIGINAL(001a7580);
-extern "C" char TypeCompositeControl[] XS_ORIGINAL(001a75a4);
-extern "C" char TypePopupHandler[] XS_ORIGINAL(001a7610);
-extern "C" char TypeMenuItem[] XS_ORIGINAL(001a76c4);
-extern "C" char TypeList[] XS_ORIGINAL(001bc45c);
+                             BOOL reference);
 
-extern "C" void* xs_new(size_t size) __asm__("??2@YAPAXI@Z");
-extern "C" void xs_delete(void* memory) __asm__("??3@YAXPAX@Z");
-extern "C" void* xs_new_array(size_t size) __asm__("??_U@YAPAXI@Z");
-extern "C" void xs_delete_array(void* memory) __asm__("??_V@YAXPAX@Z");
+// XShell allocates raw storage and constructs into it, and checks for null, so
+// these are the forms of new that return it rather than throw.
+inline void* xs_new(size_t size) { return ::operator new(size, std::nothrow); }
+inline void xs_delete(void* memory) { ::operator delete(memory); }
+inline void* xs_new_array(size_t size) { return ::operator new[](size, std::nothrow); }
+inline void xs_delete_array(void* memory) { ::operator delete[](memory); }
+
+// What a screen's table holds where its class has nothing of its own to do.
+extern "C" void __thiscall ScreenClearHelp(void*);
+extern "C" bool __thiscall ScreenNo13(void*);
+extern "C" bool __thiscall ScreenNo14(void*);

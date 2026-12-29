@@ -4,9 +4,8 @@
 
 #include <xtl.h>
 
-#include "xshell_original.h"
 
-extern "C" HRESULT XS_STDCALL LoadImageSection(const char* path, const char* name, BYTE** data,
-                                               DWORD* size) XS_REPLACE(000a9a40);
-extern "C" HRESULT XS_STDCALL ReadXbeInfo(const char* path, DWORD* titleId, wchar_t* name,
-                                          DWORD count, void** icon) XS_REPLACE(000a9ad0);
+extern "C" HRESULT __stdcall LoadImageSection(const char* path, const char* name, BYTE** data,
+                                               DWORD* size);
+extern "C" HRESULT __stdcall ReadXbeInfo(const char* path, DWORD* titleId, wchar_t* name,
+                                          DWORD count, void** icon);

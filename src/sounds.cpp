@@ -137,32 +137,32 @@ static void PlayKind(void* bank, CSoundBank::Kind kind)
     static_cast<CSoundBank*>(bank)->m_sounds[kind].Play();
 }
 
-extern "C" void XS_THISCALL PlaySelectSound(void* sounds) XS_REPLACE(00021c8c);
-extern "C" void XS_THISCALL PlaySelectSound(void* sounds)
+extern "C" void __thiscall PlaySelectSound(void* sounds);
+extern "C" void __thiscall PlaySelectSound(void* sounds)
 {
     PlayKind(sounds, CSoundBank::Select);
 }
 
-extern "C" void XS_THISCALL PlayBackSound(void* sounds) XS_REPLACE(00021c93);
-extern "C" void XS_THISCALL PlayBackSound(void* sounds)
+extern "C" void __thiscall PlayBackSound(void* sounds);
+extern "C" void __thiscall PlayBackSound(void* sounds)
 {
     PlayKind(sounds, CSoundBank::Back);
 }
 
-extern "C" void XS_THISCALL PlayMoveSound(void* sounds) XS_REPLACE(00021c9f);
-extern "C" void XS_THISCALL PlayMoveSound(void* sounds)
+extern "C" void __thiscall PlayMoveSound(void* sounds);
+extern "C" void __thiscall PlayMoveSound(void* sounds)
 {
     PlayKind(sounds, CSoundBank::Move);
 }
 
-extern "C" void XS_THISCALL PlaySortSound(void* sounds) XS_REPLACE(00021cab);
-extern "C" void XS_THISCALL PlaySortSound(void* sounds)
+extern "C" void __thiscall PlaySortSound(void* sounds);
+extern "C" void __thiscall PlaySortSound(void* sounds)
 {
     PlayKind(sounds, CSoundBank::Key);
 }
 
-extern "C" void XS_THISCALL PlayErrorSound(void* sounds) XS_REPLACE(00021cbb);
-extern "C" void XS_THISCALL PlayErrorSound(void* sounds)
+extern "C" void __thiscall PlayErrorSound(void* sounds);
+extern "C" void __thiscall PlayErrorSound(void* sounds)
 {
     PlayKind(sounds, CSoundBank::Error);
 }

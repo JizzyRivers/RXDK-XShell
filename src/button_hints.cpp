@@ -6,12 +6,11 @@
 #include "dialogs.h"
 #include "menu.h"
 #include "descriptions.h"
+#include "typeinfo.h"
 
-extern "C" HRESULT XS_THISCALL CreateTasks(void* hints, void* context) XS_REPLACE(00014fe8);
-extern "C" void XS_THISCALL RunTasks(void* hints, CMenuSystem* menu) XS_REPLACE(000152cc);
-extern "C" void XS_THISCALL DrawTasks(void* hints, void* surface) XS_REPLACE(0001555c);
-
-extern "C" char TypeTextControlInfo[] XS_ORIGINAL(001a76e0);
+extern "C" HRESULT __thiscall CreateTasks(void* hints, void* context);
+extern "C" void __thiscall RunTasks(void* hints, CMenuSystem* menu);
+extern "C" void __thiscall DrawTasks(void* hints, void* surface);
 
 namespace {
 
@@ -30,7 +29,14 @@ static_assert(sizeof(ButtonHints) == 0x68);
 
 }  // namespace
 
-extern "C" HRESULT XS_THISCALL CreateTasks(void* at, void* context)
+// The hints themselves, made a ButtonHints by CreateTasks. It starts with no
+// controls and each place's position.
+extern "C" DWORD g_buttonHints[0x68 / 4] = {  // 001bdda8
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    536, 536, 536, 536,   // x
+    198, 250, 304, 356};  // y
+
+extern "C" HRESULT __thiscall CreateTasks(void* at, void* context)
 {
     ButtonHints* hints = static_cast<ButtonHints*>(at);
     for (int i = 0; i < kShown; ++i) {
@@ -52,7 +58,7 @@ extern "C" HRESULT XS_THISCALL CreateTasks(void* at, void* context)
         const HRESULT hr = CreateControl(context, lines[i], &control);
         if (hr < 0)
             return hr;
-        hints->line[i] = ControlAs<CTextControl>(control, TypeTextControlInfo);
+        hints->line[i] = ControlAs<CTextControl>(control, CTextControl_type);
     }
 
     const RECT screen = { 0, 0, 640, 480 };
@@ -68,7 +74,7 @@ extern "C" HRESULT XS_THISCALL CreateTasks(void* at, void* context)
 }
 
 // Fills the places from the last one back with what the menu says each button does.
-extern "C" void XS_THISCALL RunTasks(void* at, CMenuSystem* menu)
+extern "C" void __thiscall RunTasks(void* at, CMenuSystem* menu)
 {
     ButtonHints* hints = static_cast<ButtonHints*>(at);
     const int order[kButtons] = { 4, 5, 3, 2, 1, 0 };
@@ -100,7 +106,7 @@ extern "C" void XS_THISCALL RunTasks(void* at, CMenuSystem* menu)
     }
 }
 
-extern "C" void XS_THISCALL DrawTasks(void* at, void* surface)
+extern "C" void __thiscall DrawTasks(void* at, void* surface)
 {
     ButtonHints* hints = static_cast<ButtonHints*>(at);
     for (int i = 0; i < kShown; ++i) {

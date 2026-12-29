@@ -14,7 +14,7 @@
 #include "sounds.h"
 #include "descriptions.h"
 
-extern "C" char g_programList[] XS_ORIGINAL(001c60c0);
+extern "C" char g_programList[];
 // The picture left on screen while the program loads, plain and letterboxed.
 
 void NotifyDebugMonitor(DWORD what);
@@ -97,7 +97,7 @@ void RestartConsole()
 
 // Starts the launcher again in the newly chosen language, telling it what of
 // the first-run questions is still to be asked.
-extern "C" void XS_STDCALL ReloadForLanguage(DWORD flags)
+extern "C" void __stdcall ReloadForLanguage(DWORD flags)
 {
     DWORD data[kDataSize / sizeof(DWORD)] = {};
     if (flags & 0x20) {
@@ -117,7 +117,7 @@ extern "C" void XS_STDCALL ReloadForLanguage(DWORD flags)
 
 // `directory` begins "a:" for the disc or "c:" for the system partition. With
 // `showPicture`, a full screen is left up while the program loads.
-extern "C" void XS_STDCALL LaunchTitle(const char* directory, const char* file, int showPicture)
+extern "C" void __stdcall LaunchTitle(const char* directory, const char* file, int showPicture)
 {
     reinterpret_cast<CLaunchMenu*>(g_programList)->StopScanning();
     for (DWORD waited = 0; reinterpret_cast<CSoundBank*>(g_sounds)->Playing(CSoundBank::Select) && waited < 5000; waited += 10)

@@ -18,13 +18,13 @@ struct DiskStatus {
     ULONG_PTR information;
 };
 
-extern "C" LONG(XS_STDCALL* DiskOpen)(HANDLE*, ULONG, DiskObject*, DiskStatus*, ULONG,
+extern "C" LONG(__stdcall* DiskOpen)(HANDLE*, ULONG, DiskObject*, DiskStatus*, ULONG,
                                       ULONG) __asm__("__imp__NtOpenFile@24");
-extern "C" LONG(XS_STDCALL* DiskRead)(HANDLE, HANDLE, void*, void*, DiskStatus*, void*, ULONG,
+extern "C" LONG(__stdcall* DiskRead)(HANDLE, HANDLE, void*, void*, DiskStatus*, void*, ULONG,
                                       LARGE_INTEGER*) __asm__("__imp__NtReadFile@32");
-extern "C" LONG(XS_STDCALL* DiskWrite)(HANDLE, HANDLE, void*, void*, DiskStatus*, const void*,
+extern "C" LONG(__stdcall* DiskWrite)(HANDLE, HANDLE, void*, void*, DiskStatus*, const void*,
                                        ULONG, LARGE_INTEGER*) __asm__("__imp__NtWriteFile@32");
-extern "C" LONG(XS_STDCALL* DiskClose)(HANDLE) __asm__("__imp__NtClose@4");
+extern "C" LONG(__stdcall* DiskClose)(HANDLE) __asm__("__imp__NtClose@4");
 extern "C" DWORD* const g_partitionSlots __asm__("__imp__HalDiskCachePartitionCount");
 
 namespace {
@@ -66,7 +66,7 @@ LONG OpenDisk(HANDLE* disk)
 
 }  // namespace
 
-extern "C" LONG XS_STDCALL ReadCachePartitions(CachePartition* entries, DWORD size,
+extern "C" LONG __stdcall ReadCachePartitions(CachePartition* entries, DWORD size,
                                               DWORD* count)
 {
     *count = 0;
@@ -95,7 +95,7 @@ extern "C" LONG XS_STDCALL ReadCachePartitions(CachePartition* entries, DWORD si
     return result;
 }
 
-extern "C" LONG XS_STDCALL ForgetCachePartition(DWORD titleId)
+extern "C" LONG __stdcall ForgetCachePartition(DWORD titleId)
 {
     HANDLE disk;
     LONG result = OpenDisk(&disk);

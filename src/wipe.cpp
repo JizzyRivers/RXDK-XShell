@@ -15,8 +15,9 @@
 #include "saved_settings.h"
 #include "wipe.h"
 #include "vtables.h"
+#include "creators.h"
 
-extern "C" char g_programList[] XS_ORIGINAL(001c60c0);
+extern "C" char g_programList[];
 
 namespace {
 
@@ -29,8 +30,8 @@ enum Step { Asked, Finished, Leave, Restart };
 }  // namespace
 
 // A debug kit's own files stay.
-extern "C" bool XS_STDCALL KeepDevFile(const char* path) XS_REPLACE(00026989);
-extern "C" bool XS_STDCALL KeepDevFile(const char* path)
+extern "C" bool __stdcall KeepDevFile(const char* path);
+extern "C" bool __stdcall KeepDevFile(const char* path)
 {
     static const char* const kept[] = {
         "c:\\devkit\\Cert",   "c:\\devkit\\dxt",      "c:\\devkit\\Tools",
@@ -54,9 +55,9 @@ void ClearReadOnly(const char* path, DWORD attributes)
 }  // namespace
 
 // Not inlined, so that tools/test_restore.py can see the restore reach it.
-extern "C" __attribute__((noinline)) int XS_STDCALL
-RemoveDevFolders(CProgressControl* progress) XS_REPLACE(00027086);
-extern "C" int XS_STDCALL RemoveDevFolders(CProgressControl* progress)
+extern "C" __attribute__((noinline)) int __stdcall
+RemoveDevFolders(CProgressControl* progress);
+extern "C" int __stdcall RemoveDevFolders(CProgressControl* progress)
 {
     static const char* const folders[] = {"c:\\devkit", "c:\\TDATA", "c:\\UDATA", "x:\\"};
     int result = 0;
@@ -70,7 +71,7 @@ extern "C" int XS_STDCALL RemoveDevFolders(CProgressControl* progress)
 
 // Blanks the settings sectors at the start of the disk, but for the fourth.
 // 0 done, 1 the disk would not open.
-extern "C" int ClearConfigSectors() XS_REPLACE(00026a0b);
+extern "C" int ClearConfigSectors();
 extern "C" int ClearConfigSectors()
 {
     static const char path[] = "\\Device\\Harddisk0\\partition0";
@@ -93,14 +94,14 @@ extern "C" int ClearConfigSectors()
     return 0;
 }
 
-extern "C" int XS_STDCALL WipeWork(void* progress, void*) XS_REPLACE(000270e3);
-extern "C" int XS_STDCALL WipeWork(void* progress, void*)
+extern "C" int __stdcall WipeWork(void* progress, void*);
+extern "C" int __stdcall WipeWork(void* progress, void*)
 {
     return RemoveDevFolders(static_cast<CProgressControl*>(progress));
 }
 
-extern "C" int XS_STDCALL RestoreWork(void* context, void*) XS_REPLACE(0002712c);
-extern "C" int XS_STDCALL RestoreWork(void* context, void*)
+extern "C" int __stdcall RestoreWork(void* context, void*);
+extern "C" int __stdcall RestoreWork(void* context, void*)
 {
     CProgressControl* progress = static_cast<CProgressControl*>(context);
     RemoveDevFolders(progress);
@@ -127,10 +128,10 @@ void ShowWork(void* screen, DWORD title, CProgressControl::Work work)
 
 }  // namespace
 
-extern "C" void StartWipe(void* screen) XS_REPLACE(000270f2);
+extern "C" void StartWipe(void* screen);
 extern "C" void StartWipe(void* screen) { ShowWork(screen, 0x169, WipeWork); }
 
-extern "C" void StartRestore(void* screen) XS_REPLACE(000271fb);
+extern "C" void StartRestore(void* screen);
 extern "C" void StartRestore(void* screen)
 {
     reinterpret_cast<CLaunchMenu*>(g_programList)->StopScanning();
@@ -151,8 +152,8 @@ void Report(DWORD message, Step next)
 }  // namespace
 
 // 0 done, 2 cancelled, otherwise something was left.
-extern "C" void XS_STDCALL RestoreDone(int result) XS_REPLACE(00026bd8);
-extern "C" void XS_STDCALL RestoreDone(int result)
+extern "C" void __stdcall RestoreDone(int result);
+extern "C" void __stdcall RestoreDone(int result)
 {
     if (result == 0)
         Report(0x161, Restart);
@@ -160,8 +161,8 @@ extern "C" void XS_STDCALL RestoreDone(int result)
         Report(result == 2 ? 0x163 : 0x162, Leave);
 }
 
-extern "C" void XS_STDCALL WipeDone(int result) XS_REPLACE(00026cc3);
-extern "C" void XS_STDCALL WipeDone(int result)
+extern "C" void __stdcall WipeDone(int result);
+extern "C" void __stdcall WipeDone(int result)
 {
     // The program list has to look again.
     if (CTitleScanner* scanner = reinterpret_cast<CLaunchMenu*>(g_programList)->m_scanner)
@@ -182,32 +183,32 @@ void Ask(DWORD question)
 // The two screens share everything but their question and what they do. Their
 // objects are the ordinary screen's three words.
 
-bool XS_THISCALL ConfirmScreenButton(void*, int) XS_REPLACE(00026b37);
-bool XS_THISCALL ConfirmScreenButton(void*, int) { return true; }
-int XS_THISCALL ConfirmScreenHint(void*, int) XS_REPLACE(00026b3c);
-int XS_THISCALL ConfirmScreenHint(void*, int) { return 0; }
-void XS_THISCALL ConfirmScreenDraw(void*, void*) XS_REPLACE(00026b41);
-void XS_THISCALL ConfirmScreenDraw(void*, void*) {}
-void XS_THISCALL ConfirmScreenInput(void*, void*, DWORD) XS_REPLACE(00026b44);
-void XS_THISCALL ConfirmScreenInput(void*, void*, DWORD) {}
+bool __thiscall ConfirmScreenButton(void*, int);
+bool __thiscall ConfirmScreenButton(void*, int) { return true; }
+int __thiscall ConfirmScreenHint(void*, int);
+int __thiscall ConfirmScreenHint(void*, int) { return 0; }
+void __thiscall ConfirmScreenDraw(void*, void*);
+void __thiscall ConfirmScreenDraw(void*, void*) {}
+void __thiscall ConfirmScreenInput(void*, void*, DWORD);
+void __thiscall ConfirmScreenInput(void*, void*, DWORD) {}
 
 // The wipe screen's vtable has its own copies of those four.
-bool XS_THISCALL WipeScreenButton(void*, int) XS_REPLACE(00026b17);
-bool XS_THISCALL WipeScreenButton(void*, int) { return true; }
-int XS_THISCALL WipeScreenHint(void*, int) XS_REPLACE(00026b1c);
-int XS_THISCALL WipeScreenHint(void*, int) { return 0; }
-void XS_THISCALL WipeScreenDraw(void*, void*) XS_REPLACE(00026b21);
-void XS_THISCALL WipeScreenDraw(void*, void*) {}
-void XS_THISCALL WipeScreenInput(void*, void*, DWORD) XS_REPLACE(00026b24);
-void XS_THISCALL WipeScreenInput(void*, void*, DWORD) {}
+bool __thiscall WipeScreenButton(void*, int);
+bool __thiscall WipeScreenButton(void*, int) { return true; }
+int __thiscall WipeScreenHint(void*, int);
+int __thiscall WipeScreenHint(void*, int) { return 0; }
+void __thiscall WipeScreenDraw(void*, void*);
+void __thiscall WipeScreenDraw(void*, void*) {}
+void __thiscall WipeScreenInput(void*, void*, DWORD);
+void __thiscall WipeScreenInput(void*, void*, DWORD) {}
 
-void XS_THISCALL RestoreScreenEnter(void*) XS_REPLACE(00026b9b);
-void XS_THISCALL RestoreScreenEnter(void*) { Ask(0x15E); }
-void XS_THISCALL WipeScreenEnter(void*) XS_REPLACE(00026c86);
-void XS_THISCALL WipeScreenEnter(void*) { Ask(0x168); }
+void __thiscall RestoreScreenEnter(void*);
+void __thiscall RestoreScreenEnter(void*) { Ask(0x15E); }
+void __thiscall WipeScreenEnter(void*);
+void __thiscall WipeScreenEnter(void*) { Ask(0x168); }
 
-void XS_THISCALL RestoreScreenResult(void* screen, int result, int step) XS_REPLACE(0002728e);
-void XS_THISCALL RestoreScreenResult(void* screen, int result, int step)
+void __thiscall RestoreScreenResult(void* screen, int result, int step);
+void __thiscall RestoreScreenResult(void* screen, int result, int step)
 {
     switch (step) {
     case Asked:
@@ -229,8 +230,8 @@ void XS_THISCALL RestoreScreenResult(void* screen, int result, int step)
     }
 }
 
-void XS_THISCALL WipeScreenResult(void* screen, int result, int step) XS_REPLACE(00027247);
-void XS_THISCALL WipeScreenResult(void* screen, int result, int step)
+void __thiscall WipeScreenResult(void* screen, int result, int step);
+void __thiscall WipeScreenResult(void* screen, int result, int step)
 {
     switch (step) {
     case Asked:
@@ -260,14 +261,12 @@ static HRESULT MakeScreen(void* const* vtable, void** created)
     return S_OK;
 }
 
-extern "C" HRESULT XS_STDCALL Create_00026b59(void*, void*, void* created) XS_REPLACE(00026b59);
-extern "C" HRESULT XS_STDCALL Create_00026b59(void*, void*, void* created)
+extern "C" HRESULT __stdcall CreateWipeConfirmation(void*, void*, void* created)
 {
     return MakeScreen(CRestoreScreen_vtable, static_cast<void**>(created));
 }
 
-extern "C" HRESULT XS_STDCALL Create_00026c44(void*, void*, void* created) XS_REPLACE(00026c44);
-extern "C" HRESULT XS_STDCALL Create_00026c44(void*, void*, void* created)
+extern "C" HRESULT __stdcall CreateRestoreConfirmation(void*, void*, void* created)
 {
     return MakeScreen(CWipeScreen_vtable, static_cast<void**>(created));
 }
@@ -277,7 +276,7 @@ extern "C" HRESULT XS_STDCALL Create_00026c44(void*, void*, void* created)
 // Goes down into the first folder found, empties it, removes it and starts its
 // parent again. As on the console, a file that will not be deleted leaves its
 // folder to be gone into over and over.
-extern "C" int XS_STDCALL RemoveDirectoryTree(CProgressControl* progress, const char* path,
+extern "C" int __stdcall RemoveDirectoryTree(CProgressControl* progress, const char* path,
                                               KeepFile keep)
 {
     const wchar_t* title = LocalisedString(0x16A);
@@ -314,7 +313,7 @@ extern "C" int XS_STDCALL RemoveDirectoryTree(CProgressControl* progress, const 
                     break;
                 }
                 wchar_t text[0x400];
-                PrintWide(text, 0x400, title, name);
+                _snwprintf(text, 0x400, title, name);
                 text[0x3FF] = 0;
                 if (progress)
                     progress->SetText(text);
@@ -344,3 +343,69 @@ extern "C" int XS_STDCALL RemoveDirectoryTree(CProgressControl* progress, const 
     }
     return failed;
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CRestoreScreen_tableType[];
+extern "C" const char CWipeScreen_tableType[];
+
+SEEN(&CMenuScreen::OnLeaveBody);
+SEEN(&CMenuScreen::ParentBody);
+SEEN(&CMenuScreen::SetParentBody);
+SEEN(&CMenuScreen::SetTitleBody);
+SEEN(&CMenuScreen::Slot11Body);
+SEEN(&CMenuScreen::Slot15Body);
+SEEN(&CMenuScreen::TitleBody);
+SEEN(&ScreenClearHelp);
+SEEN(&ScreenNo13);
+SEEN(&ScreenNo14);
+
+// 0007cdf4
+const VTable<16> CWipeScreen_table = {
+    CWipeScreen_tableType,
+    {
+        SLOT(WipeScreenButton),  // 00
+        SLOT(WipeScreenHint),  // 01
+        SLOT(WipeScreenDraw),  // 02
+        SLOT(WipeScreenInput),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(WipeScreenEnter),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(ScreenClearHelp),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(WipeScreenResult),  // 12
+        SLOT(ScreenNo13),  // 13
+        SLOT(ScreenNo14),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+    },
+};
+
+// 0007ce4c
+const VTable<16> CRestoreScreen_table = {
+    CRestoreScreen_tableType,
+    {
+        SLOT(ConfirmScreenButton),  // 00
+        SLOT(ConfirmScreenHint),  // 01
+        SLOT(ConfirmScreenDraw),  // 02
+        SLOT(ConfirmScreenInput),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(RestoreScreenEnter),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(ScreenClearHelp),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(RestoreScreenResult),  // 12
+        SLOT(ScreenNo13),  // 13
+        SLOT(ScreenNo14),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+    },
+};
+
+extern "C" const void* const kWipeConfirmation = SLOT(CreateWipeConfirmation);
+
+extern "C" const void* const kRestoreConfirmation = SLOT(CreateRestoreConfirmation);

@@ -9,33 +9,33 @@ const int kTextSize = 256;
 
 class CVirtualKeyboard : public CCompositeControl {
 public:
-    CVirtualKeyboard* Construct() XS_REPLACE(00025d7e);
-    void Destruct() XS_REPLACE(00026528);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00026505);
-    static HRESULT XS_STDCALL New(void* context, const ControlDescription* description,
-                                  CVirtualKeyboard** created) XS_REPLACE(00025ddd);
-    static HRESULT XS_STDCALL Create(void* context,
-                                     const ControlDescription* description) XS_REPLACE(000266e7);
-    static HRESULT Register() XS_REPLACE(00026543);
+    CVirtualKeyboard* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall New(void* context, const ControlDescription* description,
+                                  CVirtualKeyboard** created);
+    static HRESULT __stdcall Create(void* context,
+                                     const ControlDescription* description);
+    static HRESULT Register();
 
-    HRESULT FindParts(void* context) XS_REPLACE(00025a8f);
+    HRESULT FindParts(void* context);
 
     CPopupHandler* Handler() { return reinterpret_cast<CPopupHandler*>(&m_handlerTable); }
 
     // Editing. Each answers a key; `result` closes the pop-up when not 0.
-    bool Activate(int* result) XS_REPLACE(00026760);
-    bool Type(DWORD key, int* result) XS_REPLACE(00025e8f);
-    bool Backspace(int* result) XS_REPLACE(00025b34);
-    bool Clear(int* result) XS_REPLACE(00025bb1);
-    bool Accept(int* result) XS_REPLACE(00026234);
-    bool Cancel(int* result) XS_REPLACE(000262e0);
-    bool Shift(int* result) XS_REPLACE(00026580);
-    bool ToggleHex(int* result) XS_REPLACE(000265ba);
+    bool Activate(int* result);
+    bool Type(DWORD key, int* result);
+    bool Backspace(int* result);
+    bool Clear(int* result);
+    bool Accept(int* result);
+    bool Cancel(int* result);
+    bool Shift(int* result);
+    bool ToggleHex(int* result);
 
-    bool SetSetting(CValueItem* setting) XS_REPLACE(00025c2f);
-    void SetKeys(DWORD keys) XS_REPLACE(000266a0);
-    void Relabel(DWORD key, CCommonControl* button) XS_REPLACE(00025cf0);
-    void UpdateKeys() XS_REPLACE(000263b6);
+    bool SetSetting(CValueItem* setting);
+    void SetKeys(DWORD keys);
+    void Relabel(DWORD key, CCommonControl* button);
+    void UpdateKeys();
 
     wchar_t Cased(wint_t key) { return m_capitals ? towupper(key) : towlower(key); }
     void ShowText()
@@ -68,4 +68,4 @@ static_assert(offsetof(CVirtualKeyboard, m_length) == 0x2A0);
 static_assert(sizeof(CVirtualKeyboard) == 0x2A8);
 
 // The one keyboard, once the screens have made it.
-extern "C" CVirtualKeyboard* g_keyboard XS_ORIGINAL(001c54b0);
+extern "C" CVirtualKeyboard* g_keyboard;

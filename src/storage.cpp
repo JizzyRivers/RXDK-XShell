@@ -1,5 +1,6 @@
 // CStorage: the file work behind the certification commands, written from the
 // console's binary.
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -10,10 +11,6 @@
 #include "soundtrack_db.h"
 #include "variables.h"
 
-extern "C" int XsRandom() XS_ORIGINAL(00093865);
-// RXDK's _snwprintf with the console's behaviour.
-extern "C" int XsSnwprintf(wchar_t* to, size_t size, const wchar_t* format, ...)
-    __asm__("__snwprintf");
 
 namespace {
 
@@ -52,24 +49,24 @@ void CopyWritable(const char* from, const char* to)
 }
 
 // One of the two characters that make each test title's name differ.
-wchar_t TestCharacter() { return static_cast<wchar_t>(XsRandom() % 74 + '0'); }
+wchar_t TestCharacter() { return static_cast<wchar_t>(rand() % 74 + '0'); }
 
 }  // namespace
 
 // Which fragment file comes next, up to 2000.
 
-extern "C" void(XS_STDCALL* KernelInitString)(KernelString*, const char*)
+extern "C" void(__stdcall* KernelInitString)(KernelString*, const char*)
     __asm__("__imp__RtlInitAnsiString@8");
-extern "C" LONG(XS_STDCALL* KernelCreateLink)(KernelString*, KernelString*)
+extern "C" LONG(__stdcall* KernelCreateLink)(KernelString*, KernelString*)
     __asm__("__imp__IoCreateSymbolicLink@8");
-extern "C" LONG(XS_STDCALL* KernelDeleteLink)(KernelString*)
+extern "C" LONG(__stdcall* KernelDeleteLink)(KernelString*)
     __asm__("__imp__IoDeleteSymbolicLink@4");
-extern "C" DWORD(XS_STDCALL* KernelToWin32Error)(LONG)
+extern "C" DWORD(__stdcall* KernelToWin32Error)(LONG)
     __asm__("__imp__RtlNtStatusToDosError@4");
 
-extern "C" LONG(XS_STDCALL* KernelOpenFile)(HANDLE*, ACCESS_MASK, void*, void*, ULONG, ULONG)
+extern "C" LONG(__stdcall* KernelOpenFile)(HANDLE*, ACCESS_MASK, void*, void*, ULONG, ULONG)
     __asm__("__imp__NtOpenFile@24");
-extern "C" LONG(XS_STDCALL* KernelClose)(HANDLE) __asm__("__imp__NtClose@4");
+extern "C" LONG(__stdcall* KernelClose)(HANDLE) __asm__("__imp__NtClose@4");
 
 // Maps \??\<letter>: onto a device path.
 DWORD CStorage::MapBody(char letter, const char* device)
@@ -571,21 +568,21 @@ HRESULT CStorage::WriteTitleMetaBody(const char* directory, const wchar_t* title
     auto section = [&](const wchar_t* tag) {
         const wchar_t* const key = L"TitleName=";
         if (title) {
-            return write(tagged ? XsSnwprintf(text, 0x104, L"%ls\r\n%ls%ls:%ls\r\n", tag, key,
+            return write(tagged ? _snwprintf(text, 0x104, L"%ls\r\n%ls%ls:%ls\r\n", tag, key,
                                               tag, title)
-                                : XsSnwprintf(text, 0x104, L"%ls\r\n%ls%ls\r\n", tag, key, title));
+                                : _snwprintf(text, 0x104, L"%ls\r\n%ls%ls\r\n", tag, key, title));
         }
         const wchar_t first = TestCharacter();
         const wchar_t second = TestCharacter();
-        return write(tagged ? XsSnwprintf(text, 0x104, L"%ls\r\n%ls%ls:Test Game %c%c\r\n", tag,
+        return write(tagged ? _snwprintf(text, 0x104, L"%ls\r\n%ls%ls:Test Game %c%c\r\n", tag,
                                           key, tag, second, first)
-                            : XsSnwprintf(text, 0x104, L"%ls\r\n%lsTest Game %c%c\r\n", tag, key,
+                            : _snwprintf(text, 0x104, L"%ls\r\n%lsTest Game %c%c\r\n", tag, key,
                                           second, first));
     };
 
     HRESULT result = S_OK;
     // A byte order mark.
-    if (!write(XsSnwprintf(text, 0x104, L"%c", 0xfeff))) {
+    if (!write(_snwprintf(text, 0x104, L"%c", 0xfeff))) {
         result = E_FAIL;
     } else if (language) {
         if (!section(language))
@@ -802,3 +799,139 @@ HRESULT CHardDisk::MountTitleWideBody(const wchar_t* titleId)
     Unmap('U');
     return static_cast<LONG>(Map('U', path)) < 0 ? E_FAIL : S_OK;
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+
+SEEN(&CMemoryUnit::FreeBlocksIfMounted);
+SEEN(&CMemoryUnit::MountAsTitle);
+SEEN(&CMemoryUnit::MountAsTitleId);
+SEEN(&CMemoryUnit::MountAsTitleWide);
+SEEN(&CMemoryUnit::Remount);
+SEEN(&CMemoryUnit::TotalBlocksIfMounted);
+
+// 0007ea08
+const VTable<35> CHardDisk_table = {
+    nullptr,
+    {
+        SLOT(CHardDisk::DeletingDestructor),  // 00
+        SLOT(CStorage::ResizeBody),  // 01
+        SLOT(CStorage::CopyImagesBody),  // 02
+        SLOT(CStorage::WriteTitleMetaBody),  // 03
+        SLOT(CStorage::CreateTitleBody),  // 04
+        SLOT(CHardDisk::CreateSaveBody),  // 05
+        SLOT(CStorage::CreateEmptyBody),  // 06
+        SLOT(CStorage::CreateSizedBody),  // 07
+        SLOT(CStorage::CopyTreeBody),  // 08
+        SLOT(CStorage::ClearStartBody),  // 09
+        SLOT(CStorage::DeleteTreeBody),  // 10
+        SLOT(CStorage::DeleteDriveBody),  // 11
+        SLOT(CStorage::FileSizeBody),  // 12
+        SLOT(CStorage::FreeBlocksBody),  // 13
+        SLOT(CStorage::TotalBlocksBody),  // 14
+        SLOT(CStorage::DriveBody),  // 15
+        SLOT(CStorage::SetDriveBody),  // 16
+        SLOT(CStorage::ExistsBody),  // 17
+        SLOT(CStorage::FillBody),  // 18
+        SLOT(CStorage::FragmentStartBody),  // 19
+        SLOT(CStorage::FragmentFolderBody),  // 20
+        SLOT(CStorage::FragmentFilesBody),  // 21
+        SLOT(CStorage::FragmentFileBody),  // 22
+        SLOT(CStorage::MapBody),  // 23
+        SLOT(CStorage::UnmapBody),  // 24
+        SLOT(CStorage::CopyNameBody),  // 25
+        SLOT(CStorage::LabelBody),  // 26
+        SLOT(CStorage::ReadSavesBody),  // 27
+        SLOT(CStorage::UnmountTitleBody),  // 28
+        SLOT(CHardDisk::MountTitleIdBody),  // 29
+        SLOT(CHardDisk::MountTitleWideBody),  // 30
+        SLOT(CStorage::MountTitleBody),  // 31
+        SLOT(CStorage::SetCancelledBody),  // 32
+        SLOT(CStorage::CancelledBody),  // 33
+        SLOT(CStorage::SetCancelCheckBody),  // 34
+    },
+};
+
+// 0007ead0
+const VTable<35> CStorage_table = {
+    nullptr,
+    {
+        SLOT(CStorage::DeletingDestructor),  // 00
+        SLOT(CStorage::ResizeBody),  // 01
+        SLOT(CStorage::CopyImagesBody),  // 02
+        SLOT(CStorage::WriteTitleMetaBody),  // 03
+        SLOT(CStorage::CreateTitleBody),  // 04
+        SLOT(CStorage::CreateSaveBody),  // 05
+        SLOT(CStorage::CreateEmptyBody),  // 06
+        SLOT(CStorage::CreateSizedBody),  // 07
+        SLOT(CStorage::CopyTreeBody),  // 08
+        SLOT(CStorage::ClearStartBody),  // 09
+        SLOT(CStorage::DeleteTreeBody),  // 10
+        SLOT(CStorage::DeleteDriveBody),  // 11
+        SLOT(CStorage::FileSizeBody),  // 12
+        SLOT(CStorage::FreeBlocksBody),  // 13
+        SLOT(CStorage::TotalBlocksBody),  // 14
+        SLOT(CStorage::DriveBody),  // 15
+        SLOT(CStorage::SetDriveBody),  // 16
+        SLOT(CStorage::ExistsBody),  // 17
+        SLOT(CStorage::FillBody),  // 18
+        SLOT(CStorage::FragmentStartBody),  // 19
+        SLOT(CStorage::FragmentFolderBody),  // 20
+        SLOT(CStorage::FragmentFilesBody),  // 21
+        SLOT(CStorage::FragmentFileBody),  // 22
+        SLOT(CStorage::MapBody),  // 23
+        SLOT(CStorage::UnmapBody),  // 24
+        SLOT(CStorage::CopyNameBody),  // 25
+        SLOT(CStorage::LabelBody),  // 26
+        SLOT(CStorage::ReadSavesBody),  // 27
+        PLAIN_SLOT(PureCall),  // 28
+        PLAIN_SLOT(PureCall),  // 29
+        PLAIN_SLOT(PureCall),  // 30
+        PLAIN_SLOT(PureCall),  // 31
+        SLOT(CStorage::SetCancelledBody),  // 32
+        SLOT(CStorage::CancelledBody),  // 33
+        SLOT(CStorage::SetCancelCheckBody),  // 34
+    },
+};
+
+// 0007ed00
+const VTable<35> CMemoryUnit_table = {
+    nullptr,
+    {
+        SLOT(CMemoryUnit::DeletingDestructor),  // 00
+        SLOT(CStorage::ResizeBody),  // 01
+        SLOT(CStorage::CopyImagesBody),  // 02
+        SLOT(CStorage::WriteTitleMetaBody),  // 03
+        SLOT(CStorage::CreateTitleBody),  // 04
+        SLOT(CStorage::CreateSaveBody),  // 05
+        SLOT(CStorage::CreateEmptyBody),  // 06
+        SLOT(CStorage::CreateSizedBody),  // 07
+        SLOT(CStorage::CopyTreeBody),  // 08
+        SLOT(CStorage::ClearStartBody),  // 09
+        SLOT(CStorage::DeleteTreeBody),  // 10
+        SLOT(CStorage::DeleteDriveBody),  // 11
+        SLOT(CStorage::FileSizeBody),  // 12
+        SLOT(CMemoryUnit::FreeBlocksIfMounted),  // 13
+        SLOT(CMemoryUnit::TotalBlocksIfMounted),  // 14
+        SLOT(CStorage::DriveBody),  // 15
+        SLOT(CStorage::SetDriveBody),  // 16
+        SLOT(CStorage::ExistsBody),  // 17
+        SLOT(CStorage::FillBody),  // 18
+        SLOT(CStorage::FragmentStartBody),  // 19
+        SLOT(CStorage::FragmentFolderBody),  // 20
+        SLOT(CStorage::FragmentFilesBody),  // 21
+        SLOT(CStorage::FragmentFileBody),  // 22
+        SLOT(CStorage::MapBody),  // 23
+        SLOT(CStorage::UnmapBody),  // 24
+        SLOT(CStorage::CopyNameBody),  // 25
+        SLOT(CStorage::LabelBody),  // 26
+        SLOT(CStorage::ReadSavesBody),  // 27
+        SLOT(CMemoryUnit::Remount),  // 28
+        SLOT(CMemoryUnit::MountAsTitleId),  // 29
+        SLOT(CMemoryUnit::MountAsTitleWide),  // 30
+        SLOT(CMemoryUnit::MountAsTitle),  // 31
+        SLOT(CStorage::SetCancelledBody),  // 32
+        SLOT(CStorage::CancelledBody),  // 33
+        SLOT(CStorage::SetCancelCheckBody),  // 34
+    },
+};

@@ -237,11 +237,12 @@ SAVED_SETTER(SetNoIconView, BYTE, noIconView)
 
 // The network.
 
-extern "C" INT XS_STDCALL LoadNetworkParams(NetworkParams* params) XS_ORIGINAL(000e06e9);
+extern "C" INT __stdcall LoadNetworkParams(NetworkParams* params)
+    __asm__("_XNetLoadConfigParams@4");
 extern "C" INT WINAPI XNetConfig(const NetworkParams* params, DWORD flags);
 extern "C" DWORD WINAPI XNetGetConfigStatus(void* status);
 
-extern "C" void NetworkChanged() XS_REPLACE(0001e551);
+extern "C" void NetworkChanged();
 extern "C" void NetworkChanged()
 {
     for (int i = 0; i <= 13; ++i) {
@@ -250,7 +251,7 @@ extern "C" void NetworkChanged()
     }
 }
 
-extern "C" void DebugNetworkChanged() XS_REPLACE(0001e603);
+extern "C" void DebugNetworkChanged();
 extern "C" void DebugNetworkChanged()
 {
     static const int order[] = {1, 0, 2, 3, 4};
@@ -258,7 +259,7 @@ extern "C" void DebugNetworkChanged()
         g_networkSettings[i]->NotifyChanged();
 }
 
-extern "C" void ReloadNetwork() XS_REPLACE(0001e647);
+extern "C" void ReloadNetwork();
 extern "C" void ReloadNetwork()
 {
     memset(&g_configStatus, 0, sizeof(g_configStatus));
@@ -270,7 +271,7 @@ extern "C" void ReloadNetwork()
     NetworkChanged();
 }
 
-extern "C" void ReloadDebugNetwork() XS_REPLACE(0001edba);
+extern "C" void ReloadDebugNetwork();
 extern "C" void ReloadDebugNetwork()
 {
     NotifyDebugMonitor(0xd);
@@ -278,7 +279,7 @@ extern "C" void ReloadDebugNetwork()
     DebugNetworkChanged();
 }
 
-extern "C" bool LinkStatusChanged() XS_REPLACE(0001ede5);
+extern "C" bool LinkStatusChanged();
 extern "C" bool LinkStatusChanged()
 {
     static bool s_first = true;

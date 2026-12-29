@@ -27,25 +27,25 @@ static_assert(sizeof(GridData) == 0x1C);
 
 class CGridControl : public CCompositeControl {
 public:
-    CGridControl* Construct() XS_REPLACE(000a8b00);
-    void Destruct() XS_REPLACE(000a51a0);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000a5230);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CGridControl** created) XS_REPLACE(000a8a00);
+    CGridControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CGridControl** created);
 
-    HRESULT CreateChildrenBody(void* context, void* data, void* size) XS_REPLACE(000a5260);
-    void DrawBody(void* context) XS_REPLACE(000a5510);
-    void HandleInputBody(void* a, void* b) XS_REPLACE(000a5460);
-    void SetOriginBody(LONG x, LONG y) XS_REPLACE(000a54a0);
-    void LayoutChildrenBody() XS_REPLACE(000a54e0);
+    HRESULT CreateChildrenBody(void* context, void* data, void* size);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, void* b);
+    void SetOriginBody(LONG x, LONG y);
+    void LayoutChildrenBody();
 
     // The current cell; -1, -1 for none. False if it cannot be that one.
-    bool SetCurrent(LONG column, LONG row) XS_REPLACE(000a5590);
-    bool Select(DWORD id) XS_REPLACE(000a5660);
+    bool SetCurrent(LONG column, LONG row);
+    bool Select(DWORD id);
     // Moves on until a different child is reached; false if it could not.
-    bool Step(LONG columns, LONG rows) XS_REPLACE(000a5730);
-    CCommonControl* Current(LONG* column, LONG* row) XS_REPLACE(000a58b0);
-    LONG Index(LONG column, LONG row) XS_REPLACE(000a5440);
+    bool Step(LONG columns, LONG rows);
+    CCommonControl* Current(LONG* column, LONG* row);
+    LONG Index(LONG column, LONG row);
 
     LONG m_column, m_row;           // 64
     LONG m_columns, m_rows;         // 6c

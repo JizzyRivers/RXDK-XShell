@@ -1,6 +1,7 @@
 // CMenuScreen's shared methods, and CStdMenuScreen: a screen showing one list.
 #include "menu.h"
 #include "vtables.h"
+#include "typeinfo.h"
 
 HRESULT CMenuScreen::SetTitleBody(const wchar_t* title)
 {
@@ -28,7 +29,7 @@ void CMenuScreen::Slot11Body(void*) {}
 void CMenuScreen::OnPopupResultBody(int, void*) {}
 int CMenuScreen::Slot15Body() { return 2; }
 
-HRESULT XS_STDCALL CStdMenuScreen::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CStdMenuScreen::Create(void* context, const ControlDescription* description,
                                           CStdMenuScreen** created)
 {
     *created = nullptr;
@@ -66,13 +67,13 @@ void* CStdMenuScreen::DeletingDestructor(unsigned flags)
 static CCompositeControl* AsList(void* control)
 {
     return static_cast<CCompositeControl*>(
-        DynamicCast(control, 0, TypeCommonControl, TypeList, FALSE));
+        DynamicCast(control, 0, CCommonControl_type, CListControl_type, FALSE));
 }
 
 static CMenuItem* AsItem(void* control)
 {
     return static_cast<CMenuItem*>(
-        DynamicCast(control, 0, TypeCommonControl, TypeMenuItem, FALSE));
+        DynamicCast(control, 0, CCommonControl_type, CMenuItem_type, FALSE));
 }
 
 // The described control is the list itself, or a frame holding it as child
@@ -88,7 +89,7 @@ HRESULT CStdMenuScreen::InitBody(void* context, const ControlDescription* descri
         m_root = m_menu;
     } else {
         m_root = static_cast<CCompositeControl*>(
-            DynamicCast(control, 0, TypeCommonControl, TypeCompositeControl, FALSE));
+            DynamicCast(control, 0, CCommonControl_type, CCompositeControl_type, FALSE));
         if (!m_root) {
             if (control)
                 control->Destroy(1);
@@ -190,14 +191,44 @@ void CStdMenuScreen::UpdateHighlightBody()
 }
 
 // Slots the console's screens share: no help line, and two that answer no.
-extern "C" void XS_THISCALL ScreenClearHelp(void*) XS_REPLACE(00012afe);
-extern "C" void XS_THISCALL ScreenClearHelp(void*)
+extern "C" void __thiscall ScreenClearHelp(void*);
+extern "C" void __thiscall ScreenClearHelp(void*)
 {
     g_menuSystem->SetHelpText(nullptr, 0, 0xffccccb0);
 }
 
-extern "C" bool XS_THISCALL ScreenNo13(void*) XS_REPLACE(00012b1e);
-extern "C" bool XS_THISCALL ScreenNo13(void*) { return false; }
+extern "C" bool __thiscall ScreenNo13(void*);
+extern "C" bool __thiscall ScreenNo13(void*) { return false; }
 
-extern "C" bool XS_THISCALL ScreenNo14(void*) XS_REPLACE(00012b21);
-extern "C" bool XS_THISCALL ScreenNo14(void*) { return false; }
+extern "C" bool __thiscall ScreenNo14(void*);
+extern "C" bool __thiscall ScreenNo14(void*) { return false; }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CStdMenuScreen_tableType[];
+
+// 0007b504
+const VTable<19> CStdMenuScreen_table = {
+    CStdMenuScreen_tableType,
+    {
+        SLOT(CStdMenuScreen::HandleButtonBody),  // 00
+        SLOT(CStdMenuScreen::GetButtonHintBody),  // 01
+        SLOT(CStdMenuScreen::DrawBody),  // 02
+        SLOT(CStdMenuScreen::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CMenuScreen::OnEnterBody),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(CStdMenuScreen::RefreshBody),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CMenuScreen::OnPopupResultBody),  // 12
+        SLOT(CStdMenuScreen::Slot13Body),  // 13
+        SLOT(CStdMenuScreen::Slot14Body),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+        SLOT(CStdMenuScreen::UpdateHighlightBody),  // 16
+        SLOT(CStdMenuScreen::DeletingDestructor),  // 17
+        SLOT(CStdMenuScreen::InitBody),  // 18
+    },
+};

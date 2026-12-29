@@ -20,16 +20,16 @@ enum FrameFlags : DWORD {
 // A rectangle, shaded between two colours, outlined, or both.
 class CFrameControl : public CCommonControl {
 public:
-    CFrameControl* Construct() XS_REPLACE(000a88f0);
-    void Destruct() XS_REPLACE(000a8990);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000a8960);
-    HRESULT CreateChildrenBody(void* context, void* data, void* size) XS_REPLACE(000a3a70);
-    void DrawBody(void* context) XS_REPLACE(000a3f20);
-    void SetOriginBody(LONG x, LONG y) XS_REPLACE(000a3b00);
-    void UpdateScreenRectBody() XS_REPLACE(000a3f00);
-    void Layout() XS_REPLACE(000a3b30);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CFrameControl** created) XS_REPLACE(000a87f0);
+    CFrameControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    HRESULT CreateChildrenBody(void* context, void* data, void* size);
+    void DrawBody(void* context);
+    void SetOriginBody(LONG x, LONG y);
+    void UpdateScreenRectBody();
+    void Layout();
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CFrameControl** created);
 
     DWORD m_screenWidth;   // 48
     DWORD m_screenHeight;  // 4c

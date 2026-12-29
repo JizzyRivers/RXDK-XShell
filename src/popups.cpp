@@ -9,18 +9,12 @@
 #include <string.h>
 #include "vtables.h"
 #include "descriptions.h"
+#include "typeinfo.h"
+#include "creators.h"
 
-extern "C" HRESULT XS_STDCALL CreateControl(void* context, const void* description,
-                                            CCommonControl** created) XS_REPLACE(000a25b0);
+extern "C" HRESULT __stdcall CreateControl(void* context, const void* description,
+                                            CCommonControl** created);
 
-extern "C" char TypeModalMessage[] XS_ORIGINAL(001a7700);
-extern "C" char TypeProgressControl[] XS_ORIGINAL(001bc728);
-extern "C" char TypeGridControl[] XS_ORIGINAL(001bc43c);
-extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
-
-// RXDK's _vsnwprintf, as delink.py's RXDK_CRT gives the original code.
-extern "C" int FormatWide(wchar_t* out, size_t count, const wchar_t* format,
-                          va_list args) __asm__("__vsnwprintf");
 
 namespace {
 
@@ -70,7 +64,7 @@ void* CModalMessageControl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CModalMessageControl::Create(void* context,
+HRESULT __stdcall CModalMessageControl::Create(void* context,
                                                 const ControlDescription* description,
                                                 CModalMessageControl** created)
 {
@@ -95,12 +89,12 @@ HRESULT XS_STDCALL CModalMessageControl::Create(void* context,
 
 HRESULT CModalMessageControl::Finish(void* context)
 {
-    m_list = ControlAs<CCompositeControl>(FindChild(0x3E9, 2), TypeList);
+    m_list = ControlAs<CCompositeControl>(FindChild(0x3E9, 2), CListControl_type);
     if (!m_list)
-        m_grid = ControlAs<CCompositeControl>(FindChild(0x3E9, 7), TypeGridControl);
+        m_grid = ControlAs<CCompositeControl>(FindChild(0x3E9, 7), CGridControl_type);
     if (!m_list && !m_grid)
         return E_INVALIDARG;
-    m_heading = ControlAs<CTextControl>(FindChild(0x3E8, 0xFFFFFFFF), TypeTextControl);
+    m_heading = ControlAs<CTextControl>(FindChild(0x3E8, 0xFFFFFFFF), CTextControl_type);
     return S_OK;
 }
 
@@ -215,19 +209,6 @@ bool CModalMessageHandler::Slot4Body()
 
 // -- what a pop-up does when its class says nothing else
 
-class CDefaultPopupHandler {
-public:
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00012bae);
-    bool Slot3Body() XS_REPLACE(00012b84);
-    bool Slot4Body() XS_REPLACE(00012b87);
-    int Slot5Body() XS_REPLACE(00012b8a);
-    void RefreshBody() XS_REPLACE(00012b8e);
-    void Slot7Body(void* a, void* b) XS_REPLACE(00012ba8);
-    void Slot8Body(void* a, void* b) XS_REPLACE(00012bab);
-
-    void* const* m_table;
-};
-
 void* CDefaultPopupHandler::DeletingDestructor(unsigned flags)
 {
     m_table = CPopupHandler_vtable;
@@ -256,14 +237,14 @@ void CProgressHandler::InputBody(void* a, void* b) { Progress()->HandleInputBody
 
 class CChooseUtilityPartition : public CModalMessageControl {
 public:
-    CChooseUtilityPartition* Construct() XS_REPLACE(00013246);
-    void Destruct() XS_REPLACE(00013292);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0001326f);
+    CChooseUtilityPartition* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
     // Adds the entry for one title's partition after `after`.
-    CCommonControl* AddEntry(DWORD index, CCommonControl* after) XS_REPLACE(0001300c);
-    void Fill() XS_REPLACE(00013484);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CChooseUtilityPartition** created) XS_REPLACE(000139a4);
+    CCommonControl* AddEntry(DWORD index, CCommonControl* after);
+    void Fill();
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CChooseUtilityPartition** created);
 
     DWORD m_count;                // 74
     CachePartition* m_partitions;  // 78  freed with the pop-up
@@ -295,12 +276,12 @@ void* CChooseUtilityPartition::DeletingDestructor(unsigned flags)
 
 class CChooseSavedGameTitleDir : public CModalMessageControl {
 public:
-    CChooseSavedGameTitleDir* Construct() XS_REPLACE(000132bb);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000132df);
-    CCommonControl* AddEntry(DWORD titleId, CCommonControl* after) XS_REPLACE(000130e5);
-    void Fill() XS_REPLACE(00013543);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CChooseSavedGameTitleDir** created) XS_REPLACE(00013a5b);
+    CChooseSavedGameTitleDir* Construct();
+    void* DeletingDestructor(unsigned flags);
+    CCommonControl* AddEntry(DWORD titleId, CCommonControl* after);
+    void Fill();
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CChooseSavedGameTitleDir** created);
 
     DWORD m_count;  // 74
 };
@@ -330,11 +311,11 @@ static CCommonControl* AddTitleEntry(CModalMessageControl* box, const void* desc
     if (FAILED(CreateControl(g_controlContext, description, &made)))
         return made;
     CCompositeControl* entry =
-        ControlAs<CCompositeControl>(made, TypeCompositeControl);
+        ControlAs<CCompositeControl>(made, CCompositeControl_type);
     entry->m_id = titleId;
-    CTextControl* text = ControlAs<CTextControl>(entry->FindChild(1, 1), TypeTextControl);
+    CTextControl* text = ControlAs<CTextControl>(entry->FindChild(1, 1), CTextControl_type);
     wchar_t number[10];
-    PrintWide(number, 10, L"%0.8X", titleId);
+    _snwprintf(number, 10, L"%0.8X", titleId);
     text->SetText(number, 0);
     box->m_list->InsertChild(made, after);
     return made;
@@ -425,14 +406,14 @@ static HRESULT CreateChooser(void* context, const ControlDescription* descriptio
     return hr;
 }
 
-HRESULT XS_STDCALL CChooseUtilityPartition::Create(void* context,
+HRESULT __stdcall CChooseUtilityPartition::Create(void* context,
                                                    const ControlDescription* description,
                                                    CChooseUtilityPartition** created)
 {
     return CreateChooser(context, description, created);
 }
 
-HRESULT XS_STDCALL CChooseSavedGameTitleDir::Create(void* context,
+HRESULT __stdcall CChooseSavedGameTitleDir::Create(void* context,
                                                     const ControlDescription* description,
                                                     CChooseSavedGameTitleDir** created)
 {
@@ -442,54 +423,12 @@ HRESULT XS_STDCALL CChooseSavedGameTitleDir::Create(void* context,
 // The saved-title chooser says what it is for.
 class CSavedTitleHandler {
 public:
-    void RefreshBody() XS_REPLACE(000131a4);
+    void RefreshBody();
 };
 
 void CSavedTitleHandler::RefreshBody()
 {
     g_menuSystem->SetHelpText(LocalisedString(0x13F), 0, 0xFFCCCCB0);
-}
-
-class CSetUserAccountCtrl : public CModalMessageControl {
-public:
-    CSetUserAccountCtrl* Construct() XS_REPLACE(00019b57);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00019b76);
-};
-
-CSetUserAccountCtrl* CSetUserAccountCtrl::Construct()
-{
-    CModalMessageControl::Construct();
-    SetTables(CSetUserAccountCtrl_vtable, CSetUserAccountHandler_vtable);
-    return this;
-}
-
-void* CSetUserAccountCtrl::DeletingDestructor(unsigned flags)
-{
-    CModalMessageControl::Destruct();
-    if (flags & 1)
-        xs_delete(this);
-    return this;
-}
-
-class CChooseManageAccountOptionCtrl : public CModalMessageControl {
-public:
-    CChooseManageAccountOptionCtrl* Construct() XS_REPLACE(00019b9e);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00019bbd);
-};
-
-CChooseManageAccountOptionCtrl* CChooseManageAccountOptionCtrl::Construct()
-{
-    CModalMessageControl::Construct();
-    SetTables(CChooseManageAccountCtrl_vtable, CChooseManageAccountHandler_vtable);
-    return this;
-}
-
-void* CChooseManageAccountOptionCtrl::DeletingDestructor(unsigned flags)
-{
-    CModalMessageControl::Destruct();
-    if (flags & 1)
-        xs_delete(this);
-    return this;
 }
 
 // -- the progress bar
@@ -536,7 +475,7 @@ void* CProgressControl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CProgressControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CProgressControl::Create(void* context, const ControlDescription* description,
                                             CProgressControl** created)
 {
     *created = nullptr;
@@ -561,9 +500,9 @@ HRESULT XS_STDCALL CProgressControl::Create(void* context, const ControlDescript
 
 void CProgressControl::Finish()
 {
-    m_titleControl = ControlAs<CTextControl>(FindChild(0x64, 1), TypeTextControl);
-    m_textControl = ControlAs<CTextControl>(FindChild(0x65, 1), TypeTextControl);
-    m_statusControl = ControlAs<CTextControl>(FindChild(0x66, 1), TypeTextControl);
+    m_titleControl = ControlAs<CTextControl>(FindChild(0x64, 1), CTextControl_type);
+    m_textControl = ControlAs<CTextControl>(FindChild(0x65, 1), CTextControl_type);
+    m_statusControl = ControlAs<CTextControl>(FindChild(0x66, 1), CTextControl_type);
     if (m_statusControl)
         m_statusControl->SetVisible(false);
 }
@@ -653,26 +592,26 @@ namespace {
 
 }  // namespace
 
-extern "C" HRESULT XS_STDCALL RegisterMessageControl() XS_REPLACE(0001c187);
-extern "C" HRESULT XS_STDCALL RegisterProgressControl() XS_REPLACE(0001c45c);
+extern "C" HRESULT __stdcall RegisterMessageControl();
+extern "C" HRESULT __stdcall RegisterProgressControl();
 
-extern "C" HRESULT XS_STDCALL RegisterMessageControl()
+extern "C" HRESULT __stdcall RegisterMessageControl()
 {
     return RegisterControl(0x6C, &CModalMessageControl::Create);
 }
 
-extern "C" HRESULT XS_STDCALL RegisterProgressControl()
+extern "C" HRESULT __stdcall RegisterProgressControl()
 {
     return RegisterControl(0x6D, &CProgressControl::Create);
 }
 
-bool XS_THISCALL AskConfirm(CMenuSystem* system, const void* description, const wchar_t* text,
+bool __thiscall AskConfirm(CMenuSystem* system, const void* description, const wchar_t* text,
                             void* context, int okResult, PopupCallback callback)
 {
     CCommonControl* created = nullptr;
     if (FAILED(CreateControl(g_controlContext, description, &created)))
         return false;
-    CModalMessageControl* box = ControlAs<CModalMessageControl>(created, TypeModalMessage);
+    CModalMessageControl* box = ControlAs<CModalMessageControl>(created, CModalMessageControl_type);
     if (!box) {
         if (created)
             created->Destroy(1);
@@ -689,21 +628,21 @@ bool ShowMessage(CMenuSystem* system, const void* description, DWORD stringId, i
     wchar_t text[0x830];
     va_list args;
     va_start(args, callback);
-    FormatWide(text, 0x830, LocalisedString(stringId), args);
+    _vsnwprintf(text, 0x830, LocalisedString(stringId), args);
     va_end(args);
     text[0x82F] = 0;
     return AskConfirm(system, description, text, reinterpret_cast<void*>(context), okResult,
                       reinterpret_cast<PopupCallback>(callback));
 }
 
-bool XS_THISCALL ShowProgress(CMenuSystem* system, const void* description, const wchar_t* title,
+bool __thiscall ShowProgress(CMenuSystem* system, const void* description, const wchar_t* title,
                               const wchar_t* a, const wchar_t* b, int flag, void* work,
                               void* workContext, void* doneContext, PopupCallback done)
 {
     CCommonControl* created = nullptr;
     if (FAILED(CreateControl(g_controlContext, description, &created)))
         return false;
-    CProgressControl* progress = ControlAs<CProgressControl>(created, TypeProgressControl);
+    CProgressControl* progress = ControlAs<CProgressControl>(created, CProgressControl_type);
     if (!progress) {
         if (created)
             created->Destroy(1);
@@ -718,3 +657,248 @@ bool XS_THISCALL ShowProgress(CMenuSystem* system, const void* description, cons
     system->ShowPopup(progress->Handler(), doneContext, done, true);
     return progress->Start(reinterpret_cast<CProgressControl::Work>(work), workContext, flag != 0);
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CChooseSavedGameTitleDirHandler_tableType[];
+extern "C" const char CChooseSavedGameTitleDir_tableType[];
+extern "C" const char CChooseUtilityPartitionHandler_tableType[];
+extern "C" const char CChooseUtilityPartition_tableType[];
+extern "C" const char CModalMessageControl_tableType[];
+extern "C" const char CModalMessageHandler_tableType[];
+extern "C" const char CPopupHandler_tableType[];
+extern "C" const char CProgressControl_tableType[];
+extern "C" const char CProgressHandler_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::DrawBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+
+ADJUSTOR(Adjust_86210, 100, &CModalMessageControl::DeletingDestructor)
+
+ADJUSTOR(Adjust_8621a, 100, &CChooseUtilityPartition::DeletingDestructor)
+
+ADJUSTOR(Adjust_86224, 100, &CChooseSavedGameTitleDir::DeletingDestructor)
+
+ADJUSTOR(Adjust_86260, 100, &CProgressControl::DeletingDestructor)
+
+// 0007b564
+const VTable<9> CPopupHandler_table = {
+    CPopupHandler_tableType,
+    {
+        SLOT(CDefaultPopupHandler::DeletingDestructor),  // 00
+        PLAIN_SLOT(PureCall),  // 01
+        PLAIN_SLOT(PureCall),  // 02
+        SLOT(CDefaultPopupHandler::Slot3Body),  // 03
+        SLOT(CDefaultPopupHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CDefaultPopupHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007b5f4
+const VTable<9> CModalMessageHandler_table = {
+    CModalMessageHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_86210),  // 00
+        SLOT(CModalMessageHandler::HandleButtonBody),  // 01
+        SLOT(CModalMessageHandler::GetButtonHintBody),  // 02
+        SLOT(CModalMessageHandler::Slot3Body),  // 03
+        SLOT(CModalMessageHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CDefaultPopupHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007b624
+const VTable<23> CModalMessageControl_table = {
+    CModalMessageControl_tableType,
+    {
+        SLOT(CModalMessageControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+        SLOT(CModalMessageControl::SelectionChangedBody),  // 22
+    },
+};
+
+// 0007b698
+const VTable<9> CChooseUtilityPartitionHandler_table = {
+    CChooseUtilityPartitionHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_8621a),  // 00
+        SLOT(CModalMessageHandler::HandleButtonBody),  // 01
+        SLOT(CModalMessageHandler::GetButtonHintBody),  // 02
+        SLOT(CModalMessageHandler::Slot3Body),  // 03
+        SLOT(CModalMessageHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CDefaultPopupHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007b6cc
+const VTable<23> CChooseUtilityPartition_table = {
+    CChooseUtilityPartition_tableType,
+    {
+        SLOT(CChooseUtilityPartition::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+        SLOT(CModalMessageControl::SelectionChangedBody),  // 22
+    },
+};
+
+// 0007b740
+const VTable<9> CChooseSavedGameTitleDirHandler_table = {
+    CChooseSavedGameTitleDirHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_86224),  // 00
+        SLOT(CModalMessageHandler::HandleButtonBody),  // 01
+        SLOT(CModalMessageHandler::GetButtonHintBody),  // 02
+        SLOT(CModalMessageHandler::Slot3Body),  // 03
+        SLOT(CModalMessageHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CSavedTitleHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007b774
+const VTable<23> CChooseSavedGameTitleDir_table = {
+    CChooseSavedGameTitleDir_tableType,
+    {
+        SLOT(CChooseSavedGameTitleDir::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+        SLOT(CModalMessageControl::SelectionChangedBody),  // 22
+    },
+};
+
+// 0007bec4
+const VTable<9> CProgressHandler_table = {
+    CProgressHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_86260),  // 00
+        SLOT(CProgressHandler::HandleButtonBody),  // 01
+        SLOT(CProgressHandler::GetButtonHintBody),  // 02
+        SLOT(CDefaultPopupHandler::Slot3Body),  // 03
+        SLOT(CDefaultPopupHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CDefaultPopupHandler::RefreshBody),  // 06
+        SLOT(CProgressHandler::InputBody),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007bef4
+const VTable<22> CProgressControl_table = {
+    CProgressControl_tableType,
+    {
+        SLOT(CProgressControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CProgressControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};
+
+extern "C" const void* const kUtilityPartitionChooser = SLOT(CChooseUtilityPartition::Create);
+
+extern "C" const void* const kSavedGameTitleChooser = SLOT(CChooseSavedGameTitleDir::Create);

@@ -1,4 +1,6 @@
 // The settings that are picked from a list, and the date and time.
+#include <time.h>
+#include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
 
@@ -13,31 +15,25 @@
 #include "tables.h"
 #include "vtables.h"
 #include "descriptions.h"
+#include "typeinfo.h"
 
 static const wchar_t* SavedLanguage() { return reinterpret_cast<const wchar_t*>(g_settings); }
 
-extern "C" int XsRandom() XS_ORIGINAL(00093865);
-extern "C" void XsSeedRandom(unsigned seed) XS_ORIGINAL(00093858);
-extern "C" unsigned XsTime(void* result) XS_ORIGINAL(00093887);
-
 // Restarting the console: the program list stops looking for titles first.
-extern "C" char g_shutdownState[] XS_ORIGINAL(001c60c0);
+extern "C" char g_programList[];
 
 [[noreturn]] static void Restart(int routine)
 {
-    reinterpret_cast<CLaunchMenu*>(g_shutdownState)->StopScanning();
+    reinterpret_cast<CLaunchMenu*>(g_programList)->StopScanning();
     // What the original does here through the processor block: tell whatever
     // has hooked shutting down.
     char* block;
     __asm__("movl %%fs:0x20, %0" : "=r"(block));
     void** hook = *reinterpret_cast<void***>(block + 0x250);
     if (hook)
-        reinterpret_cast<void(XS_STDCALL*)(int, int)>(hook[5])(2, 0);
+        reinterpret_cast<void(__stdcall*)(int, int)>(hook[5])(2, 0);
     HalReturnToFirmware(static_cast<FIRMWARE_REENTRY>(routine));
 }
-
-extern "C" char TypeEnumControl[] XS_ORIGINAL(001bc4a0);
-extern "C" char TypeDateControl[] XS_ORIGINAL(001bc414);
 
 // A control made from a description, cast to what the setting drives. Its
 // pop-up handler is at 0x64.
@@ -45,7 +41,7 @@ static void MakeControl(const void* description, char* type, void*& control)
 {
     CCommonControl* made;
     if (CreateControl(g_controlContext, description, &made) >= 0)
-        control = DynamicCast(made, 0, TypeCommonControl, type, FALSE);
+        control = DynamicCast(made, 0, CCommonControl_type, type, FALSE);
 }
 
 static CPopupHandler* HandlerOf(void* control)
@@ -61,12 +57,12 @@ public:
     virtual bool Set(DWORD id);             // 10
     virtual DWORD Get();                    // 11
 
-    CEnumValueItem* Construct(const void* description) XS_REPLACE(00022bf9);
-    void Destruct() XS_REPLACE(00016544);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00016595);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(00015f43);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(00016590);
-    CPopupHandler* HandlerBody() XS_REPLACE(000161b8);
+    CEnumValueItem* Construct(const void* description);
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    CPopupHandler* HandlerBody();
 
     const void* m_description;  // 24
     void* m_control;            // 28
@@ -115,7 +111,7 @@ bool CEnumValueItem::SetTextBody(const wchar_t*) { return false; }
 CPopupHandler* CEnumValueItem::HandlerBody()
 {
     if (!m_control)
-        MakeControl(m_description, TypeEnumControl, m_control);
+        MakeControl(m_description, CEnumEditControl_type, m_control);
     if (m_control)
         static_cast<CEnumEditControl*>(m_control)->Attach(
             reinterpret_cast<CChoiceValue*>(this));
@@ -126,12 +122,12 @@ CPopupHandler* CEnumValueItem::HandlerBody()
 
 class CTimeZoneValue : public CEnumValueItem {
 public:
-    CTimeZoneValue* Construct() XS_REPLACE(00022d14);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00022d83);
-    DWORD StateBody() XS_REPLACE(00022d80);
-    bool ResetBody() XS_REPLACE(00022201);
-    bool SetBody(DWORD id) XS_REPLACE(000221d2);
-    DWORD GetBody() XS_REPLACE(000221c2);
+    CTimeZoneValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool ResetBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CTimeZoneValue* CTimeZoneValue::Construct()
@@ -170,12 +166,12 @@ DWORD CTimeZoneValue::GetBody() { return g_config.TimeZone()->id; }
 
 class CUseDaylightSavings : public CEnumValueItem {
 public:
-    CUseDaylightSavings* Construct() XS_REPLACE(00022dab);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00022e27);
-    DWORD StateBody() XS_REPLACE(00022e17);
-    bool ResetBody() XS_REPLACE(00022e1a);
-    bool SetBody(DWORD id) XS_REPLACE(0002225b);
-    DWORD GetBody() XS_REPLACE(0002223d);
+    CUseDaylightSavings* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool ResetBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CUseDaylightSavings* CUseDaylightSavings::Construct()
@@ -216,11 +212,11 @@ DWORD CUseDaylightSavings::GetBody() { return (g_config.MiscFlags() & 2) ? 0x100
 
 class CAutoLogonValue : public CEnumValueItem {
 public:
-    CAutoLogonValue* Construct() XS_REPLACE(00022e4f);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00022ebe);
-    DWORD StateBody() XS_REPLACE(00022ebb);
-    bool SetBody(DWORD id) XS_REPLACE(000222d5);
-    DWORD GetBody() XS_REPLACE(000222b7);
+    CAutoLogonValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CAutoLogonValue* CAutoLogonValue::Construct()
@@ -259,13 +255,13 @@ DWORD CAutoLogonValue::GetBody() { return (g_config.MiscFlags() & 4) ? 0x1038 : 
 
 class CLanguageValue : public CEnumValueItem {
 public:
-    CLanguageValue* Construct() XS_REPLACE(00022ee6);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00022f5f);
-    DWORD StateBody() XS_REPLACE(00022f52);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(00022331);
-    bool ResetBody() XS_REPLACE(00022f55);
-    bool SetBody(DWORD id) XS_REPLACE(000223f0);
-    DWORD GetBody() XS_REPLACE(000223a6);
+    CLanguageValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool ResetBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CLanguageValue* CLanguageValue::Construct()
@@ -294,7 +290,7 @@ bool CLanguageValue::FormatBody(wchar_t* text, DWORD* count)
         }
     }
     const DWORD size = *count;
-    PrintWide(text, size - 1, LocalisedString(name), language);
+    _snwprintf(text, size - 1, LocalisedString(name), language);
     text[size - 1] = 0;
     *count = wcslen(text);
     return true;
@@ -308,9 +304,9 @@ bool CLanguageValue::SetBody(DWORD id)
     if (id == 10) {
         if (!g_randomSeeded) {
             g_randomSeeded = true;
-            XsSeedRandom(XsTime(nullptr));
+            srand(time(nullptr));
         }
-        id = XsRandom() % 0x7ff6 + 10;
+        id = rand() % 0x7ff6 + 10;
     }
     if (g_config.SetLanguage(id) < 0)
         return false;
@@ -324,13 +320,13 @@ DWORD CLanguageValue::GetBody() { return g_config.Language(); }
 
 class CLauncherLanguageValue : public CEnumValueItem {
 public:
-    CLauncherLanguageValue* Construct() XS_REPLACE(00022f87);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00022ff6);
-    DWORD StateBody() XS_REPLACE(00022ff3);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(00022934);
-    bool ResetBody() XS_REPLACE(0002248e);
-    bool SetBody(DWORD id) XS_REPLACE(00022461);
-    DWORD GetBody() XS_REPLACE(00022971);
+    CLauncherLanguageValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool ResetBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CLauncherLanguageValue* CLauncherLanguageValue::Construct()
@@ -385,12 +381,12 @@ DWORD CLauncherLanguageValue::GetBody()
 
 class CLauncherViewValue : public CEnumValueItem {
 public:
-    CLauncherViewValue* Construct() XS_REPLACE(0002301e);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0002308d);
-    DWORD StateBody() XS_REPLACE(0002308a);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(000224b2);
-    bool SetBody(DWORD id) XS_REPLACE(000224f8);
-    DWORD GetBody() XS_REPLACE(000229bc);
+    CLauncherViewValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CLauncherViewValue* CLauncherViewValue::Construct()
@@ -412,7 +408,7 @@ bool CLauncherViewValue::FormatBody(wchar_t* text, DWORD* count)
 {
     const wchar_t* name = LocalisedString(Get());
     const DWORD size = *count;
-    PrintWide(text, size, name);
+    _snwprintf(text, size, name);
     text[size - 1] = 0;
     *count = wcslen(text);
     return true;
@@ -431,12 +427,12 @@ DWORD CLauncherViewValue::GetBody() { return SavedBlock()->noIconView ? 0x1093 :
 
 class CGameRegionValue : public CEnumValueItem {
 public:
-    CGameRegionValue* Construct() XS_REPLACE(000230b5);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00023124);
-    DWORD StateBody() XS_REPLACE(00023121);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(00022527);
-    bool SetBody(DWORD id) XS_REPLACE(000229d1);
-    DWORD GetBody() XS_REPLACE(000225a4);
+    CGameRegionValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CGameRegionValue* CGameRegionValue::Construct()
@@ -462,7 +458,7 @@ bool CGameRegionValue::FormatBody(wchar_t* text, DWORD* count)
                        : region == 4 ? 0x10d1
                                      : 0x10cd;
     const DWORD size = *count;
-    PrintWide(text, size, LocalisedString(name), region);
+    _snwprintf(text, size, LocalisedString(name), region);
     text[size - 1] = 0;
     *count = wcslen(text);
     return true;
@@ -484,11 +480,11 @@ DWORD CGameRegionValue::GetBody() { return g_config.GameRegion(); }
 
 class CAvRegionValue : public CEnumValueItem {
 public:
-    CAvRegionValue* Construct() XS_REPLACE(0002314c);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000231bb);
-    DWORD StateBody() XS_REPLACE(000231b8);
-    bool SetBody(DWORD id) XS_REPLACE(00022a3c);
-    DWORD GetBody() XS_REPLACE(000225b0);
+    CAvRegionValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CAvRegionValue* CAvRegionValue::Construct()
@@ -535,11 +531,11 @@ DWORD CAvRegionValue::GetBody()
 
 class CScreenFormatValue : public CEnumValueItem {
 public:
-    CScreenFormatValue* Construct() XS_REPLACE(000231e3);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00023252);
-    DWORD StateBody() XS_REPLACE(0002324f);
-    bool SetBody(DWORD id) XS_REPLACE(00022633);
-    DWORD GetBody() XS_REPLACE(000225f9);
+    CScreenFormatValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CScreenFormatValue* CScreenFormatValue::Construct()
@@ -578,11 +574,11 @@ DWORD CScreenFormatValue::GetBody()
 
 class CEnable480PValue : public CEnumValueItem {
 public:
-    CEnable480PValue* Construct() XS_REPLACE(0002327a);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000232e9);
-    DWORD StateBody() XS_REPLACE(000232e6);
-    bool SetBody(DWORD id) XS_REPLACE(0002269a);
-    DWORD GetBody() XS_REPLACE(00022681);
+    CEnable480PValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CEnable480PValue* CEnable480PValue::Construct()
@@ -614,11 +610,11 @@ DWORD CEnable480PValue::GetBody() { return g_config.Has480p() ? 0x1114 : 0x1115;
 
 class CEnable720PValue : public CEnumValueItem {
 public:
-    CEnable720PValue* Construct() XS_REPLACE(00023311);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00023380);
-    DWORD StateBody() XS_REPLACE(0002337d);
-    bool SetBody(DWORD id) XS_REPLACE(000226ef);
-    DWORD GetBody() XS_REPLACE(000226d6);
+    CEnable720PValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CEnable720PValue* CEnable720PValue::Construct()
@@ -650,11 +646,11 @@ DWORD CEnable720PValue::GetBody() { return g_config.Has720p() ? 0x1114 : 0x1115;
 
 class CEnable1080IValue : public CEnumValueItem {
 public:
-    CEnable1080IValue* Construct() XS_REPLACE(000233a8);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00023417);
-    DWORD StateBody() XS_REPLACE(00023414);
-    bool SetBody(DWORD id) XS_REPLACE(00022744);
-    DWORD GetBody() XS_REPLACE(0002272b);
+    CEnable1080IValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CEnable1080IValue* CEnable1080IValue::Construct()
@@ -686,11 +682,11 @@ DWORD CEnable1080IValue::GetBody() { return g_config.Has1080i() ? 0x1114 : 0x111
 
 class CEnablePAL60Value : public CEnumValueItem {
 public:
-    CEnablePAL60Value* Construct() XS_REPLACE(0002343f);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000234ae);
-    DWORD StateBody() XS_REPLACE(000234ab);
-    bool SetBody(DWORD id) XS_REPLACE(00022ae7);
-    DWORD GetBody() XS_REPLACE(00022780);
+    CEnablePAL60Value* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CEnablePAL60Value* CEnablePAL60Value::Construct()
@@ -724,11 +720,11 @@ DWORD CEnablePAL60Value::GetBody() { return g_config.HasPal60() ? 0x1116 : 0x111
 
 class CSpeakersValue : public CEnumValueItem {
 public:
-    CSpeakersValue* Construct() XS_REPLACE(000234d6);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00023545);
-    DWORD StateBody() XS_REPLACE(00023542);
-    bool SetBody(DWORD id) XS_REPLACE(000227c7);
-    DWORD GetBody() XS_REPLACE(00022799);
+    CSpeakersValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CSpeakersValue* CSpeakersValue::Construct()
@@ -769,11 +765,11 @@ DWORD CSpeakersValue::GetBody()
 
 class CEnableDolbyDigitalValue : public CEnumValueItem {
 public:
-    CEnableDolbyDigitalValue* Construct() XS_REPLACE(0002356d);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000235d9);
-    DWORD StateBody() XS_REPLACE(000235d6);
-    bool SetBody(DWORD id) XS_REPLACE(0002283b);
-    DWORD GetBody() XS_REPLACE(00022822);
+    CEnableDolbyDigitalValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CEnableDolbyDigitalValue* CEnableDolbyDigitalValue::Construct()
@@ -805,11 +801,11 @@ DWORD CEnableDolbyDigitalValue::GetBody() { return g_config.HasDolby() ? 0x1114 
 
 class CEnableDTSValue : public CEnumValueItem {
 public:
-    CEnableDTSValue* Construct() XS_REPLACE(00023601);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0002366d);
-    DWORD StateBody() XS_REPLACE(0002366a);
-    bool SetBody(DWORD id) XS_REPLACE(00022890);
-    DWORD GetBody() XS_REPLACE(00022877);
+    CEnableDTSValue* Construct();
+    void* DeletingDestructor(unsigned flags);
+    DWORD StateBody();
+    bool SetBody(DWORD id);
+    DWORD GetBody();
 };
 
 CEnableDTSValue* CEnableDTSValue::Construct()
@@ -837,7 +833,7 @@ bool CEnableDTSValue::SetBody(DWORD id)
 
 DWORD CEnableDTSValue::GetBody() { return g_config.HasDts() ? 0x1114 : 0x1115; }
 
-extern "C" void XS_STDCALL SetSystemClock(const SYSTEMTIME* time) XS_REPLACE(000a1462);
+extern "C" void __stdcall SetSystemClock(const SYSTEMTIME* time);
 
 CDateTimeValue* CDateTimeValue::Construct()
 {
@@ -913,18 +909,18 @@ bool CDateTimeValue::FormatTime(const SYSTEMTIME* time, wchar_t* text, DWORD* co
         const wchar_t* month = LocalisedString(0xc4d + time->wMonth);
         const wchar_t* weekday = LocalisedString(0xc3a + time->wDayOfWeek);
         if (m_yearFirst)
-            written = PrintWide(text, size, g_longYearFirstFormat, time->wYear, m_yearMark, month,
+            written = _snwprintf(text, size, g_longYearFirstFormat, time->wYear, m_yearMark, month,
                       time->wDay, m_dayMark, weekday, hour, time->wMinute, meridiem);
         else
-            written = PrintWide(text, size, g_longDateFormat, weekday, month, time->wDay, time->wYear,
+            written = _snwprintf(text, size, g_longDateFormat, weekday, month, time->wDay, time->wYear,
                       hour, time->wMinute, meridiem);
     } else if (m_yearFirst) {
-        written = PrintWide(text, size, g_dateFormat, time->wYear, m_dateSeparator, time->wMonth,
+        written = _snwprintf(text, size, g_dateFormat, time->wYear, m_dateSeparator, time->wMonth,
                   m_dateSeparator, time->wDay, hour, time->wMinute, meridiem);
     } else {
         const int first = m_dayFirst ? time->wDay : time->wMonth;
         const int second = m_dayFirst ? time->wMonth : time->wDay;
-        written = PrintWide(text, size, g_dateFormat, first, m_dateSeparator, second, m_dateSeparator,
+        written = _snwprintf(text, size, g_dateFormat, first, m_dateSeparator, second, m_dateSeparator,
                   time->wYear, hour, time->wMinute, meridiem);
     }
     *count = written;
@@ -954,14 +950,14 @@ CPopupHandler* CDateTimeValue::HandlerBody()
 {
     if (!m_control)
         MakeControl(m_yearFirst ? g_yearFirstControlDescription : g_dateControlDescription,
-                    TypeDateControl, m_control);
+                    CDateTimeControl_type, m_control);
     if (m_control)
         static_cast<CDateTimeControl*>(m_control)->Attach(this);
     return HandlerOf(m_control);
 }
 
 // Makes the system, video and audio settings.
-extern "C" CValueItem* g_systemSettings[17] XS_ORIGINAL(001c543c);
+static CValueItem* g_systemSettings[17];
 
 static_assert(sizeof(CDateTimeValue) == 0x40);
 static_assert(sizeof(CTimeZoneValue) == 0x2C);
@@ -991,7 +987,7 @@ template <class Setting> Setting* MakeSetting()
 
 }  // namespace
 
-extern "C" void RegisterSettings() XS_REPLACE(00023695);
+extern "C" void RegisterSettings();
 extern "C" void RegisterSettings()
 {
     g_systemSettings[0] = MakeSetting<CDateTimeValue>();
@@ -1012,3 +1008,370 @@ extern "C" void RegisterSettings()
     g_systemSettings[15] = MakeSetting<CEnableDolbyDigitalValue>();
     g_systemSettings[16] = MakeSetting<CEnableDTSValue>();
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char AutoLogonValue_tableDataType[];
+extern "C" const char AvRegionValue_tableDataType[];
+extern "C" const char DateTimeValue_tableDataType[];
+extern "C" const char Enable1080IValue_tableDataType[];
+extern "C" const char Enable480PValue_tableDataType[];
+extern "C" const char Enable720PValue_tableDataType[];
+extern "C" const char EnableDTSValue_tableDataType[];
+extern "C" const char EnableDolbyDigitalValue_tableDataType[];
+extern "C" const char EnablePAL60Value_tableDataType[];
+extern "C" const char EnumValue_tableDataType[];
+extern "C" const char GameRegionValue_tableDataType[];
+extern "C" const char LanguageValue_tableDataType[];
+extern "C" const char LauncherLanguageValue_tableDataType[];
+extern "C" const char LauncherViewValue_tableDataType[];
+extern "C" const char ScreenFormatValue_tableDataType[];
+extern "C" const char SpeakersValue_tableDataType[];
+extern "C" const char TimeZoneValue_tableDataType[];
+extern "C" const char UseDaylightSavings_tableDataType[];
+
+SEEN(&CValueItem::CaptionBody);
+SEEN(&CValueItem::CheckTextBody);
+SEEN(&CValueItem::ResetBody);
+SEEN(&CValueItem::ShowHelpBody);
+SEEN(&CValueItem::TitleBody);
+
+// 0007bae4
+const VTable<12> EnumValue_tableData = {
+    EnumValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        PLAIN_SLOT(PureCall),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CEnumValueItem::DeletingDestructor),  // 09
+        PLAIN_SLOT(PureCall),  // 10
+        PLAIN_SLOT(PureCall),  // 11
+    },
+};
+
+// 0007c6dc
+const VTable<10> DateTimeValue_tableData = {
+    DateTimeValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CDateTimeValue::FormatBody),  // 03
+        SLOT(CDateTimeValue::SetTextBody),  // 04
+        SLOT(CDateTimeValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CDateTimeValue::ResetBody),  // 07
+        SLOT(CDateTimeValue::HandlerBody),  // 08
+        SLOT(CDateTimeValue::DeletingDestructor),  // 09
+    },
+};
+
+// 0007c710
+const VTable<12> TimeZoneValue_tableData = {
+    TimeZoneValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CTimeZoneValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CTimeZoneValue::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CTimeZoneValue::DeletingDestructor),  // 09
+        SLOT(CTimeZoneValue::SetBody),  // 10
+        SLOT(CTimeZoneValue::GetBody),  // 11
+    },
+};
+
+// 0007c750
+const VTable<12> UseDaylightSavings_tableData = {
+    UseDaylightSavings_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CUseDaylightSavings::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CUseDaylightSavings::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CUseDaylightSavings::DeletingDestructor),  // 09
+        SLOT(CUseDaylightSavings::SetBody),  // 10
+        SLOT(CUseDaylightSavings::GetBody),  // 11
+    },
+};
+
+// 0007c790
+const VTable<12> AutoLogonValue_tableData = {
+    AutoLogonValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CAutoLogonValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CAutoLogonValue::DeletingDestructor),  // 09
+        SLOT(CAutoLogonValue::SetBody),  // 10
+        SLOT(CAutoLogonValue::GetBody),  // 11
+    },
+};
+
+// 0007c7d0
+const VTable<12> LanguageValue_tableData = {
+    LanguageValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CLanguageValue::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CLanguageValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CLanguageValue::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CLanguageValue::DeletingDestructor),  // 09
+        SLOT(CLanguageValue::SetBody),  // 10
+        SLOT(CLanguageValue::GetBody),  // 11
+    },
+};
+
+// 0007c810
+const VTable<12> LauncherLanguageValue_tableData = {
+    LauncherLanguageValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CLauncherLanguageValue::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CLauncherLanguageValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CLauncherLanguageValue::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CLauncherLanguageValue::DeletingDestructor),  // 09
+        SLOT(CLauncherLanguageValue::SetBody),  // 10
+        SLOT(CLauncherLanguageValue::GetBody),  // 11
+    },
+};
+
+// 0007c850
+const VTable<12> LauncherViewValue_tableData = {
+    LauncherViewValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CLauncherViewValue::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CLauncherViewValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CLauncherViewValue::DeletingDestructor),  // 09
+        SLOT(CLauncherViewValue::SetBody),  // 10
+        SLOT(CLauncherViewValue::GetBody),  // 11
+    },
+};
+
+// 0007c890
+const VTable<12> GameRegionValue_tableData = {
+    GameRegionValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CGameRegionValue::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CGameRegionValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CGameRegionValue::DeletingDestructor),  // 09
+        SLOT(CGameRegionValue::SetBody),  // 10
+        SLOT(CGameRegionValue::GetBody),  // 11
+    },
+};
+
+// 0007c8d0
+const VTable<12> AvRegionValue_tableData = {
+    AvRegionValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CAvRegionValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CAvRegionValue::DeletingDestructor),  // 09
+        SLOT(CAvRegionValue::SetBody),  // 10
+        SLOT(CAvRegionValue::GetBody),  // 11
+    },
+};
+
+// 0007c910
+const VTable<12> ScreenFormatValue_tableData = {
+    ScreenFormatValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CScreenFormatValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CScreenFormatValue::DeletingDestructor),  // 09
+        SLOT(CScreenFormatValue::SetBody),  // 10
+        SLOT(CScreenFormatValue::GetBody),  // 11
+    },
+};
+
+// 0007c950
+const VTable<12> Enable480PValue_tableData = {
+    Enable480PValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CEnable480PValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CEnable480PValue::DeletingDestructor),  // 09
+        SLOT(CEnable480PValue::SetBody),  // 10
+        SLOT(CEnable480PValue::GetBody),  // 11
+    },
+};
+
+// 0007c990
+const VTable<12> Enable720PValue_tableData = {
+    Enable720PValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CEnable720PValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CEnable720PValue::DeletingDestructor),  // 09
+        SLOT(CEnable720PValue::SetBody),  // 10
+        SLOT(CEnable720PValue::GetBody),  // 11
+    },
+};
+
+// 0007c9d0
+const VTable<12> Enable1080IValue_tableData = {
+    Enable1080IValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CEnable1080IValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CEnable1080IValue::DeletingDestructor),  // 09
+        SLOT(CEnable1080IValue::SetBody),  // 10
+        SLOT(CEnable1080IValue::GetBody),  // 11
+    },
+};
+
+// 0007ca10
+const VTable<12> EnablePAL60Value_tableData = {
+    EnablePAL60Value_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CEnablePAL60Value::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CEnablePAL60Value::DeletingDestructor),  // 09
+        SLOT(CEnablePAL60Value::SetBody),  // 10
+        SLOT(CEnablePAL60Value::GetBody),  // 11
+    },
+};
+
+// 0007ca50
+const VTable<12> SpeakersValue_tableData = {
+    SpeakersValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CSpeakersValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CSpeakersValue::DeletingDestructor),  // 09
+        SLOT(CSpeakersValue::SetBody),  // 10
+        SLOT(CSpeakersValue::GetBody),  // 11
+    },
+};
+
+// 0007ca90
+const VTable<12> EnableDolbyDigitalValue_tableData = {
+    EnableDolbyDigitalValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CEnableDolbyDigitalValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CEnableDolbyDigitalValue::DeletingDestructor),  // 09
+        SLOT(CEnableDolbyDigitalValue::SetBody),  // 10
+        SLOT(CEnableDolbyDigitalValue::GetBody),  // 11
+    },
+};
+
+// 0007cad0
+const VTable<12> EnableDTSValue_tableData = {
+    EnableDTSValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CEnumValueItem::FormatBody),  // 03
+        SLOT(CEnumValueItem::SetTextBody),  // 04
+        SLOT(CEnableDTSValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CEnumValueItem::HandlerBody),  // 08
+        SLOT(CEnableDTSValue::DeletingDestructor),  // 09
+        SLOT(CEnableDTSValue::SetBody),  // 10
+        SLOT(CEnableDTSValue::GetBody),  // 11
+    },
+};

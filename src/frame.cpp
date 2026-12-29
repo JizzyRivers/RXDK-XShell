@@ -147,16 +147,16 @@ void CFrameControl::DrawBody(void*)
     D3DDevice::SetRenderState(D3DRS_LIGHTING, lighting);
 }
 
-HRESULT XS_STDCALL CFrameControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CFrameControl::Create(void* context, const ControlDescription* description,
                                          CFrameControl** created)
 {
     return CreateOfClass(context, description, created);
 }
 
 // The program list's scroll bar is a frame: its insets, then the corners again.
-extern "C" void XS_THISCALL SetScrollPosition(void* bar, int left, int top, int right,
-                                             int bottom) XS_REPLACE(000a3ec0);
-extern "C" void XS_THISCALL SetScrollPosition(void* bar, int left, int top, int right,
+extern "C" void __thiscall SetScrollPosition(void* bar, int left, int top, int right,
+                                             int bottom);
+extern "C" void __thiscall SetScrollPosition(void* bar, int left, int top, int right,
                                              int bottom)
 {
     CFrameControl* frame = static_cast<CFrameControl*>(bar);
@@ -166,3 +166,38 @@ extern "C" void XS_THISCALL SetScrollPosition(void* bar, int left, int top, int 
     frame->m_addBottom = bottom;
     frame->Layout();
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CFrameControl_tableType[];
+
+SEEN(&CCommonControl::HandleInputBody);
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::MoveBody);
+SEEN(&CCommonControl::SetBoundsBody);
+SEEN(&CCommonControl::SetFlag2Body);
+SEEN(&CCommonControl::SetFlag4Body);
+SEEN(&CCommonControl::SetHeightBody);
+SEEN(&CCommonControl::SetVisibleBody);
+SEEN(&CCommonControl::SetWidthBody);
+
+// 0007f5ec
+const VTable<14> CFrameControl_table = {
+    CFrameControl_tableType,
+    {
+        SLOT(CFrameControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CFrameControl::CreateChildrenBody),  // 02
+        SLOT(CFrameControl::DrawBody),  // 03
+        SLOT(CCommonControl::HandleInputBody),  // 04
+        SLOT(CCommonControl::MoveBody),  // 05
+        SLOT(CCommonControl::SetWidthBody),  // 06
+        SLOT(CCommonControl::SetHeightBody),  // 07
+        SLOT(CCommonControl::SetBoundsBody),  // 08
+        SLOT(CFrameControl::SetOriginBody),  // 09
+        SLOT(CCommonControl::SetFlag2Body),  // 10
+        SLOT(CCommonControl::SetVisibleBody),  // 11
+        SLOT(CCommonControl::SetFlag4Body),  // 12
+        SLOT(CFrameControl::UpdateScreenRectBody),  // 13
+    },
+};

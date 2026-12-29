@@ -9,12 +9,11 @@
 #include <xtl.h>
 
 #include "save_list.h"
-#include "xshell_original.h"
 
 class CStorage {
 public:
     // Asked between files. Non-zero stops the work.
-    typedef int(XS_STDCALL* CancelCheck)(void* context);
+    typedef int(__stdcall* CancelCheck)(void* context);
 
     virtual void Destroy(int flags);                                  // 00
     virtual HRESULT Resize(const char* path, LONGLONG change);        // 04
@@ -57,49 +56,49 @@ public:
     virtual int Cancelled();                                          // 84
     virtual void SetCancelCheck(CancelCheck check, void* context);    // 88
 
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0009db54);
-    void Destruct() XS_REPLACE(0009c7a9);
-    HRESULT CopyImagesBody(const char* directory, BOOL title, BOOL save) XS_REPLACE(0009cb51);
+    void* DeletingDestructor(unsigned flags);
+    void Destruct();
+    HRESULT CopyImagesBody(const char* directory, BOOL title, BOOL save);
     HRESULT WriteTitleMetaBody(const char* directory, const wchar_t* title,
                                const wchar_t* language, const wchar_t* skip,
-                               BOOL tagged) XS_REPLACE(0009c811);
+                               BOOL tagged);
     HRESULT CreateTitleBody(char drive, const char* folder, const wchar_t* title,
-                            BOOL tagged) XS_REPLACE(0009cabe);
+                            BOOL tagged);
     HRESULT CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
                            const SYSTEMTIME* time, const char* image,
-                           BOOL noCopy) XS_REPLACE(0009cc1a);
-    void CopyTreeBody(const char* from, const char* to) XS_REPLACE(0009d0ce);
-    BOOL ClearStartBody(void* device) XS_REPLACE(0009cd6d);
-    BOOL DeleteDriveBody(char letter) XS_REPLACE(0009c7cd);
-    char DriveBody() XS_REPLACE(0001208e);
-    void SetDriveBody(char letter) XS_REPLACE(0009c0ed);
-    HRESULT CopyNameBody(wchar_t* name, int size) XS_REPLACE(0009d8a5);
-    const wchar_t* LabelBody() XS_REPLACE(00018240);
-    void ReadSavesBody() XS_REPLACE(0009d8e7);
-    HRESULT ResizeBody(const char* path, LONGLONG change) XS_REPLACE(0009cfca);
-    HRESULT CreateEmptyBody(const char* path) XS_REPLACE(0009d6c8);
-    HRESULT CreateSizedBody(const char* path, LONGLONG size) XS_REPLACE(0009cf6f);
-    BOOL DeleteTreeBody(const char* directory) XS_REPLACE(0009d205);
-    DWORD FileSizeBody(const char* path) XS_REPLACE(0009d623);
-    DWORD FreeBlocksBody() XS_REPLACE(0009db70);
-    DWORD TotalBlocksBody() XS_REPLACE(0009db87);
-    BOOL ExistsBody(const char* path) XS_REPLACE(0009d669);
-    void FillBody(const char* directory, DWORD blocks) XS_REPLACE(0009cdff);
-    HRESULT FragmentStartBody() XS_REPLACE(0009d7ad);
-    HRESULT FragmentFolderBody(const char* directory) XS_REPLACE(0009d2f9);
-    HRESULT FragmentFilesBody(const char* directory) XS_REPLACE(0009dbf5);
-    HRESULT FragmentFileBody(const char* directory, const char* name) XS_REPLACE(0009d453);
-    DWORD MapBody(char letter, const char* device) XS_REPLACE(0009d706);
-    DWORD UnmapBody(char letter) XS_REPLACE(0009d762);
-    HRESULT UnmountTitleBody() XS_REPLACE(0009c560);
-    HRESULT MountTitleBody(const char* titleId) XS_REPLACE(0009c3a6);
-    void SetCancelledBody(int cancelled) XS_REPLACE(0009d927);
-    int CancelledBody() XS_REPLACE(0009d948);
-    void SetCancelCheckBody(CancelCheck check, void* context) XS_REPLACE(0009d973);
+                           BOOL noCopy);
+    void CopyTreeBody(const char* from, const char* to);
+    BOOL ClearStartBody(void* device);
+    BOOL DeleteDriveBody(char letter);
+    char DriveBody();
+    void SetDriveBody(char letter);
+    HRESULT CopyNameBody(wchar_t* name, int size);
+    const wchar_t* LabelBody();
+    void ReadSavesBody();
+    HRESULT ResizeBody(const char* path, LONGLONG change);
+    HRESULT CreateEmptyBody(const char* path);
+    HRESULT CreateSizedBody(const char* path, LONGLONG size);
+    BOOL DeleteTreeBody(const char* directory);
+    DWORD FileSizeBody(const char* path);
+    DWORD FreeBlocksBody();
+    DWORD TotalBlocksBody();
+    BOOL ExistsBody(const char* path);
+    void FillBody(const char* directory, DWORD blocks);
+    HRESULT FragmentStartBody();
+    HRESULT FragmentFolderBody(const char* directory);
+    HRESULT FragmentFilesBody(const char* directory);
+    HRESULT FragmentFileBody(const char* directory, const char* name);
+    DWORD MapBody(char letter, const char* device);
+    DWORD UnmapBody(char letter);
+    HRESULT UnmountTitleBody();
+    HRESULT MountTitleBody(const char* titleId);
+    void SetCancelledBody(int cancelled);
+    int CancelledBody();
+    void SetCancelCheckBody(CancelCheck check, void* context);
 
-    HRESULT DiskSpace(DWORD* total, DWORD* free_) XS_REPLACE(0009d052);
-    HRESULT RemoveSoundtracks() XS_REPLACE(0009c630);
-    HRESULT RemoveNicknames() XS_REPLACE(0009c701);
+    HRESULT DiskSpace(DWORD* total, DWORD* free_);
+    HRESULT RemoveSoundtracks();
+    HRESULT RemoveNicknames();
 
     wchar_t* m_name;              // 04
     char m_letter;                // 08
@@ -115,20 +114,20 @@ static_assert(offsetof(CStorage, m_cancelled) == 0x44);
 static_assert(sizeof(CStorage) == 0x50);
 
 // The console's hard disk object.
-extern "C" BYTE g_hardDisk[] XS_ORIGINAL(001c5d28);
+extern "C" BYTE g_hardDisk[];
 inline CStorage* HardDisk() { return reinterpret_cast<CStorage*>(g_hardDisk); }
 
 // The hard disk: the object has the letter of its second mapping after it.
 class CHardDisk : public CStorage {
 public:
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0009c75b);
-    void Destruct() XS_REPLACE(0009c14b);
-    HRESULT MountTitleIdBody(DWORD titleId) XS_REPLACE(0009c586);
-    HRESULT MountTitleWideBody(const wchar_t* titleId) XS_REPLACE(0009c460);
+    void* DeletingDestructor(unsigned flags);
+    void Destruct();
+    HRESULT MountTitleIdBody(DWORD titleId);
+    HRESULT MountTitleWideBody(const wchar_t* titleId);
     // As CStorage::CreateSaveBody, with U: standing for the drive.
     HRESULT CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
                            const SYSTEMTIME* time, const char* image,
-                           BOOL noCopy) XS_REPLACE(0009c51a);
+                           BOOL noCopy);
 
     char m_secondLetter;          // 50
 };
@@ -137,25 +136,25 @@ public:
 // each port and slot.
 class CMemoryUnit : public CStorage {
 public:
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0009e09e);
-    void Destruct() XS_REPLACE(0009ddc1);
-    HRESULT Unmount() XS_REPLACE(0009dde4);
-    HRESULT ReadName() XS_REPLACE(0009de2b);
-    HRESULT ReadNameAfterMount() XS_REPLACE(0009e03f);
-    HRESULT SetName(const wchar_t* name) XS_REPLACE(0009de9c);
-    DWORD TotalBlocksIfMounted() XS_REPLACE(0009df2d);
-    DWORD FreeBlocksIfMounted() XS_REPLACE(0009df3b);
-    HRESULT GetName(wchar_t* name, int size) XS_REPLACE(0009df49);
-    HRESULT SetPosition(const wchar_t* kind, DWORD port, DWORD slot) XS_REPLACE(0009df73);
-    int HasName() XS_REPLACE(0009e021);
-    DWORD Index() XS_REPLACE(0009e035);
-    HRESULT Erase() XS_REPLACE(0009e0ba);
-    HRESULT Mount(int forTitle) XS_REPLACE(0009e1cd);
-    HRESULT Remount() XS_REPLACE(0009e226);
-    HRESULT MountAsTitle(const char* titleId) XS_REPLACE(0009e23b);
-    HRESULT MountAsTitleWide(const wchar_t* titleId) XS_REPLACE(0009e285);
-    HRESULT MountAsTitleId(DWORD titleId) XS_REPLACE(0009e2cf);
-    HRESULT Format(int mountAfter) XS_REPLACE(0009e2f3);
+    void* DeletingDestructor(unsigned flags);
+    void Destruct();
+    HRESULT Unmount();
+    HRESULT ReadName();
+    HRESULT ReadNameAfterMount();
+    HRESULT SetName(const wchar_t* name);
+    DWORD TotalBlocksIfMounted();
+    DWORD FreeBlocksIfMounted();
+    HRESULT GetName(wchar_t* name, int size);
+    HRESULT SetPosition(const wchar_t* kind, DWORD port, DWORD slot);
+    int HasName();
+    DWORD Index();
+    HRESULT Erase();
+    HRESULT Mount(int forTitle);
+    HRESULT Remount();
+    HRESULT MountAsTitle(const char* titleId);
+    HRESULT MountAsTitleWide(const wchar_t* titleId);
+    HRESULT MountAsTitleId(DWORD titleId);
+    HRESULT Format(int mountAfter);
 
     wchar_t* m_volumeName;  // 50
     int m_mounted;          // 54
@@ -168,5 +167,5 @@ static_assert(offsetof(CMemoryUnit, m_volumeName) == 0x50);
 static_assert(sizeof(CMemoryUnit) == 0x64);
 
 const int kMemoryUnits = 8;
-extern "C" BYTE g_memoryUnitData[] XS_ORIGINAL(001c5da0);
+extern "C" BYTE g_memoryUnitData[];
 inline CMemoryUnit* MemoryUnits() { return reinterpret_cast<CMemoryUnit*>(g_memoryUnitData); }

@@ -23,37 +23,20 @@
 #include "tables.h"
 #include "vtables.h"
 #include "descriptions.h"
+#include "typeinfo.h"
+#include "live_account.h"
+#include "creators.h"
 
 // -- still original ----------------------------------------------------------
 
-extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
-extern "C" char TypeUnitChooser[] XS_ORIGINAL(001bc63c);
-extern "C" char TypeSetUserAccountCtrl[] XS_ORIGINAL(001bc664);
+extern "C" DWORD g_accountsStale;
 
-extern "C" DWORD g_accountsStale XS_ORIGINAL(001c5034);
-
-extern "C" void XS_THISCALL DestructStringValue(void* value) XS_REPLACE(0001a263);
-extern "C" int ShutDown() XS_REPLACE(0002b7eb);
-extern "C" void XS_THISCALL SetupUnitChooser(void* chooser, int kind,
-                                             DWORD excluded) XS_REPLACE(0001cb6c);
-extern "C" CValueItem* XS_THISCALL ConstructPasscode(void* memory, DWORD title,
-                                                     DWORD caption) XS_REPLACE(0001a782);
-extern "C" HRESULT XS_STDCALL RegisterScreenType(const void* type) XS_REPLACE(0001ca54);
-
-// Private calls on the console's copy of XOnline; RXDK's library has none.
-extern "C" HRESULT XS_STDCALL TroubleshootAccount(DWORD user, HANDLE event,
-                                                  XONLINETASK_HANDLE* task)
-    XS_ORIGINAL(0002d46f);
-extern "C" HRESULT XS_STDCALL TroubleshootAccountResults(XONLINETASK_HANDLE task, void* status)
-    XS_ORIGINAL(0002d47a);
-extern "C" HRESULT XS_STDCALL SetUserAccountStatus(DWORD user, const void* status, int apply,
-                                                   HANDLE event, XONLINETASK_HANDLE* task)
-    XS_ORIGINAL(0002d44a);
-extern "C" HRESULT XS_STDCALL SetUserSettings(DWORD user, DWORD value, HANDLE event,
-                                              XONLINETASK_HANDLE* task) XS_ORIGINAL(0002d3d1);
+extern "C" void __thiscall DestructStringValue(void* value);
+extern "C" int ShutDown();
+extern "C" HRESULT __stdcall RegisterScreenType(const void* type);
 
 extern "C" int FormatWideUnbounded(wchar_t* to, const wchar_t* format,
-                                   ...) XS_ORIGINAL(00092dd0);
+                                   ...) __asm__("__swprintf");
 
 namespace {
 
@@ -118,18 +101,18 @@ static_assert(sizeof(AccountStatus) == 0x20);
 // Clears everything the console knows about Xbox Live, after asking.
 class CLiveToolsClearConfig : public CMenuScreen {
 public:
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CLiveToolsClearConfig** created) XS_REPLACE(0001842c);
-    bool HandleButtonBody(int button) XS_REPLACE(00018283);
-    int GetButtonHintBody(int kind) XS_REPLACE(00018288);
-    void DrawBody(void* context) XS_REPLACE(0001828d);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(00018290);
-    void OnEnterBody() XS_REPLACE(0001846e);
-    void OnPopupResultBody(int result, void* context) XS_REPLACE(0001a73b);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CLiveToolsClearConfig** created);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, DWORD b);
+    void OnEnterBody();
+    void OnPopupResultBody(int result, void* context);
 
-    void Start() XS_REPLACE(000184ab);
-    static int XS_STDCALL Clear(void* progress, void* screen) XS_REPLACE(000179ab);
-    void ShowResult(DWORD failed) XS_REPLACE(0001a4e4);
+    void Start();
+    static int __stdcall Clear(void* progress, void* screen);
+    void ShowResult(DWORD failed);
 };
 
 bool CLiveToolsClearConfig::HandleButtonBody(int) { return true; }
@@ -137,7 +120,7 @@ int CLiveToolsClearConfig::GetButtonHintBody(int) { return 0; }
 void CLiveToolsClearConfig::DrawBody(void*) {}
 void CLiveToolsClearConfig::HandleInputBody(void*, DWORD) {}
 
-HRESULT XS_STDCALL CLiveToolsClearConfig::Create(void*, const ControlDescription*,
+HRESULT __stdcall CLiveToolsClearConfig::Create(void*, const ControlDescription*,
                                                  CLiveToolsClearConfig** created)
 {
     *created = nullptr;
@@ -183,7 +166,7 @@ void CLiveToolsClearConfig::Start()
 }
 
 // The result has a bit for each part that failed.
-int XS_STDCALL CLiveToolsClearConfig::Clear(void*, void*)
+int __stdcall CLiveToolsClearConfig::Clear(void*, void*)
 {
     int failed = 0;
     if (!ClearSubscriptions())
@@ -223,19 +206,18 @@ void CLiveToolsClearConfig::ShowResult(DWORD failed)
 // Removes every account from the hard disk and the memory units, after asking.
 class CLiveToolsDeleteAllAccounts : public CMenuScreen {
 public:
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CLiveToolsDeleteAllAccounts** created)
-        XS_REPLACE(00018ffd);
-    bool HandleButtonBody(int button) XS_REPLACE(0001841c);
-    int GetButtonHintBody(int kind) XS_REPLACE(00018421);
-    void DrawBody(void* context) XS_REPLACE(00018426);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(00018429);
-    void OnEnterBody() XS_REPLACE(0001903f);
-    void OnPopupResultBody(int result, void* context) XS_REPLACE(00019c0a);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CLiveToolsDeleteAllAccounts** created);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, DWORD b);
+    void OnEnterBody();
+    void OnPopupResultBody(int result, void* context);
 
-    void Start() XS_REPLACE(000191a3);
-    static int XS_STDCALL Delete(void* progress, void* screen) XS_REPLACE(0001907c);
-    void ShowResult(DWORD counts) XS_REPLACE(000191ea);
+    void Start();
+    static int __stdcall Delete(void* progress, void* screen);
+    void ShowResult(DWORD counts);
 
     DWORD m_unused;  // 0c
 };
@@ -247,7 +229,7 @@ int CLiveToolsDeleteAllAccounts::GetButtonHintBody(int) { return 0; }
 void CLiveToolsDeleteAllAccounts::DrawBody(void*) {}
 void CLiveToolsDeleteAllAccounts::HandleInputBody(void*, DWORD) {}
 
-HRESULT XS_STDCALL CLiveToolsDeleteAllAccounts::Create(void*, const ControlDescription*,
+HRESULT __stdcall CLiveToolsDeleteAllAccounts::Create(void*, const ControlDescription*,
                                                        CLiveToolsDeleteAllAccounts** created)
 {
     *created = nullptr;
@@ -296,7 +278,7 @@ void CLiveToolsDeleteAllAccounts::Start()
 //   bit 0       the hard disk could not be read
 //   bits 1-4    accounts on the hard disk      bits 5-8    of those, removed
 //   bits 9-12   accounts on memory units       bits 13-16  of those, removed
-int XS_STDCALL CLiveToolsDeleteAllAccounts::Delete(void*, void*)
+int __stdcall CLiveToolsDeleteAllAccounts::Delete(void*, void*)
 {
     XONLINE_USER users[kMaxAccounts];
     DWORD count = 0;
@@ -334,9 +316,9 @@ void CLiveToolsDeleteAllAccounts::ShowResult(DWORD counts)
     } else {
         const DWORD removed = (counts >> 5) & 0xF;
         if (onDisk == removed)
-            PrintWide(text, 0x800, LocalisedString(0x11F3), onDisk);
+            _snwprintf(text, 0x800, LocalisedString(0x11F3), onDisk);
         else
-            PrintWide(text, 0x800, LocalisedString(0x11F4), onDisk - removed, onDisk);
+            _snwprintf(text, 0x800, LocalisedString(0x11F4), onDisk - removed, onDisk);
     }
     text[0x7FF] = 0;
 
@@ -349,9 +331,9 @@ void CLiveToolsDeleteAllAccounts::ShowResult(DWORD counts)
     } else {
         const DWORD removed = (counts >> 13) & 0xF;
         if (onUnits == removed)
-            PrintWide(end, left, LocalisedString(0x11F6), onUnits);
+            _snwprintf(end, left, LocalisedString(0x11F6), onUnits);
         else
-            PrintWide(end, left, LocalisedString(0x11F7), onUnits - removed, onUnits);
+            _snwprintf(end, left, LocalisedString(0x11F7), onUnits - removed, onUnits);
     }
     text[0x7FF] = 0;
     if (!AskConfirm(g_menuSystem, g_messageDescription, text, reinterpret_cast<void*>(2), 0,
@@ -362,9 +344,9 @@ void CLiveToolsDeleteAllAccounts::ShowResult(DWORD counts)
 // -- making a test account ----------------------------------------------------
 
 // Whether a gamertag can be used; `final` is false while it is being typed.
-bool XS_STDCALL CheckGamertag(const wchar_t* text, int final) XS_REPLACE(000185be);
+bool __stdcall CheckGamertag(const wchar_t* text, int final);
 
-bool XS_STDCALL CheckGamertag(const wchar_t* text, int final)
+bool __stdcall CheckGamertag(const wchar_t* text, int final)
 {
     DWORD refusal = 0;
     if (!iswctype(text[0], 0x103))  // a letter first
@@ -382,22 +364,22 @@ bool XS_STDCALL CheckGamertag(const wchar_t* text, int final)
 // Asks for a name, a passcode and a country, one after another.
 class CLiveToolsCreateAccount : public CMenuScreen {
 public:
-    CLiveToolsCreateAccount* Construct() XS_REPLACE(00018293);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CLiveToolsCreateAccount** created) XS_REPLACE(000184f2);
-    bool HandleButtonBody(int button) XS_REPLACE(000182af);
-    int GetButtonHintBody(int kind) XS_REPLACE(000182b4);
-    void DrawBody(void* context) XS_REPLACE(000182b9);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(000182bc);
-    void OnEnterBody() XS_REPLACE(0001a89d);
-    void OnPopupResultBody(int result, void* context) XS_REPLACE(0001a661);
+    CLiveToolsCreateAccount* Construct();
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CLiveToolsCreateAccount** created);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, DWORD b);
+    void OnEnterBody();
+    void OnPopupResultBody(int result, void* context);
 
-    void Leave() XS_REPLACE(0001a37a);
-    void AskPasscode() XS_REPLACE(0001a3c6);
-    void AskShutDown() XS_REPLACE(00018542);
-    void Start() XS_REPLACE(00018577);
-    static int XS_STDCALL Make(void* progress, void* screen) XS_REPLACE(00017a4e);
-    void ShowResult(HRESULT result) XS_REPLACE(0001a400);
+    void Leave();
+    void AskPasscode();
+    void AskShutDown();
+    void Start();
+    static int __stdcall Make(void* progress, void* screen);
+    void ShowResult(HRESULT result);
 
     wchar_t m_name[16];     // 0c  as it was last saved
     CStringValue* m_text;   // 2c  the keyboard
@@ -422,7 +404,7 @@ CLiveToolsCreateAccount* CLiveToolsCreateAccount::Construct()
     return this;
 }
 
-HRESULT XS_STDCALL CLiveToolsCreateAccount::Create(void*, const ControlDescription*,
+HRESULT __stdcall CLiveToolsCreateAccount::Create(void*, const ControlDescription*,
                                                    CLiveToolsCreateAccount** created)
 {
     *created = nullptr;
@@ -540,7 +522,7 @@ void CLiveToolsCreateAccount::Start()
                  reinterpret_cast<void*>(3), nullptr);
 }
 
-int XS_STDCALL CLiveToolsCreateAccount::Make(void* progress, void* context)
+int __stdcall CLiveToolsCreateAccount::Make(void* progress, void* context)
 {
     CLiveToolsCreateAccount* screen = static_cast<CLiveToolsCreateAccount*>(context);
     XONLINE_USER user;
@@ -582,18 +564,19 @@ void CLiveToolsCreateAccount::ShowResult(HRESULT result)
 // The list of what can be done to an account.
 class CSetUserAccountCtrl : public CModalMessageControl {
 public:
-    CSetUserAccountCtrl* Construct() XS_REPLACE(00019b57);  // in popups.cpp
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CSetUserAccountCtrl** created) XS_REPLACE(00019fd6);
-    void SelectionChangedBody() XS_REPLACE(00018064);
+    void* DeletingDestructor(unsigned flags);
+    CSetUserAccountCtrl* Construct();
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CSetUserAccountCtrl** created);
+    void SelectionChangedBody();
     // The value shown beside one entry.
-    void SetEntryValue(DWORD id, const wchar_t* text) XS_REPLACE(00018087);
-    void Show(XONLINE_USER* user, const AccountStatus* status) XS_REPLACE(00018d45);
+    void SetEntryValue(DWORD id, const wchar_t* text);
+    void Show(XONLINE_USER* user, const AccountStatus* status);
 };
 
 class CSetUserAccountHandler {
 public:
-    void RefreshBody() XS_REPLACE(00018cc1);
+    void RefreshBody();
     CSetUserAccountCtrl* Dialog()
     {
         return reinterpret_cast<CSetUserAccountCtrl*>(reinterpret_cast<BYTE*>(this) - 0x64);
@@ -603,14 +586,15 @@ public:
 // The first list shown for an account.
 class CChooseAccountOptionCtrl : public CModalMessageControl {
 public:
-    CChooseAccountOptionCtrl* Construct() XS_REPLACE(00019b9e);  // in popups.cpp
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CChooseAccountOptionCtrl** created) XS_REPLACE(0001a085);
+    void* DeletingDestructor(unsigned flags);
+    CChooseAccountOptionCtrl* Construct();
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CChooseAccountOptionCtrl** created);
 };
 
 class CChooseAccountOptionHandler {
 public:
-    void RefreshBody() XS_REPLACE(00018fa3);
+    void RefreshBody();
     CChooseAccountOptionCtrl* Dialog()
     {
         return reinterpret_cast<CChooseAccountOptionCtrl*>(reinterpret_cast<BYTE*>(this) - 0x64);
@@ -619,6 +603,36 @@ public:
 
 static_assert(sizeof(CSetUserAccountCtrl) == 0x74);
 static_assert(sizeof(CChooseAccountOptionCtrl) == 0x74);
+
+CSetUserAccountCtrl* CSetUserAccountCtrl::Construct()
+{
+    CModalMessageControl::Construct();
+    SetTables(CSetUserAccountCtrl_vtable, CSetUserAccountHandler_vtable);
+    return this;
+}
+
+void* CSetUserAccountCtrl::DeletingDestructor(unsigned flags)
+{
+    CModalMessageControl::Destruct();
+    if (flags & 1)
+        xs_delete(this);
+    return this;
+}
+
+CChooseAccountOptionCtrl* CChooseAccountOptionCtrl::Construct()
+{
+    CModalMessageControl::Construct();
+    SetTables(CChooseManageAccountCtrl_vtable, CChooseManageAccountHandler_vtable);
+    return this;
+}
+
+void* CChooseAccountOptionCtrl::DeletingDestructor(unsigned flags)
+{
+    CModalMessageControl::Destruct();
+    if (flags & 1)
+        xs_delete(this);
+    return this;
+}
 
 namespace {
 
@@ -646,10 +660,9 @@ HRESULT CreateDialogControl(void* context, const ControlDescription* description
 
 }  // namespace
 
-void XS_STDCALL FormatFileTime(wchar_t* out, DWORD count, const FILETIME* when)
-    XS_REPLACE(000180fa);
+void __stdcall FormatFileTime(wchar_t* out, DWORD count, const FILETIME* when);
 
-void XS_STDCALL FormatFileTime(wchar_t* out, DWORD count, const FILETIME* when)
+void __stdcall FormatFileTime(wchar_t* out, DWORD count, const FILETIME* when)
 {
     SYSTEMTIME time;
     FileTimeToSystemTime(when, &time);
@@ -673,12 +686,12 @@ void XS_STDCALL FormatFileTime(wchar_t* out, DWORD count, const FILETIME* when)
     const unsigned first = yearFirst ? year : dayFirst ? day : month;
     const unsigned second = yearFirst ? month : dayFirst ? month : day;
     const unsigned third = yearFirst ? day : year;
-    PrintWide(out, count, g_dateFormat, first, separator, second, separator, third, hour,
+    _snwprintf(out, count, g_dateFormat, first, separator, second, separator, third, hour,
               static_cast<unsigned>(time.wMinute), suffix);
     out[count - 1] = 0;
 }
 
-HRESULT XS_STDCALL CSetUserAccountCtrl::Create(void* context,
+HRESULT __stdcall CSetUserAccountCtrl::Create(void* context,
                                                const ControlDescription* description,
                                                CSetUserAccountCtrl** created)
 {
@@ -694,10 +707,10 @@ void CSetUserAccountCtrl::SelectionChangedBody()
 void CSetUserAccountCtrl::SetEntryValue(DWORD id, const wchar_t* text)
 {
     CCompositeControl* entry =
-        ControlAs<CCompositeControl>(m_grid->FindChild(id, 0), TypeCompositeControl);
+        ControlAs<CCompositeControl>(m_grid->FindChild(id, 0), CCompositeControl_type);
     if (!entry)
         return;
-    if (CTextControl* value = ControlAs<CTextControl>(entry->FindChild(2, 1), TypeTextControl))
+    if (CTextControl* value = ControlAs<CTextControl>(entry->FindChild(2, 1), CTextControl_type))
         value->SetText(text, 0);
 }
 
@@ -750,7 +763,7 @@ void CSetUserAccountHandler::RefreshBody()
     g_menuSystem->SetHelpText(help, 0, kHelpColour);
 }
 
-HRESULT XS_STDCALL CChooseAccountOptionCtrl::Create(void* context,
+HRESULT __stdcall CChooseAccountOptionCtrl::Create(void* context,
                                                     const ControlDescription* description,
                                                     CChooseAccountOptionCtrl** created)
 {
@@ -769,61 +782,59 @@ void CChooseAccountOptionHandler::RefreshBody()
 // done to the one highlighted.
 class CLiveToolsManageAccounts : public CStdMenuScreen {
 public:
-    CLiveToolsManageAccounts* Construct() XS_REPLACE(000182bf);
-    void Destruct() XS_REPLACE(000183c6);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000183a3);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CLiveToolsManageAccounts** created) XS_REPLACE(00018652);
-    HRESULT InitBody(void* context, const ControlDescription* description) XS_REPLACE(00017ae0);
-    bool HandleButtonBody(int button) XS_REPLACE(000193fb);
-    int GetButtonHintBody(int kind) XS_REPLACE(00017b33);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(00019c6d);
-    void OnEnterBody() XS_REPLACE(00019c51);
-    void OnLeaveBody() XS_REPLACE(000187a4);
-    void RefreshBody() XS_REPLACE(000186c3);
-    void UpdateHighlightBody() XS_REPLACE(00019441);
-    void OnPopupResultBody(int result, void* context) XS_REPLACE(00019cf7);
+    CLiveToolsManageAccounts* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CLiveToolsManageAccounts** created);
+    HRESULT InitBody(void* context, const ControlDescription* description);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void HandleInputBody(void* a, DWORD b);
+    void OnEnterBody();
+    void OnLeaveBody();
+    void RefreshBody();
+    void UpdateHighlightBody();
+    void OnPopupResultBody(int result, void* context);
 
     // The list.
-    void Clear() XS_REPLACE(00017c0e);
-    void SelectCurrent() XS_REPLACE(00018846);
-    CTextControl* MakeEntry(DWORD id) XS_REPLACE(000187a9);
-    void SetEntry(CTextControl* entry, const XONLINE_USER* user) XS_REPLACE(00017b61);
-    void Populate() XS_REPLACE(00019464);
+    void Clear();
+    void SelectCurrent();
+    CTextControl* MakeEntry(DWORD id);
+    void SetEntry(CTextControl* entry, const XONLINE_USER* user);
+    void Populate();
 
     // What can be done.
-    void ShowActions() XS_REPLACE(000188c3);
-    void ConfirmRemove() XS_REPLACE(0001892d);
-    void ChooseUnit() XS_REPLACE(0001899b);
-    void Remove() XS_REPLACE(000196cd);
-    void Copy(int overwrite) XS_REPLACE(00019725);
+    void ShowActions();
+    void ConfirmRemove();
+    void ChooseUnit();
+    void Remove();
+    void Copy(int overwrite);
 
     // Talking to the service.
-    void StartTroubleshoot() XS_REPLACE(00018a66);
-    void StartSetStatus(DWORD message) XS_REPLACE(00018c1b);
-    void StartSetSettings(DWORD message) XS_REPLACE(00018c6e);
-    void ShowStatusPanel() XS_REPLACE(0001988e);
-    void ShowChoices(int entry) XS_REPLACE(00018acb);
-    void ShowError(HRESULT result, DWORD message) XS_REPLACE(00018bd0);
-    void ChooseFirst() XS_REPLACE(00019927);
-    void ChooseSecond(int choice) XS_REPLACE(00019941);
-    void ChooseThird(int choice) XS_REPLACE(00019971);
-    void ChooseHold(int choice) XS_REPLACE(000199a1);
-    void ChooseBilling(int choice) XS_REPLACE(000199d1);
-    void ChooseOther(int choice) XS_REPLACE(00019a86);
-    void ChooseResult(int choice) XS_REPLACE(00019b3b);
+    void StartTroubleshoot();
+    void StartSetStatus(DWORD message);
+    void StartSetSettings(DWORD message);
+    void ShowStatusPanel();
+    void ShowChoices(int entry);
+    void ShowError(HRESULT result, DWORD message);
+    void ChooseFirst();
+    void ChooseSecond(int choice);
+    void ChooseThird(int choice);
+    void ChooseHold(int choice);
+    void ChooseBilling(int choice);
+    void ChooseOther(int choice);
+    void ChooseResult(int choice);
 
     // These run on a progress box's thread.
-    HRESULT EndTask() XS_REPLACE(00017c56);
-    HRESULT LogonSelected(CProgressControl* progress) XS_REPLACE(00017c98);
-    HRESULT Troubleshoot(CProgressControl* progress) XS_REPLACE(00017dd6);
-    HRESULT SetStatus(CProgressControl* progress) XS_REPLACE(00017eba);
-    HRESULT SetSettings(CProgressControl* progress) XS_REPLACE(00017f92);
-    static int XS_STDCALL TroubleshootCallback(void* progress, void* screen)
-        XS_REPLACE(00018367);
-    static int XS_STDCALL SetStatusCallback(void* progress, void* screen) XS_REPLACE(0001837b);
-    static int XS_STDCALL SetSettingsCallback(void* progress, void* screen)
-        XS_REPLACE(0001838f);
+    HRESULT EndTask();
+    HRESULT LogonSelected(CProgressControl* progress);
+    HRESULT Troubleshoot(CProgressControl* progress);
+    HRESULT SetStatus(CProgressControl* progress);
+    HRESULT SetSettings(CProgressControl* progress);
+    static int __stdcall TroubleshootCallback(void* progress, void* screen);
+    static int __stdcall SetStatusCallback(void* progress, void* screen);
+    static int __stdcall SetSettingsCallback(void* progress, void* screen);
 
     CTextControl* m_heading;                   // 014
     XONLINE_USER m_unitUsers[kMemoryUnits];    // 018
@@ -887,7 +898,7 @@ void* CLiveToolsManageAccounts::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CLiveToolsManageAccounts::Create(void* context,
+HRESULT __stdcall CLiveToolsManageAccounts::Create(void* context,
                                                     const ControlDescription* description,
                                                     CLiveToolsManageAccounts** created)
 {
@@ -910,7 +921,7 @@ HRESULT CLiveToolsManageAccounts::InitBody(void* context, const ControlDescripti
     const HRESULT hr = CStdMenuScreen::InitBody(context, description);
     if (FAILED(hr))
         return hr;
-    m_heading = ControlAs<CTextControl>(m_root->FindChild(0x451, 1), TypeTextControl);
+    m_heading = ControlAs<CTextControl>(m_root->FindChild(0x451, 1), CTextControl_type);
     return S_OK;
 }
 
@@ -967,9 +978,9 @@ void CLiveToolsManageAccounts::RefreshBody()
     }
     wchar_t text[0x100];
     if (m_selectedOnDisk)
-        PrintWide(text, 0x100, LocalisedString(0x11BD), m_selectedIndex + 1, m_diskCount);
+        _snwprintf(text, 0x100, LocalisedString(0x11BD), m_selectedIndex + 1, m_diskCount);
     else
-        PrintWide(text, 0x100, LocalisedString(0x11BE),
+        _snwprintf(text, 0x100, LocalisedString(0x11BE),
                   MemoryUnits()[m_selectedIndex].m_name);
     text[0xFF] = 0;
     g_menuSystem->SetHelpText(text, 0, kHelpColour);
@@ -1016,7 +1027,7 @@ CTextControl* CLiveToolsManageAccounts::MakeEntry(DWORD id)
     CCommonControl* control = nullptr;
     if (FAILED(CreateControl(g_controlContext, g_entryDescription, &control)))
         return nullptr;
-    CTextControl* entry = ControlAs<CTextControl>(control, TypeTextControl);
+    CTextControl* entry = ControlAs<CTextControl>(control, CTextControl_type);
     control->m_id = id;
     CCommonControl* previous = nullptr;
     for (CCommonControl* child = m_menu->FirstChild(); child; child = m_menu->NextChild(child)) {
@@ -1046,7 +1057,7 @@ void CLiveToolsManageAccounts::Populate()
     if (SUCCEEDED(ReadUsersOnDisk(m_diskUsers, &count))) {
         for (DWORD i = 0; i < count; ++i) {
             CTextControl* entry = ControlAs<CTextControl>(
-                m_menu->FindChild(m_diskBase + i, 1), TypeTextControl);
+                m_menu->FindChild(m_diskBase + i, 1), CTextControl_type);
             if (!entry)
                 entry = MakeEntry(m_diskBase + i);
             if (entry)
@@ -1064,7 +1075,7 @@ void CLiveToolsManageAccounts::Populate()
         CMemoryUnit& unit = MemoryUnits()[i];
         BOOL found = FALSE;
         CTextControl* entry = ControlAs<CTextControl>(m_menu->FindChild(m_unitBase + i, 1),
-                                                      TypeTextControl);
+                                                      CTextControl_type);
         if ((g_unitBits[i] & g_insertedUnits) && unit.m_formatted) {
             if (FAILED(ReadUserOnUnit(unit.m_port, unit.m_slot, &m_unitUsers[i], &found)))
                 found = FALSE;
@@ -1113,7 +1124,7 @@ void CLiveToolsManageAccounts::ChooseUnit()
     CCommonControl* control = nullptr;
     if (SUCCEEDED(CreateControl(g_controlContext, g_emptyDescription, &control))) {
         if (CModalMessageControl* chooser =
-                ControlAs<CModalMessageControl>(control, TypeUnitChooser)) {
+                ControlAs<CModalMessageControl>(control, CMemoryAreaChooser_type)) {
             // It cannot be copied to where it already is.
             SetupUnitChooser(chooser, 2,
                              m_selectedOnDisk ? kDiskEntry : m_selectedIndex + kFirstUnitEntry);
@@ -1202,19 +1213,19 @@ void CLiveToolsManageAccounts::StartSetSettings(DWORD message)
                  reinterpret_cast<void*>(0x11), nullptr);
 }
 
-int XS_STDCALL CLiveToolsManageAccounts::TroubleshootCallback(void* progress, void* screen)
+int __stdcall CLiveToolsManageAccounts::TroubleshootCallback(void* progress, void* screen)
 {
     return static_cast<CLiveToolsManageAccounts*>(screen)->Troubleshoot(
         static_cast<CProgressControl*>(progress));
 }
 
-int XS_STDCALL CLiveToolsManageAccounts::SetStatusCallback(void* progress, void* screen)
+int __stdcall CLiveToolsManageAccounts::SetStatusCallback(void* progress, void* screen)
 {
     return static_cast<CLiveToolsManageAccounts*>(screen)->SetStatus(
         static_cast<CProgressControl*>(progress));
 }
 
-int XS_STDCALL CLiveToolsManageAccounts::SetSettingsCallback(void* progress, void* screen)
+int __stdcall CLiveToolsManageAccounts::SetSettingsCallback(void* progress, void* screen)
 {
     return static_cast<CLiveToolsManageAccounts*>(screen)->SetSettings(
         static_cast<CProgressControl*>(progress));
@@ -1228,7 +1239,7 @@ void CLiveToolsManageAccounts::ShowStatusPanel()
         return;
     }
     CSetUserAccountCtrl* panel =
-        ControlAs<CSetUserAccountCtrl>(control, TypeSetUserAccountCtrl);
+        ControlAs<CSetUserAccountCtrl>(control, CSetUserAccountCtrl_type);
     panel->Show(m_selected, &m_status);
     g_menuSystem->ShowPopup(panel ? panel->Handler() : nullptr, reinterpret_cast<void*>(6),
                             nullptr, true);
@@ -1549,12 +1560,12 @@ HRESULT RegisterScreen(DWORD type, void* create)
 
 }  // namespace
 
-extern "C" HRESULT RegisterClearConfigScreen() XS_REPLACE(0001938c);
-extern "C" HRESULT RegisterCreateAccountScreen() XS_REPLACE(000193b1);
-extern "C" HRESULT RegisterManageAccountsScreen() XS_REPLACE(000193d6);
-extern "C" HRESULT RegisterDeleteAccountsScreen() XS_REPLACE(00019be5);
-extern "C" HRESULT RegisterSetUserAccountControl() XS_REPLACE(0001a134);
-extern "C" HRESULT RegisterAccountOptionControl() XS_REPLACE(0001a171);
+extern "C" HRESULT RegisterClearConfigScreen();
+extern "C" HRESULT RegisterCreateAccountScreen();
+extern "C" HRESULT RegisterManageAccountsScreen();
+extern "C" HRESULT RegisterDeleteAccountsScreen();
+extern "C" HRESULT RegisterSetUserAccountControl();
+extern "C" HRESULT RegisterAccountOptionControl();
 
 extern "C" HRESULT RegisterClearConfigScreen()
 {
@@ -1580,3 +1591,248 @@ extern "C" HRESULT RegisterAccountOptionControl()
 {
     return RegisterControl(0x75, CChooseAccountOptionCtrl::Create);
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CChooseManageAccountCtrl_tableType[];
+extern "C" const char CChooseManageAccountHandler_tableType[];
+extern "C" const char CLiveToolsClearConfig_tableType[];
+extern "C" const char CLiveToolsCreateAccount_tableType[];
+extern "C" const char CLiveToolsDeleteAllAccounts_tableType[];
+extern "C" const char CLiveToolsManageAccounts_tableType[];
+extern "C" const char CSetUserAccountCtrl_tableType[];
+extern "C" const char CSetUserAccountHandler_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::DrawBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+SEEN(&CDefaultPopupHandler::Slot5Body);
+SEEN(&CDefaultPopupHandler::Slot7Body);
+SEEN(&CDefaultPopupHandler::Slot8Body);
+SEEN(&CMenuScreen::OnLeaveBody);
+SEEN(&CMenuScreen::ParentBody);
+SEEN(&CMenuScreen::SetParentBody);
+SEEN(&CMenuScreen::SetTitleBody);
+SEEN(&CMenuScreen::Slot11Body);
+SEEN(&CMenuScreen::Slot15Body);
+SEEN(&CMenuScreen::TitleBody);
+SEEN(&CModalMessageControl::SelectionChangedBody);
+SEEN(&CModalMessageHandler::GetButtonHintBody);
+SEEN(&CModalMessageHandler::HandleButtonBody);
+SEEN(&CModalMessageHandler::Slot3Body);
+SEEN(&CModalMessageHandler::Slot4Body);
+SEEN(&CStdMenuScreen::DrawBody);
+SEEN(&CStdMenuScreen::Slot13Body);
+SEEN(&CStdMenuScreen::Slot14Body);
+SEEN(&ScreenClearHelp);
+SEEN(&ScreenNo13);
+SEEN(&ScreenNo14);
+
+ADJUSTOR(Adjust_8624c, 100, &CSetUserAccountCtrl::DeletingDestructor)
+
+ADJUSTOR(Adjust_86256, 100, &CChooseAccountOptionCtrl::DeletingDestructor)
+
+// 0007bb84
+const VTable<16> CLiveToolsClearConfig_table = {
+    CLiveToolsClearConfig_tableType,
+    {
+        SLOT(CLiveToolsClearConfig::HandleButtonBody),  // 00
+        SLOT(CLiveToolsClearConfig::GetButtonHintBody),  // 01
+        SLOT(CLiveToolsClearConfig::DrawBody),  // 02
+        SLOT(CLiveToolsClearConfig::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CLiveToolsClearConfig::OnEnterBody),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(ScreenClearHelp),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CLiveToolsClearConfig::OnPopupResultBody),  // 12
+        SLOT(ScreenNo13),  // 13
+        SLOT(ScreenNo14),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+    },
+};
+
+// 0007bbdc
+const VTable<16> CLiveToolsCreateAccount_table = {
+    CLiveToolsCreateAccount_tableType,
+    {
+        SLOT(CLiveToolsCreateAccount::HandleButtonBody),  // 00
+        SLOT(CLiveToolsCreateAccount::GetButtonHintBody),  // 01
+        SLOT(CLiveToolsCreateAccount::DrawBody),  // 02
+        SLOT(CLiveToolsCreateAccount::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CLiveToolsCreateAccount::OnEnterBody),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(ScreenClearHelp),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CLiveToolsCreateAccount::OnPopupResultBody),  // 12
+        SLOT(ScreenNo13),  // 13
+        SLOT(ScreenNo14),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+    },
+};
+
+// 0007bc34
+const VTable<19> CLiveToolsManageAccounts_table = {
+    CLiveToolsManageAccounts_tableType,
+    {
+        SLOT(CLiveToolsManageAccounts::HandleButtonBody),  // 00
+        SLOT(CLiveToolsManageAccounts::GetButtonHintBody),  // 01
+        SLOT(CStdMenuScreen::DrawBody),  // 02
+        SLOT(CLiveToolsManageAccounts::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CLiveToolsManageAccounts::OnEnterBody),  // 08
+        SLOT(CLiveToolsManageAccounts::OnLeaveBody),  // 09
+        SLOT(CLiveToolsManageAccounts::RefreshBody),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CLiveToolsManageAccounts::OnPopupResultBody),  // 12
+        SLOT(CStdMenuScreen::Slot13Body),  // 13
+        SLOT(CStdMenuScreen::Slot14Body),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+        SLOT(CLiveToolsManageAccounts::UpdateHighlightBody),  // 16
+        SLOT(CLiveToolsManageAccounts::DeletingDestructor),  // 17
+        SLOT(CLiveToolsManageAccounts::InitBody),  // 18
+    },
+};
+
+// 0007bc94
+const VTable<16> CLiveToolsDeleteAllAccounts_table = {
+    CLiveToolsDeleteAllAccounts_tableType,
+    {
+        SLOT(CLiveToolsDeleteAllAccounts::HandleButtonBody),  // 00
+        SLOT(CLiveToolsDeleteAllAccounts::GetButtonHintBody),  // 01
+        SLOT(CLiveToolsDeleteAllAccounts::DrawBody),  // 02
+        SLOT(CLiveToolsDeleteAllAccounts::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CLiveToolsDeleteAllAccounts::OnEnterBody),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(ScreenClearHelp),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CLiveToolsDeleteAllAccounts::OnPopupResultBody),  // 12
+        SLOT(ScreenNo13),  // 13
+        SLOT(ScreenNo14),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+    },
+};
+
+// 0007bce8
+const VTable<9> CSetUserAccountHandler_table = {
+    CSetUserAccountHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_8624c),  // 00
+        SLOT(CModalMessageHandler::HandleButtonBody),  // 01
+        SLOT(CModalMessageHandler::GetButtonHintBody),  // 02
+        SLOT(CModalMessageHandler::Slot3Body),  // 03
+        SLOT(CModalMessageHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CSetUserAccountHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007bd1c
+const VTable<23> CSetUserAccountCtrl_table = {
+    CSetUserAccountCtrl_tableType,
+    {
+        SLOT(CSetUserAccountCtrl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+        SLOT(CSetUserAccountCtrl::SelectionChangedBody),  // 22
+    },
+};
+
+// 0007bd90
+const VTable<9> CChooseManageAccountHandler_table = {
+    CChooseManageAccountHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_86256),  // 00
+        SLOT(CModalMessageHandler::HandleButtonBody),  // 01
+        SLOT(CModalMessageHandler::GetButtonHintBody),  // 02
+        SLOT(CModalMessageHandler::Slot3Body),  // 03
+        SLOT(CModalMessageHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CChooseAccountOptionHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007bdc4
+const VTable<23> CChooseManageAccountCtrl_table = {
+    CChooseManageAccountCtrl_tableType,
+    {
+        SLOT(CChooseAccountOptionCtrl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+        SLOT(CModalMessageControl::SelectionChangedBody),  // 22
+    },
+};

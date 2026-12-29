@@ -1,5 +1,6 @@
 // The settings behind pop-ups: a number or a line of text to type, a passcode,
 // and the EEPROM checksums.
+#include <stdlib.h>
 #include <errno.h>
 #include <string.h>
 #include <wchar.h>
@@ -11,14 +12,8 @@
 #include "keyboard.h"
 #include "vtables.h"
 #include "descriptions.h"
-
-extern "C" long XsStringToLong(const wchar_t* text, wchar_t** end, int base)
-    XS_ORIGINAL(000935a5);
-extern "C" unsigned long XsStringToUnsigned(const wchar_t* text, wchar_t** end, int base)
-    XS_ORIGINAL(000935bc);
-extern "C" int* XsErrno() XS_ORIGINAL(000938bf);
-
-extern "C" char TypePasscodeControl[] XS_ORIGINAL(001bcb00);
+#include "typeinfo.h"
+#include "variables.h"
 
 static CPopupHandler* HandlerAt64(void* object)
 {
@@ -63,7 +58,7 @@ bool CIntegerValue::FormatBody(wchar_t* text, DWORD* count)
 {
     const DWORD size = *count;
     const wchar_t* format = m_hex ? L"%0.8X" : m_signed ? L"%d" : L"%u";
-    const int written = PrintWide(text, size, format, m_value);
+    const int written = _snwprintf(text, size, format, m_value);
     *count = written;
     text[size - 1] = 0;
     return static_cast<DWORD>(written) != size;
@@ -116,7 +111,7 @@ bool CIntegerValue::Parse(const wchar_t* text, DWORD* value, bool final)
     if (m_hex) {
         const size_t length = wcslen(text);
         if (length <= 8 && (!final || length == 8)) {
-            *value = XsStringToUnsigned(text, &end, 16);
+            *value = wcstoul(text, &end, 16);
             return true;
         }
         CMenuSystem* system = g_menuSystem;
@@ -128,11 +123,11 @@ bool CIntegerValue::Parse(const wchar_t* text, DWORD* value, bool final)
     // A minus sign on its own is a number still being typed.
     if (m_signed && text[0] == L'-' && !text[1])
         return true;
-    *XsErrno() = 0;
-    *value = m_signed ? static_cast<DWORD>(XsStringToLong(text, &end, 10))
-                      : XsStringToUnsigned(text, &end, 10);
+    errno = 0;
+    *value = m_signed ? static_cast<DWORD>(wcstol(text, &end, 10))
+                      : wcstoul(text, &end, 10);
     if ((*value == 0xffffffffu || *value == 0x7fffffffu || *value == 0x80000000u) &&
-        *XsErrno() == ERANGE) {
+        errno == ERANGE) {
         if (*value == 0x80000000u)
             SayTooSmall();
         else
@@ -162,7 +157,7 @@ bool CIntegerValue::Parse(const wchar_t* text, DWORD* value, bool final)
 static void SayRange(CIntegerValue* setting, DWORD message, DWORD limit)
 {
     wchar_t text[0x200];
-    PrintWide(text, 0x200, LocalisedString(message), setting->Title(), limit);
+    _snwprintf(text, 0x200, LocalisedString(message), setting->Title(), limit);
     text[0x1ff] = 0;
     g_menuSystem->SetHelpText(text, 0, 0xff902020);
 }
@@ -231,15 +226,15 @@ CPopupHandler* CStringValue::HandlerBody()
 
 class CPasscodeValue : public CValueItem {
 public:
-    CPasscodeValue* Construct(DWORD title, DWORD caption) XS_REPLACE(0001a782);
-    void Destruct() XS_REPLACE(0001a80d);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0001a7ea);
+    CPasscodeValue* Construct(DWORD title, DWORD caption);
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
 
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001a7e0);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001a7e5);
-    DWORD StateBody() XS_REPLACE(0001a7da);
-    bool ResetBody() XS_REPLACE(0001a7dd);
-    CPopupHandler* HandlerBody() XS_REPLACE(00020417);
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    bool ResetBody();
+    CPopupHandler* HandlerBody();
 
     void* m_control;  // 24
     DWORD m_data;     // 28  handed to the control
@@ -281,7 +276,7 @@ CPopupHandler* CPasscodeValue::HandlerBody()
     if (!m_control) {
         CCommonControl* made;
         if (CreateControl(g_controlContext, g_passcodeControlDescription, &made) >= 0)
-            m_control = DynamicCast(made, 0, TypeCommonControl, TypePasscodeControl, FALSE);
+            m_control = DynamicCast(made, 0, CCommonControl_type, CPasscodeCtrl_type, FALSE);
     }
     CPasscodeCtrl* control = static_cast<CPasscodeCtrl*>(m_control);
     if (control) {
@@ -298,13 +293,13 @@ class CChecksumValue : public CValueItem {
 public:
     virtual DWORD Sum();  // 9
 
-    CChecksumValue* Construct(DWORD id, DWORD title, DWORD help) XS_REPLACE(0001491f);
+    CChecksumValue* Construct(DWORD id, DWORD title, DWORD help);
 
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(00014975);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(000149ae);
-    DWORD StateBody() XS_REPLACE(000149b3);
-    bool ResetBody() XS_REPLACE(000149ba);
-    CPopupHandler* HandlerBody() XS_REPLACE(000149b7);
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    bool ResetBody();
+    CPopupHandler* HandlerBody();
 };
 
 CChecksumValue* CChecksumValue::Construct(DWORD id, DWORD title, DWORD help)
@@ -320,7 +315,7 @@ CChecksumValue* CChecksumValue::Construct(DWORD id, DWORD title, DWORD help)
 bool CChecksumValue::FormatBody(wchar_t* text, DWORD* count)
 {
     const DWORD sum = Sum();
-    const int written = PrintWide(text, *count, L"0x%08X", sum);
+    const int written = _snwprintf(text, *count, L"0x%08X", sum);
     if (written < 0)
         return false;
     *count = written;
@@ -334,26 +329,26 @@ CPopupHandler* CChecksumValue::HandlerBody() { return nullptr; }
 
 class CEEPROMChecksum : public CChecksumValue {
 public:
-    CEEPROMChecksum* Construct() XS_REPLACE(000149bd);
-    DWORD SumBody() XS_REPLACE(000149e6);
+    CEEPROMChecksum* Construct();
+    DWORD SumBody();
 };
 
 class CFactoryChecksum : public CChecksumValue {
 public:
-    CFactoryChecksum* Construct() XS_REPLACE(000149f2);
-    DWORD SumBody() XS_REPLACE(00014a1b);
+    CFactoryChecksum* Construct();
+    DWORD SumBody();
 };
 
 class CUserChecksum : public CChecksumValue {
 public:
-    CUserChecksum* Construct() XS_REPLACE(00014a27);
-    DWORD SumBody() XS_REPLACE(00014a50);
+    CUserChecksum* Construct();
+    DWORD SumBody();
 };
 
 class CEncryptedChecksum : public CChecksumValue {
 public:
-    CEncryptedChecksum* Construct() XS_REPLACE(00014a5c);
-    DWORD SumBody() XS_REPLACE(00014a85);
+    CEncryptedChecksum* Construct();
+    DWORD SumBody();
 };
 
 CEEPROMChecksum* CEEPROMChecksum::Construct()
@@ -388,3 +383,182 @@ DWORD CEEPROMChecksum::SumBody() { return g_config.EepromSum(); }
 DWORD CFactoryChecksum::SumBody() { return g_config.FactorySum(); }
 DWORD CUserChecksum::SumBody() { return g_config.UserSum(); }
 DWORD CEncryptedChecksum::SumBody() { return g_config.EncryptedSum(); }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char ChecksumValue_tableDataType[];
+extern "C" const char EepromChecksum_tableDataType[];
+extern "C" const char EncryptedChecksum_tableDataType[];
+extern "C" const char FactoryChecksum_tableDataType[];
+extern "C" const char IntegerValue_tableDataType[];
+extern "C" const char PasscodeValue_tableDataType[];
+extern "C" const char StringValue_tableDataType[];
+extern "C" const char UserChecksum_tableDataType[];
+
+SEEN(&CValueItem::CaptionBody);
+SEEN(&CValueItem::CheckTextBody);
+SEEN(&CValueItem::ShowHelpBody);
+SEEN(&CValueItem::TitleBody);
+
+// 0007b838
+const VTable<11> IntegerValue_tableData = {
+    IntegerValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CIntegerValue::CaptionBody),  // 02
+        SLOT(CIntegerValue::FormatBody),  // 03
+        SLOT(CIntegerValue::SetTextBody),  // 04
+        SLOT(CIntegerValue::StateBody),  // 05
+        SLOT(CIntegerValue::CheckTextBody),  // 06
+        SLOT(CIntegerValue::ResetBody),  // 07
+        SLOT(CIntegerValue::HandlerBody),  // 08
+        SLOT(CIntegerValue::ValueBody),  // 09
+        SLOT(CIntegerValue::SetBody),  // 10
+    },
+};
+
+// 0007b874
+const VTable<10> ChecksumValue_tableData = {
+    ChecksumValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CChecksumValue::FormatBody),  // 03
+        SLOT(CChecksumValue::SetTextBody),  // 04
+        SLOT(CChecksumValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CChecksumValue::ResetBody),  // 07
+        SLOT(CChecksumValue::HandlerBody),  // 08
+        PLAIN_SLOT(PureCall),  // 09
+    },
+};
+
+// 0007b8a8
+const VTable<10> EepromChecksum_tableData = {
+    EepromChecksum_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CChecksumValue::FormatBody),  // 03
+        SLOT(CChecksumValue::SetTextBody),  // 04
+        SLOT(CChecksumValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CChecksumValue::ResetBody),  // 07
+        SLOT(CChecksumValue::HandlerBody),  // 08
+        SLOT(CEEPROMChecksum::SumBody),  // 09
+    },
+};
+
+// 0007b8dc
+const VTable<10> FactoryChecksum_tableData = {
+    FactoryChecksum_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CChecksumValue::FormatBody),  // 03
+        SLOT(CChecksumValue::SetTextBody),  // 04
+        SLOT(CChecksumValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CChecksumValue::ResetBody),  // 07
+        SLOT(CChecksumValue::HandlerBody),  // 08
+        SLOT(CFactoryChecksum::SumBody),  // 09
+    },
+};
+
+// 0007b910
+const VTable<10> UserChecksum_tableData = {
+    UserChecksum_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CChecksumValue::FormatBody),  // 03
+        SLOT(CChecksumValue::SetTextBody),  // 04
+        SLOT(CChecksumValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CChecksumValue::ResetBody),  // 07
+        SLOT(CChecksumValue::HandlerBody),  // 08
+        SLOT(CUserChecksum::SumBody),  // 09
+    },
+};
+
+// 0007b944
+const VTable<10> EncryptedChecksum_tableData = {
+    EncryptedChecksum_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CChecksumValue::FormatBody),  // 03
+        SLOT(CChecksumValue::SetTextBody),  // 04
+        SLOT(CChecksumValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CChecksumValue::ResetBody),  // 07
+        SLOT(CChecksumValue::HandlerBody),  // 08
+        SLOT(CEncryptedChecksum::SumBody),  // 09
+    },
+};
+
+// 0007be38
+const VTable<10> PasscodeValue_tableData = {
+    PasscodeValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CPasscodeValue::FormatBody),  // 03
+        SLOT(CPasscodeValue::SetTextBody),  // 04
+        SLOT(CPasscodeValue::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CPasscodeValue::ResetBody),  // 07
+        SLOT(CPasscodeValue::HandlerBody),  // 08
+        SLOT(CPasscodeValue::DeletingDestructor),  // 09
+    },
+};
+
+// 0007be6c
+const VTable<9> StringValue_tableData = {
+    StringValue_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CStringValue::FormatBody),  // 03
+        SLOT(CStringValue::SetTextBody),  // 04
+        SLOT(CStringValue::StateBody),  // 05
+        SLOT(CStringValue::CheckTextBody),  // 06
+        SLOT(CStringValue::ResetBody),  // 07
+        SLOT(CStringValue::HandlerBody),  // 08
+    },
+};
+
+namespace {
+
+template <class T>
+void* MakeSum()
+{
+    void* memory = xs_new(0x24);
+    return memory ? static_cast<T*>(memory)->Construct() : nullptr;
+}
+
+}  // namespace
+
+// The four checksums the certification screen shows.
+extern "C" void CreateChecksumSettings()
+{
+    if (g_eepromSumSetting)
+        return;
+    g_eepromSumSetting = MakeSum<CEEPROMChecksum>();
+    g_factorySumSetting = MakeSum<CFactoryChecksum>();
+    g_userSumSetting = MakeSum<CUserChecksum>();
+    g_encryptedSumSetting = MakeSum<CEncryptedChecksum>();
+}
+
+CValueItem* ConstructPasscode(void* memory, DWORD title, DWORD caption)
+{
+    return static_cast<CPasscodeValue*>(memory)->Construct(title, caption);
+}

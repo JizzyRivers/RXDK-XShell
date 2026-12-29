@@ -49,7 +49,7 @@ bool Read(HANDLE file, void* into, DWORD size)
 
 // Opens the file and reads all of its headers. On success the caller closes
 // the file and frees the headers.
-HRESULT XS_STDCALL OpenXbe(const char* path, HANDLE* file, BYTE** header)
+HRESULT __stdcall OpenXbe(const char* path, HANDLE* file, BYTE** header)
 {
     BYTE* headers = static_cast<BYTE*>(xs_new(kHeaderRead));
     if (!headers)
@@ -91,7 +91,7 @@ HRESULT XS_STDCALL OpenXbe(const char* path, HANDLE* file, BYTE** header)
 }
 
 // The contents of the section called `name`, in memory the caller frees.
-HRESULT XS_STDCALL ReadSection(HANDLE file, const BYTE* header, const char* name, BYTE** data,
+HRESULT __stdcall ReadSection(HANDLE file, const BYTE* header, const char* name, BYTE** data,
                                DWORD* size)
 {
     *data = nullptr;
@@ -119,7 +119,7 @@ HRESULT XS_STDCALL ReadSection(HANDLE file, const BYTE* header, const char* name
 
 }  // namespace
 
-extern "C" HRESULT XS_STDCALL LoadImageSection(const char* path, const char* name, BYTE** data,
+extern "C" HRESULT __stdcall LoadImageSection(const char* path, const char* name, BYTE** data,
                                                DWORD* size)
 {
     *data = nullptr;
@@ -137,7 +137,7 @@ extern "C" HRESULT XS_STDCALL LoadImageSection(const char* path, const char* nam
 
 // Any of the results may be null. The picture is a texture: its header in
 // ordinary memory, its pixels in contiguous memory.
-extern "C" HRESULT XS_STDCALL ReadXbeInfo(const char* path, DWORD* titleId, wchar_t* name,
+extern "C" HRESULT __stdcall ReadXbeInfo(const char* path, DWORD* titleId, wchar_t* name,
                                           DWORD count, void** icon)
 {
     if (titleId)

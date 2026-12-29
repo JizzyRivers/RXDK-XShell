@@ -11,8 +11,9 @@ import re
 import struct
 import sys
 
+import console_map
 import delink
-from test_variables import EXE, MAP, ROOT, read
+from console_map import EXE, MAP, ROOT, read
 
 # The kinds a description's first word names.
 COMPOSITE, TEXT, LIST, PICTURE, TITLE_PICTURE, TEXTURE, FRAME, GRID = range(8)
@@ -117,30 +118,14 @@ class Differ:
             self.same(where, a, b)
 
 
-def looks_like_description(address):
-    w = [delink.u32(address + 4 * i) for i in range(12)]
-    return (w[0] < 8 and w[9] in (0, 4, 8, 12, 28) and w[11] in (0, 16, 32)
-            and 0 < w[5] <= 2000 and 0 < w[6] <= 2000 and bool(w[9]) == bool(w[8]))
-
-
-def left_behind():
-    """Descriptions src/ still takes from the console's data."""
-    data = next(range(low, high) for name, low, high in delink.load_sections() if name == ".data")
-    out = []
-    for path in sorted((ROOT / "src").glob("*.[ch]*")):
-        for name, address in re.findall(r"(\w+)(?:\[\w*\])?\s+XS_ORIGINAL\(([0-9a-f]{8})\)",
-                                        path.read_text(encoding="utf-8")):
-            if int(address, 16) in data and looks_like_description(int(address, 16)):
-                out.append(f"{path.name}: {name} is a description still in the console's binary")
-    return out
-
-
 def built_in_kinds():
     """How registry.cpp makes each kind, against the console's table at 1c2608."""
     source = (ROOT / "src" / "registry.cpp").read_text(encoding="utf-8")
-    ours = [(int(kind), int(address, 16))
-            for kind, address in re.findall(r"^    BUILT_IN\((\d), ([0-9a-f]{8})\),", source, re.M)]
-    theirs = [(delink.u32(0x1C2608 + 8 * i), delink.u32(0x1C260C + 8 * i)) for i in range(8)]
+    ours = [(int(kind), name)
+            for kind, name in re.findall(r"^    BUILT_IN\((\d), ([\w:]+)\),", source, re.M)]
+    names = console_map.functions()
+    theirs = [(delink.u32(0x1C2608 + 8 * i),
+               console_map.plain(names.get(delink.u32(0x1C260C + 8 * i), "?"))) for i in range(8)]
     return [] if ours == theirs else [f"registry.cpp: the built-in kinds are {ours}, the console has {theirs}"]
 
 
@@ -167,7 +152,7 @@ def main():
             differ.failures.append(f"{name}: not in the linked program")
         else:
             differ.pointer(name, int(address, 16), symbols["_" + name], differ.description)
-    failures = differ.failures + left_behind() + built_in_kinds() + overloads()
+    failures = differ.failures + built_in_kinds() + overloads()
     for line in failures[:40]:
         print("FAIL:", line)
     count = sum(1 for key in differ.seen if key[0] == "description")

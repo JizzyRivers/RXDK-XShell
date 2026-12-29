@@ -113,7 +113,7 @@ void* CTextControl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CTextControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CTextControl::Create(void* context, const ControlDescription* description,
                                         CTextControl** created)
 {
     return CreateOfClass(context, description, created);
@@ -228,3 +228,42 @@ HRESULT CTextControl::CopyTextBody(wchar_t* text, DWORD count)
 }
 
 void CTextControl::SetColourBody(DWORD colour) { m_font.colour = colour; }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CTextControl_tableType[];
+
+SEEN(&CCommonControl::HandleInputBody);
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::MoveBody);
+SEEN(&CCommonControl::SetBoundsBody);
+SEEN(&CCommonControl::SetFlag2Body);
+SEEN(&CCommonControl::SetFlag4Body);
+SEEN(&CCommonControl::SetHeightBody);
+SEEN(&CCommonControl::SetOriginBody);
+SEEN(&CCommonControl::SetVisibleBody);
+SEEN(&CCommonControl::SetWidthBody);
+
+// 0007f3b4
+const VTable<17> CTextControl_table = {
+    CTextControl_tableType,
+    {
+        SLOT(CTextControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CTextControl::CreateChildrenBody),  // 02
+        SLOT(CTextControl::DrawBody),  // 03
+        SLOT(CCommonControl::HandleInputBody),  // 04
+        SLOT(CCommonControl::MoveBody),  // 05
+        SLOT(CCommonControl::SetWidthBody),  // 06
+        SLOT(CCommonControl::SetHeightBody),  // 07
+        SLOT(CCommonControl::SetBoundsBody),  // 08
+        SLOT(CCommonControl::SetOriginBody),  // 09
+        SLOT(CCommonControl::SetFlag2Body),  // 10
+        SLOT(CCommonControl::SetVisibleBody),  // 11
+        SLOT(CCommonControl::SetFlag4Body),  // 12
+        SLOT(CTextControl::UpdateScreenRectBody),  // 13
+        SLOT(CTextControl::SetTextBody),  // 14
+        SLOT(CTextControl::CopyTextBody),  // 15
+        SLOT(CTextControl::SetColourBody),  // 16
+    },
+};

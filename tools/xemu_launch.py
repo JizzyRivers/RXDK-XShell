@@ -17,6 +17,7 @@ import struct
 import sys
 from pathlib import Path
 
+import console_map
 import xemu_input
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,7 +62,7 @@ def startup_step(xbe):
     if xbe.name == "xshell_rxdk.xbe":
         map_file = xbe.with_suffix(".map")
         table = xemu_input.relocated(xemu_input.symbols(map_file), map_file, xbe)
-        return table[f"_xs_new_{STARTUP_STEP:08x}"]
+        return table[console_map.functions()[STARTUP_STEP]]
     data, word, base = header(xbe)
     for i in range(word(0x11C)):
         at = word(0x120) - base + 0x38 * i

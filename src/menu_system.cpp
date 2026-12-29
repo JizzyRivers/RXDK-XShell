@@ -3,8 +3,8 @@
 #include "menu.h"
 #include "tables.h"
 #include "vtables.h"
+#include "typeinfo.h"
 
-extern "C" int FormatWide(wchar_t* to, size_t count, const wchar_t* format, ...) __asm__("__snwprintf");
 
 CMenuSystem* CMenuSystem::Construct(LONG width, LONG height)
 {
@@ -31,7 +31,7 @@ CMenuSystem* CMenuSystem::Construct(LONG width, LONG height)
 }
 
 // The first repeat comes after 300 ms, then they speed up.
-int XS_STDCALL CMenuSystem::NextRepeat(int now, unsigned count)
+int __stdcall CMenuSystem::NextRepeat(int now, unsigned count)
 {
     if (count == 0)
         return now + 300;
@@ -201,7 +201,7 @@ bool CMenuSystem::ShowPopup(CPopupHandler* handler, void* context, PopupCallback
     Popup* popup = static_cast<Popup*>(xs_new(sizeof(Popup)));
     if (popup) {
         popup->control = static_cast<CCommonControl*>(
-            DynamicCast(handler, 0, TypePopupHandler, TypeCommonControl, FALSE));
+            DynamicCast(handler, 0, CInteractiveControl_type, CCommonControl_type, FALSE));
         if (popup->control) {
             popup->control->SetOrigin(m_width, m_height);
             popup->context = context;
@@ -297,9 +297,27 @@ void CMenuSystem::SetHelpTextNarrow(const char* text, BYTE flag, DWORD colour)
     if (!text) {
         m_help[0] = 0;
     } else {
-        FormatWide(m_help, 0x105, g_narrowFormat, text);
+        _snwprintf(m_help, 0x105, g_narrowFormat, text);
         m_help[0x104] = 0;
     }
     m_helpFlag = flag;
     m_helpStale = true;
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CMenuSystem_tableType[];
+
+// 0007be9c
+const VTable<7> CMenuSystem_table = {
+    CMenuSystem_tableType,
+    {
+        SLOT(CMenuSystem::HandlePadsBody),  // 00
+        SLOT(CMenuSystem::GetButtonHintBody),  // 01
+        SLOT(CMenuSystem::HandleButtonBody),  // 02
+        SLOT(CMenuSystem::DrawBody),  // 03
+        SLOT(CMenuSystem::HandleInputBody),  // 04
+        SLOT(CMenuSystem::BackBody),  // 05
+        SLOT(CMenuSystem::SetScreenBody),  // 06
+    },
+};

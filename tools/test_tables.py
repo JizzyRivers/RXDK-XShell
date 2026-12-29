@@ -10,7 +10,7 @@ import struct
 import sys
 
 import delink
-from test_variables import EXE, MAP, read
+from console_map import EXE, MAP, read
 
 # name, console address, number of entries, one entry's fields: struct codes,
 # and "t" for a pointer to UTF-16 text. A count of None is a single string.

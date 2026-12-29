@@ -4,33 +4,30 @@
 #include "menu.h"
 #include "settings.h"
 #include "descriptions.h"
+#include "typeinfo.h"
 
 // The saved settings.
-extern "C" char g_settings[] XS_ORIGINAL(001c5050);
+extern "C" char g_settings[];
 
 // What CreateControl needs to build a control after start-up.
-extern "C" void* g_controlContext XS_ORIGINAL(001bdd84);
+extern "C" void* g_controlContext;
 
-// RXDK's _snwprintf, as the original code uses (delink.py's RXDK_CRT). Unlike the
-// console's, it empties the buffer and returns -1 when the text does not fit.
-extern "C" int PrintWide(wchar_t* out, size_t count, const wchar_t* format,
-                          ...) __asm__("__snwprintf");
-extern "C" void XS_STDCALL LaunchTitle(const char* directory, const char* file,
-                                       int flag) XS_REPLACE(000177ff);
+extern "C" void __stdcall LaunchTitle(const char* directory, const char* file,
+                                       int flag);
 
 // False if the box could not be made or the work could not be started.
-extern "C" bool XS_THISCALL ShowProgress(CMenuSystem* system, const void* description,
+extern "C" bool __thiscall ShowProgress(CMenuSystem* system, const void* description,
                                         const wchar_t* title, const wchar_t* a, const wchar_t* b,
                                         int flag, void* work, void* workContext,
                                         void* doneContext,
-                                        PopupCallback done) XS_REPLACE(0001c8d4);
-extern "C" bool XS_THISCALL AskConfirm(CMenuSystem* system, const void* description,
+                                        PopupCallback done);
+extern "C" bool __thiscall AskConfirm(CMenuSystem* system, const void* description,
                                       const wchar_t* text, void* context, int okResult,
-                                      PopupCallback callback) XS_REPLACE(0001bdec);
+                                      PopupCallback callback);
 // The string is formatted with whatever follows. False if nothing was shown.
 extern "C" bool ShowMessage(CMenuSystem* system, const void* description, DWORD stringId,
                             int context, int okResult, int callback,
-                            ...) XS_REPLACE(0001c123);
+                            ...);
 
 // How a piece of text is written. Part of its control's description.
 struct FontDescription {
@@ -54,17 +51,17 @@ public:
     virtual HRESULT CopyText(wchar_t* text, DWORD count);        // 15
     virtual void SetColour(DWORD colour);                        // 16
 
-    CTextControl* Construct() XS_REPLACE(000a8240);
-    void Destruct() XS_REPLACE(000a30e0);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000a3160);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CTextControl** created) XS_REPLACE(000a8140);
-    HRESULT CreateChildrenBody(void* context, void* data, void* size) XS_REPLACE(000a3190);
-    void UpdateScreenRectBody() XS_REPLACE(000a3300);
-    void DrawBody(void* context) XS_REPLACE(000a3410);
-    void SetTextBody(const wchar_t* text, DWORD fit) XS_REPLACE(000a39e0);
-    HRESULT CopyTextBody(wchar_t* text, DWORD count) XS_REPLACE(000a3a10);
-    void SetColourBody(DWORD colour) XS_REPLACE(000a33f0);
+    CTextControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CTextControl** created);
+    HRESULT CreateChildrenBody(void* context, void* data, void* size);
+    void UpdateScreenRectBody();
+    void DrawBody(void* context);
+    void SetTextBody(const wchar_t* text, DWORD fit);
+    HRESULT CopyTextBody(wchar_t* text, DWORD count);
+    void SetColourBody(DWORD colour);
     void Align();
 
     BYTE m_unused[0x10];     // 48  never touched
@@ -79,7 +76,7 @@ static_assert(sizeof(CTextControl) == 0xA8);
 
 template <class T> inline T* ControlAs(void* control, char* type)
 {
-    return static_cast<T*>(DynamicCast(control, 0, TypeCommonControl, type, FALSE));
+    return static_cast<T*>(DynamicCast(control, 0, CCommonControl_type, type, FALSE));
 }
 
 // Makes a control of class T from its description, as the control type table

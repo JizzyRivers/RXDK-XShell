@@ -7,23 +7,10 @@
 
 #include "config.h"
 
-extern "C" void XS_STDCALL SaveNetworkParams(NetworkParams* params) XS_ORIGINAL(000e0631);
-// RXDK's _snwprintf: it empties the buffer when the text does not fit.
-extern "C" int FormatWide(wchar_t* to, size_t count, const wchar_t* format,
-                          ...) __asm__("__snwprintf");
+extern "C" void __stdcall SaveNetworkParams(NetworkParams* params)
+    __asm__("_XNetSaveConfigParams@4");
 extern "C" int FormatWideUnbounded(wchar_t* to, const wchar_t* format,
-                                   ...) XS_ORIGINAL(00092dd0);
-
-extern "C" SOCKET XS_STDCALL XsSocket(int family, int type, int protocol) XS_ORIGINAL(000dfb4e);
-extern "C" int XS_STDCALL XsSetSocketOption(SOCKET s, int level, int name, const char* value,
-                                            int size) XS_ORIGINAL(000dfb7a);
-extern "C" int XS_STDCALL XsSendTo(SOCKET s, const char* data, int size, int flags,
-                                   const sockaddr* to, int toSize) XS_ORIGINAL(000dfc55);
-extern "C" int XS_STDCALL XsSelect(int count, fd_set* read, fd_set* write, fd_set* except,
-                                   const timeval* wait) XS_ORIGINAL(000dfbda);
-extern "C" int XS_STDCALL XsReceiveFrom(SOCKET s, char* data, int size, int flags, sockaddr* from,
-                                        int* fromSize) XS_ORIGINAL(000dfc1d);
-extern "C" int XS_STDCALL XsCloseSocket(SOCKET s) XS_ORIGINAL(000dfb59);
+                                   ...) __asm__("__swprintf");
 
 extern "C" HRESULT(__stdcall* MonitorGetName)(char* name,
                                               DWORD* size) __asm__("__imp__DmGetXboxName@8");
@@ -86,12 +73,12 @@ static void FormatMac(const BYTE* mac, BYTE low, wchar_t* text)
 // Whether a console on the network answers to the name (UDP port 731).
 static bool NameIsTaken(const char* name)
 {
-    const SOCKET s = XsSocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    const SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (s == INVALID_SOCKET)
         return false;
     int broadcast = 1;
-    if (XsSetSocketOption(s, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<char*>(&broadcast), 4)) {
-        XsCloseSocket(s);
+    if (setsockopt(s, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<char*>(&broadcast), 4)) {
+        closesocket(s);
         return false;
     }
 
@@ -114,7 +101,7 @@ static bool NameIsTaken(const char* name)
     bool taken = false;
     for (int tries = 3; tries && !taken; --tries) {
         const DWORD until = GetTickCount() + 750;
-        if (XsSendTo(s, reinterpret_cast<char*>(&request), size, 0,
+        if (sendto(s, reinterpret_cast<char*>(&request), size, 0,
                      reinterpret_cast<sockaddr*>(&to), sizeof(to)) != size) {
             Sleep(750);
             continue;
@@ -129,12 +116,12 @@ static bool NameIsTaken(const char* name)
             timeval wait;
             wait.tv_sec = left / 1000;
             wait.tv_usec = left % 1000 * 1000;
-            const int ready = XsSelect(0, &read, 0, 0, &wait);
+            const int ready = select(0, &read, 0, 0, &wait);
             if (ready == 0)
                 break;
             int fromSize = sizeof(to);
             if (ready < 0 ||
-                XsReceiveFrom(s, reinterpret_cast<char*>(&reply), 0x102, 0,
+                recvfrom(s, reinterpret_cast<char*>(&reply), 0x102, 0,
                               reinterpret_cast<sockaddr*>(&to), &fromSize) <= 0) {
                 Sleep(left);
                 break;
@@ -146,7 +133,7 @@ static bool NameIsTaken(const char* name)
             }
         }
     }
-    XsCloseSocket(s);
+    closesocket(s);
     return taken;
 }
 
@@ -164,7 +151,7 @@ bool CXboxConfig::GetDebugName(wchar_t* text, DWORD* count)
     char name[0x100];
     DWORD length = *count;
     MonitorGetName(name, &length);
-    FormatWide(text, *count, L"%.*hs", static_cast<int>(*count) - 1, name);
+    _snwprintf(text, *count, L"%.*hs", static_cast<int>(*count) - 1, name);
     text[*count - 1] = 0;
     *count = length;
     return true;
@@ -174,7 +161,7 @@ bool CXboxConfig::FormatAddress(DWORD address, wchar_t* text, DWORD* count)
 {
     const DWORD size = *count;
     const DWORD written =
-        FormatWide(text, size, L"%d.%d.%d.%d", address & 0xff, address >> 8 & 0xff,
+        _snwprintf(text, size, L"%d.%d.%d.%d", address & 0xff, address >> 8 & 0xff,
                    address >> 16 & 0xff, address >> 24);
     *count = written;
     return written != size;

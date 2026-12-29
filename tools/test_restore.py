@@ -10,19 +10,20 @@ import socket
 import sys
 from pathlib import Path
 
+import console_map
 import xemu_input
 import xemu_trace
 
 ROOT = Path(__file__).resolve().parent.parent
 XBE = ROOT / "analysis" / "xshell_rxdk.xbe"
-REMOVE_DEV_FOLDERS = "_xs_new_00027086"
+REMOVE_DEV_FOLDERS = 0x27086  # the console's address for it
 # Settings and Tools, Restore Xbox to Factory State, and over to OK.
 STEPS = ["wait:200", "x", "wait:30"] + ["down"] * 6 + ["wait:20", "a", "wait:60", "left"]
 
 
 def main(work):
     map_file = XBE.with_suffix(".map")
-    target = xemu_trace.relocated(xemu_trace.symbols(map_file), map_file, XBE)[REMOVE_DEV_FOLDERS]
+    target = xemu_trace.relocated(xemu_trace.symbols(map_file), map_file, XBE)[console_map.functions()[REMOVE_DEV_FOLDERS]]
     reached = []
 
     class Pad(xemu_input.Pad):

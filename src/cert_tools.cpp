@@ -11,41 +11,41 @@
 #include "variables.h"
 #include "vtables.h"
 #include "descriptions.h"
+#include "typeinfo.h"
+#include "creators.h"
 
-extern "C" void XS_THISCALL SetNumberCaption(CIntegerValue*,
-                                             const wchar_t*) XS_REPLACE(0001474a);
+extern "C" void __thiscall SetNumberCaption(CIntegerValue*,
+                                             const wchar_t*);
 // The caption a number is asked for with, kept after the value's own fields.
-extern "C" void XS_THISCALL SetNumberCaption(CIntegerValue* value, const wchar_t* text)
+extern "C" void __thiscall SetNumberCaption(CIntegerValue* value, const wchar_t* text)
 {
     BYTE* object = reinterpret_cast<BYTE*>(value);
     StringAssign(reinterpret_cast<XsString*>(object + 0x28), text);
     object[0x24] = 1;
 }
-extern "C" char TypeDriveList[] XS_ORIGINAL(001a7664);
-extern "C" char TypeTitleList[] XS_ORIGINAL(001a7694);
 
 class CCertToolsMenuScreen : public CStdMenuScreen {
 public:
-    CCertToolsMenuScreen* Construct() XS_REPLACE(00012d42);
-    void Destruct() XS_REPLACE(00014468);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00014727);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CCertToolsMenuScreen** created) XS_REPLACE(00012d5e);
-    HRESULT InitBody(void* context, const ControlDescription* description) XS_REPLACE(0001286d);
-    bool HandleButtonBody(int button) XS_REPLACE(00014bb2);
-    int GetButtonHintBody(int kind) XS_REPLACE(00012888);
-    void RefreshBody() XS_REPLACE(00013241);
-    void UpdateHighlightBody() XS_REPLACE(00013472);
-    void OnPopupResultBody(int result, void* context) XS_REPLACE(00014535);
+    CCertToolsMenuScreen* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CCertToolsMenuScreen** created);
+    HRESULT InitBody(void* context, const ControlDescription* description);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void RefreshBody();
+    void UpdateHighlightBody();
+    void OnPopupResultBody(int result, void* context);
 
-    void ShowHelp() XS_REPLACE(00012f97);
-    void Start(int command, int cancellable) XS_REPLACE(000144c7);
-    int Run(void* progress, int command) XS_REPLACE(0001405d);
-    static int XS_STDCALL RunCallback(void* progress, void* work) XS_REPLACE(0001449a);
+    void ShowHelp();
+    void Start(int command, int cancellable);
+    int Run(void* progress, int command);
+    static int __stdcall RunCallback(void* progress, void* work);
     void AskNumber(DWORD value, int flag, DWORD helpId, const wchar_t* title, int command,
-                   DWORD minimum, DWORD maximum) XS_REPLACE(00014845);
-    void PickDriveToClear() XS_REPLACE(00012dcf);
-    void PickTitle() XS_REPLACE(00012eb3);
+                   DWORD minimum, DWORD maximum);
+    void PickDriveToClear();
+    void PickTitle();
 
     void PickList(const void* description, char* type, int command, DWORD emptyMessage);
 
@@ -95,7 +95,7 @@ void* CCertToolsMenuScreen::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CCertToolsMenuScreen::Create(void* context,
+HRESULT __stdcall CCertToolsMenuScreen::Create(void* context,
                                                 const ControlDescription* description,
                                                 CCertToolsMenuScreen** created)
 {
@@ -135,7 +135,7 @@ void CCertToolsMenuScreen::ShowHelp()
         g_menuSystem->SetHelpText(nullptr, 0, colour);
         return;
     }
-    if (CMenuItem* item = ControlAs<CMenuItem>(current, TypeMenuItem))
+    if (CMenuItem* item = ControlAs<CMenuItem>(current, CMenuItem_type))
         item->Highlighted();
     else
         g_menuSystem->SetHelpText(LocalisedString(current->m_id + 2), 0, colour);
@@ -176,7 +176,7 @@ bool CCertToolsMenuScreen::HandleButtonBody(int button)
         break;
     case 0x103: {
         const DWORD value = HardDisk()->FreeBlocks();
-        PrintWide(title, 0x400, LocalisedString(0x1770), value);
+        _snwprintf(title, 0x400, LocalisedString(0x1770), value);
         title[0x3FF] = 0;
         AskNumber(value, 0, 0x177F, title, 1, 0, value);
         break;
@@ -199,7 +199,7 @@ bool CCertToolsMenuScreen::HandleButtonBody(int button)
     case 0x133: {
         const DWORD titleId = command == 0x11E ? 0x1776 : command == 0x130 ? 0x1784 : 0x1785;
         const int popup = command == 0x11E ? 2 : command == 0x130 ? 5 : 6;
-        PrintWide(title, 0x400, LocalisedString(titleId));
+        _snwprintf(title, 0x400, LocalisedString(titleId));
         title[0x3FF] = 0;
         AskNumber(0, 1, 0x1780, title, popup, 0, 0xFFFFFFFF);
         break;
@@ -234,7 +234,7 @@ void CCertToolsMenuScreen::Start(int command, int cancellable)
                  nullptr);
 }
 
-int XS_STDCALL CCertToolsMenuScreen::RunCallback(void* progress, void* context)
+int __stdcall CCertToolsMenuScreen::RunCallback(void* progress, void* context)
 {
     CertWork* work = static_cast<CertWork*>(context);
     const int result = work->screen->Run(progress, work->command);
@@ -401,7 +401,52 @@ void CCertToolsMenuScreen::PickList(const void* description, char* type, int com
 
 void CCertToolsMenuScreen::PickDriveToClear()
 {
-    PickList(g_driveListDescription, TypeDriveList, 3, 0x1783);
+    PickList(g_driveListDescription, CChooseUtilityPartition_type, 3, 0x1783);
 }
 
-void CCertToolsMenuScreen::PickTitle() { PickList(g_titleListDescription, TypeTitleList, 7, 0x178B); }
+void CCertToolsMenuScreen::PickTitle() { PickList(g_titleListDescription, CChooseSavedGameTitleDir_type, 7, 0x178B); }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CCertToolsMenuScreen_tableType[];
+
+SEEN(&CMenuScreen::OnEnterBody);
+SEEN(&CMenuScreen::OnLeaveBody);
+SEEN(&CMenuScreen::ParentBody);
+SEEN(&CMenuScreen::SetParentBody);
+SEEN(&CMenuScreen::SetTitleBody);
+SEEN(&CMenuScreen::Slot11Body);
+SEEN(&CMenuScreen::Slot15Body);
+SEEN(&CMenuScreen::TitleBody);
+SEEN(&CStdMenuScreen::DrawBody);
+SEEN(&CStdMenuScreen::HandleInputBody);
+SEEN(&CStdMenuScreen::Slot13Body);
+SEEN(&CStdMenuScreen::Slot14Body);
+
+// 0007b594
+const VTable<19> CCertToolsMenuScreen_table = {
+    CCertToolsMenuScreen_tableType,
+    {
+        SLOT(CCertToolsMenuScreen::HandleButtonBody),  // 00
+        SLOT(CCertToolsMenuScreen::GetButtonHintBody),  // 01
+        SLOT(CStdMenuScreen::DrawBody),  // 02
+        SLOT(CStdMenuScreen::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CMenuScreen::OnEnterBody),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(CCertToolsMenuScreen::RefreshBody),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CCertToolsMenuScreen::OnPopupResultBody),  // 12
+        SLOT(CStdMenuScreen::Slot13Body),  // 13
+        SLOT(CStdMenuScreen::Slot14Body),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+        SLOT(CCertToolsMenuScreen::UpdateHighlightBody),  // 16
+        SLOT(CCertToolsMenuScreen::DeletingDestructor),  // 17
+        SLOT(CCertToolsMenuScreen::InitBody),  // 18
+    },
+};
+
+extern "C" const void* const kCertToolsScreen = SLOT(CCertToolsMenuScreen::Create);

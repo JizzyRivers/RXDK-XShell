@@ -27,13 +27,13 @@ public:
     virtual void LoadTexture(void* context);  // 14: each kind has its own
     virtual void Layout();                    // 15: fills the vertex buffer
 
-    CImageControl* Construct() XS_REPLACE(000a8530);
-    void Destruct() XS_REPLACE(000a5950);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000a59b0);
-    void DrawBody(void* context) XS_REPLACE(000a60e0);
-    void SetOriginBody(LONG x, LONG y) XS_REPLACE(000a5a00);
-    void UpdateScreenRectBody() XS_REPLACE(000a59e0);
-    void LayoutBody() XS_REPLACE(000a5a30);
+    CImageControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    void DrawBody(void* context);
+    void SetOriginBody(LONG x, LONG y);
+    void UpdateScreenRectBody();
+    void LayoutBody();
 
     DWORD m_screenWidth;             // 48
     DWORD m_screenHeight;            // 4c
@@ -52,13 +52,13 @@ public:
 // An image read from a file named in its data.
 class CBitmapControl : public CImageControl {
 public:
-    CBitmapControl* Construct() XS_REPLACE(000a8500);
-    void Destruct() XS_REPLACE(000a6470);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000a64b0);
-    HRESULT CreateChildrenBody(void* context, void* data, void* size) XS_REPLACE(000a64e0);
-    void LoadTextureBody(void* context) XS_REPLACE(000a65c0);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CBitmapControl** created) XS_REPLACE(000a8400);
+    CBitmapControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    HRESULT CreateChildrenBody(void* context, void* data, void* size);
+    void LoadTextureBody(void* context);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CBitmapControl** created);
 
     char* m_path;  // 7c
 };
@@ -66,14 +66,14 @@ public:
 // A title's picture, read from the $$XTIMAGE section of its executable.
 class CTitleImageControl : public CImageControl {
 public:
-    CTitleImageControl* Construct() XS_REPLACE(000a8680);
-    void Destruct() XS_REPLACE(000a6640);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000a6680);
-    HRESULT CreateChildrenBody(void* context, void* data, void* size) XS_REPLACE(000a66b0);
-    void LoadTextureBody(void* context) XS_REPLACE(000a6840);
-    void SetPath(const char* path) XS_REPLACE(000a67a0);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CTitleImageControl** created) XS_REPLACE(000a8580);
+    CTitleImageControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    HRESULT CreateChildrenBody(void* context, void* data, void* size);
+    void LoadTextureBody(void* context);
+    void SetPath(const char* path);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CTitleImageControl** created);
 
     char* m_path;  // 7c
 };
@@ -82,16 +82,16 @@ public:
 // another thread, and are taken up at the next draw.
 class CTextureImageControl : public CImageControl {
 public:
-    CTextureImageControl* Construct() XS_REPLACE(000a87b0);
-    void Destruct() XS_REPLACE(000a69d0);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000a6a40);
-    HRESULT CreateChildrenBody(void* context, void* data, void* size) XS_REPLACE(000a6a70);
-    void LoadTextureBody(void* context) XS_REPLACE(000a6b50);
+    CTextureImageControl* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    HRESULT CreateChildrenBody(void* context, void* data, void* size);
+    void LoadTextureBody(void* context);
     void SetTextures(IDirect3DBaseTexture8* texture, DWORD width, DWORD height,
                      IDirect3DBaseTexture8* second, DWORD secondWidth,
-                     DWORD secondHeight) XS_REPLACE(000a6ab0);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CTextureImageControl** created) XS_REPLACE(000a86b0);
+                     DWORD secondHeight);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CTextureImageControl** created);
 
     IDirect3DBaseTexture8* volatile m_nextTexture;  // 7c
     IDirect3DBaseTexture8* volatile m_nextSecond;   // 80

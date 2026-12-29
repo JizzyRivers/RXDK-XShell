@@ -12,12 +12,12 @@
   <a href="https://www.patreon.com/teamresurgent"><img src="https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white" alt="Patreon"></a>
 </p>
 
-The XDK Launcher (XShell) rebuilt against the RXDK libraries. Its data and
-library code are delinked from your own console's `xshell.xbe` and linked again,
-with XShell's own functions compiled from source written from that binary.
+The XDK Launcher (XShell), written again in C++ from your own console's
+`xshell.xbe` and built with the RXDK libraries. The build links `src/` and RXDK
+only: no code or data is taken from the console's binary.
 
 It has been checked in xemu only, not on hardware. [GAPS.md](GAPS.md) lists what
-is verified, what is not tested, and which library code is still the console's.
+is verified and what is not tested.
 
 ## What is not in this repository
 
@@ -33,25 +33,27 @@ it names in `images/`, the save-game pictures in `data/`, `sounds/` and
 console. It also reads `tahoma.ttf` from the console's own
 `xodash\media` folder, which is not included.
 
-This means **a fresh clone does not build on its own**. You need your own
-console's files, and `analysis/` tables made from them. `functions.tsv`,
-`symbols.tsv` and `refs.tsv` come from a Ghidra pass that this repository does
-not fully reproduce: `tools/ExportFunctions.java` and `ExportRefs.java` are its
-export scripts and `tools/match_symbols.py` writes `symbols.tsv`, but the steps
-have not been tried from scratch.
+The build needs none of `original/`, `analysis/` or `pilot/`. The tests and the
+control build need the first two: they compare `src/` with your console's binary,
+using `analysis/` tables made from it.
+`functions.tsv`, `symbols.tsv` and `refs.tsv` come from a Ghidra pass that this
+repository does not fully reproduce: `tools/ExportFunctions.java` and
+`ExportRefs.java` are its export scripts and `tools/match_symbols.py` writes
+`symbols.tsv`, but the steps have not been tried from scratch.
 
 ## What you need
 
 | What | Where the scripts look | Override |
 |---|---|---|
 | RXDK install, SDK v1.3.25 or later | `C:\ProgramData\RXDK` | `RXDK_ROOT` (`prepare.py`), `RXDK_SDK_LIB` (`relink_rxdk.sh`) |
-| XDK 5849 `xbox` directory | `D:\Git\RXDK\POC\XDKSetup5849.17\XDK\xbox` | `XBOX_XDK` (`prepare.py` only) |
-| Python 3 with `capstone` | on `PATH` | |
+| Python 3 | on `PATH` | |
 | Git Bash, for the `.sh` scripts | | |
-| xemu test kit (testing) | `D:\Git\xemu-devkit-xbdmtest` | edit `tools/xemu_test.py` |
-| `xdvdfs` (testing) | `D:\Git\xdvdfs\target\release\xdvdfs.exe` | edit `tools/xemu_test.py` |
+| Testing: Python's `capstone` and `unicorn` | | |
+| Testing: xemu test kit | `D:\Git\xemu-devkit-xbdmtest` | edit `tools/xemu_test.py` |
+| Testing: `xdvdfs` | `D:\Git\xdvdfs\target\release\xdvdfs.exe` | edit `tools/xemu_test.py` |
+| Control build: XDK 5849 `xbox` directory | `D:\Git\RXDK\POC\XDKSetup5849.17\XDK\xbox` | edit `tools/relink.sh` |
 
-You also need:
+For the tests and the control build you also need:
 
 - **Your console's files** in `original/C`. `python pull_xshell.py <console-ip>`
   copies them over FTP. It only reads from the console. Pass your console's address;
@@ -65,14 +67,10 @@ You also need:
 
 ## Build
 
-There are three builds. Run them from the project root, one at a time: they
-share intermediate files in `analysis/`.
+There are three builds. Run them from the project root, one at a time: the two
+scripts share intermediate files in `analysis/`.
 
 ### RXDK project (the normal build)
-
-```powershell
-python tools/prepare.py
-```
 
 ```powershell
 C:\ProgramData\RXDK\tools\Rxdk.Cli.exe build --project-root D:\Git\RXDK-XShell
@@ -80,24 +78,26 @@ C:\ProgramData\RXDK\tools\Rxdk.Cli.exe build --project-root D:\Git\RXDK-XShell
 
 Output is in `out/Release`: `XShell.xbe` and a disc image.
 
-Run `prepare.py` again after changing `tools/delink.py` or updating RXDK.
+The assets it deploys are in the repository. `python tools/prepare.py` replaces
+them with the ones in your own `original/C`.
 
-### Script relink with the RXDK libraries
+### Script build with the RXDK libraries
 
 ```sh
 sh tools/relink_rxdk.sh
 ```
 
-Output: `analysis/xshell_rxdk.xbe` and `.map`.
+Output: `analysis/xshell_rxdk.xbe`, `.exe` and `.map`. The tests read these.
 
-### Script relink with the XDK 5849 tools
+### Control build: the console's own code
 
 ```sh
 sh tools/relink.sh
 ```
 
-Output: `analysis/xshell_5849.xbe` and `.map`. This is the control build: it
-shows whether a fault comes from the relinking or from the RXDK libraries.
+Output: `analysis/xshell_5849.xbe` and `.map`. This is the console's binary taken
+apart by `delink.py` and linked again with the XDK 5849 libraries, with nothing
+from `src/`. The tests compare the other builds with it.
 
 ## Copy to a console
 
@@ -131,12 +131,16 @@ other file name gets the original XBE's address, so it does not work on
 
 ## XShell's source
 
-XShell has been rewritten in `src/`, class by class. It is compiled and takes the
-place of the original code. This
-happens in `rxdk build` and `relink_rxdk.sh`. `relink.sh` stays all-original, so
-it can be used for comparison.
+Class by class, each written from the console's binary. The count is of the
+console functions the file was written from. `tools/console_functions.tsv` and
+`console_variables.tsv` record which is which by console address, so the tests can
+compare the two programs: a function renamed or added in place of one of the
+console's needs its row updated.
 
-| Class | File | Functions replaced |
+Each class's virtual table is written out in its own file, slot for slot as the
+console has it (`src/vtables.h` explains the macros).
+
+| Class | File | Console functions |
 |---|---|---|
 | `CCommonControl` | `src/common_control.cpp` | 18 |
 | `CCompositeControl` | `src/composite_control.cpp` | 22 |
@@ -189,30 +193,37 @@ it can be used for comparison.
 | The button hints along the screen | `src/button_hints.cpp` | |
 | The global objects made before `main` | `src/globals.cpp` | |
 | Start-up, the main loop, controller polling, dimming and the display mode | `src/startup.cpp` | 26 |
+| The Xbox Live account requests RXDK does not offer | `src/live_account.cpp` | |
+| Microsoft-style type information and `dynamic_cast` | `src/typeinfo.cpp` | |
+| The memory of the global objects | `src/objects.cpp` | |
 
-What comes from the console's binary is data (type
-information, the memory of the global objects), library code, and sixteen
-`this`-adjusting jumps and the pure-call handler that `src/vtables.cpp` marks
-`XS_ORIGINAL`.
-The virtual tables are in `src/vtables.cpp`, and `python tools/test_vtables.py`
-checks every slot against the console's. Several storage methods are reached only
-through those tables, and no button press runs them: `python tools/test_storage.py
-<work dir>` calls them in xemu on both builds and compares the results.
-The plain variables are defined in `src/variables.cpp`: `delink.py` stops if
-anything left in the console's code or data still reads one, and
-`python tools/test_variables.py` checks them after a relink. The plain constant
-tables and strings are in `src/tables.cpp`, and `python tools/test_tables.py`
-compares each with the console's.
-The descriptions of screens and settings are in `src/descriptions.cpp`, and
-`python tools/test_descriptions.py` follows every one through both programs.
-Making an account, dropping subscriptions, testing an account and
-setting its status still call the console's library code: RXDK's library does
-not have them. Signing on is RXDK's.
+Tests that compare `src/` with the console's binary, without the emulator:
 
-Restoring to factory state is broken in the relinked build: after the network
-is shut down it clears the console's name, which sends a UDP query, and RXDK's
-`libxnet` crashes in `socket` where the console's returns an error. The fix
-belongs in RXDK-Libs.
+| Test | Checks |
+|---|---|
+| `test_vtables.py` | every virtual table slot and `this`-adjusting jump |
+| `test_typeinfo.py` | every type descriptor and object locator |
+| `test_variables.py`, `test_objects.py` | the initial values of variables and global objects |
+| `test_allocations.py` | that every allocation is a no-throw `new`, so the null checks work |
+| `test_tables.py` | constant tables and strings |
+| `test_descriptions.py` | every screen and setting description, followed through both programs |
+| `test_live_account.py` | what each account request would upload, running both routines in an emulated CPU |
+| `test_formats.py` | the SDK's wide printf functions format every string XShell uses as the console's do |
+| `check_conventions.py` | the bytes each function pops on return, and results read from functions declared `void` |
+
+Several storage methods are reached only through the virtual tables, and no
+button press runs them: `python tools/test_storage.py <work dir>` calls them in
+xemu on both builds and compares the results.
+
+The account requests (making an account, dropping subscriptions, testing an
+account, setting its status and settings) are not in RXDK's XOnline, so
+`src/live_account.cpp` sends them itself. Unlike the console's library, it does
+not clear cached service tickets after changing a user's settings: RXDK offers no
+call for that.
+
+Restoring to factory state needs a `libxnet` whose `socket` fails after the
+network is shut down, as the console's does: clearing the console's name then
+sends a UDP query. With an SDK that lacks the fix, the restore crashes.
 
 Not yet tried in the emulator: clearing the passcode pad with the left stick and
 its trigger buttons, saving a typed value, the keyboard's Shift and Hex keys and
@@ -237,25 +248,17 @@ The XBE must not mount the utility drive at start-up, as the original does not:
 otherwise "Fragment title and user folders" fails with 0x80004005. All three
 builds set this (`rxdk.project.json`, `tools/imagebuild.json`, `relink.sh`).
 
-To replace a function, declare its new body with `XS_REPLACE(address)`. To call
-or point at something still original, declare it with `XS_ORIGINAL(address)`
-(both in `src/xshell_original.h`). `delink.py` reads these, redirects every
-reference to the new code and fills the old body with `int3`, so a missed
-reference traps. `delink.py` refuses an `XS_ORIGINAL` that names a replaced
-function, and stops if `_main` would be left on a removed body (it gives a
-replaced `main` a jump of its own). Then run `prepare.py` before `rxdk build`.
-
-A declaration with the wrong calling convention or argument count compiles and
-links, then unbalances the stack; a replaced function declared `void` that the
-console reads a result from hands its caller garbage. After changing
-declarations, check them all against the console's binary:
+A function with the wrong calling convention or argument count compiles and
+links, then unbalances the stack; one declared `void` that the console reads a
+result from hands its caller garbage. After changing declarations, rebuild with
+`sh tools/relink_rxdk.sh` and check them all against the console's binary:
 
 ```powershell
 python tools/check_conventions.py
 ```
 
 After changing how programs are started or the console is restarted, compare
-what the two relinks hand the kernel (the steps must end in a restart):
+what the build and the control hand the kernel (the steps must end in a restart):
 
 ```powershell
 python tools/xemu_launch.py out/launch wait:300 down wait:60 a wait:900
@@ -279,8 +282,8 @@ found.
 python tools/test_initialisers.py
 ```
 
-checks, without the emulator, that the built XBE still runs every start-up
-initialiser that `src/` replaces.
+checks, without the emulator, that the built XBE runs the initialisers of the
+global objects, in the console's order.
 
 ```powershell
 python tools/test_memory_unit.py out/memory_unit
@@ -289,37 +292,37 @@ python tools/test_memory_unit.py out/memory_unit
 checks in xemu that opening Memory Unit Tools leaves a unit's volume header
 alone (see the memory unit bug in `GAPS.md`).
 
-`tools/xemu_state.py` compares the saved settings and sounds the two
-relinks hold in memory. `xemu_input.py`'s `shot` step reads the console's frame
-buffer, so screenshots of the two relinks can be compared pixel for pixel even
-with the PC's display off.
+```powershell
+python tools/test_account_name.py
+```
 
-`XS_ORIGINAL` on a library function that the build takes from RXDK reaches the
-RXDK copy, as the original code's own calls do, not the console's unused one.
-`delink.py` prints how many such calls it redirected.
+checks that the default gamertag's random letters can be any from A to Z. The
+console's own never picks Z, so this is a deliberate difference from it.
+
+`tools/xemu_state.py` compares the saved settings and sounds the build and the
+control hold in memory. `xemu_input.py`'s `shot` step reads the console's frame
+buffer, so screenshots of the two can be compared pixel for pixel even
+with the PC's display off.
 
 Rules learned so far:
 
 - The original uses Microsoft's C++ layout. Declare a virtual destructor as an
   ordinary first virtual, `Destroy(flags)`, or the table slots shift by one.
-- RXDK's C library does not turn CR LF into LF in text files, as the console's
-  does. Code still original that reads lines with `fgets` keeps the CR.
 - An RXDK function whose symbol has no `@N` is `__cdecl`, even where the
   console's copy was `__stdcall`. Calling it as `__stdcall` hangs or crashes.
-  Where the console's code makes such a call, `delink.py` sends it to an adapter
-  in `tools/rxdk_shims.c` (`RXDK_STDCALL`), so `XS_ORIGINAL` declarations of
-  these keep the console's convention.
 - Declare virtual methods only, and never define them: that stops the compiler
   emitting a second virtual table. Bodies are non-virtual methods.
-- Run-time casts go to the original's `__RTDynamicCast` with its type
-  descriptors, because the objects carry Microsoft's type information.
+- The compiler crashes on `__builtin_function_start` of a member function it has
+  only seen declared. `SEEN(&Class::Method)` earlier in the file works round it.
+- The objects carry Microsoft's type information, so run-time casts go to
+  `DynamicCast` in `src/typeinfo.cpp`, not to C++'s `dynamic_cast`.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `original/` | files copied from the console |
-| `analysis/` | input tables, plus generated libraries, objects and script-relink output |
+| `analysis/` | input tables, plus objects and script-build output |
 | `src/` | XShell source |
 | `tools/` | scripts, listed below |
 | `rxdk.project.json` | the `rxdk build` project |
@@ -331,8 +334,10 @@ Rules learned so far:
 
 | Purpose | Scripts |
 |---|---|
-| Build | `prepare.py`, `delink.py`, `match_symbols.py`, `relink.sh`, `relink_rxdk.sh`, `rxdk_shims.c`, `imagebuild.json` |
-| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py`, `test_variables.py`, `test_tables.py`, `test_vtables.py`, `test_descriptions.py`, `test_storage.py` |
+| Build | `prepare.py`, `relink_rxdk.sh`, `rxdk_shims.c`, `imagebuild.json` |
+| What the tests compare | `console_map.py`, `console_functions.tsv`, `console_variables.tsv` |
+| Control build | `delink.py`, `match_symbols.py`, `relink.sh` |
+| Test | `check_conventions.py`, `xemu_test.py`, `xemu_input.py`, `xemu_trace.py` (also used by `xemu_input.py`), `capture_window.ps1`, `xemu_launch.py`, `xemu_state.py`, `test_restore.py`, `test_cache_search.py`, `test_initialisers.py`, `test_memory_unit.py`, `test_variables.py`, `test_tables.py`, `test_vtables.py`, `test_descriptions.py`, `test_storage.py`, `test_typeinfo.py`, `test_objects.py`, `test_live_account.py`, `test_formats.py`, `test_allocations.py`, `test_account_name.py` |
 | Debug a hang or fault | `xemu_sample.py`, `xemu_fault.py`, `xemu_step.py`, `drill.py`, `calls_of.py` |
 | Study the binary | `xbe2pe.py`, `ExportFunctions.java`, `ExportRefs.java`, `ExportDecomp.java`, `make_names.py`, `split_shell.py`, `classes.py`, `vtables.py`, `measure.py`, `summarize.py`, `name_functions.py`, `gaps.py` |
 

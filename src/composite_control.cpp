@@ -4,8 +4,8 @@
 #include "vtables.h"
 
 // The list of controls to make, if `size` says it is one.
-extern "C" const ControlList* XS_STDCALL FindControlList(void* a, void* b) XS_REPLACE(000a8b60);
-extern "C" const ControlList* XS_STDCALL FindControlList(void* a, void* b)
+extern "C" const ControlList* __stdcall FindControlList(void* a, void* b);
+extern "C" const ControlList* __stdcall FindControlList(void* a, void* b)
 {
     return reinterpret_cast<DWORD_PTR>(b) == 8 ? static_cast<const ControlList*>(a) : nullptr;
 }
@@ -221,10 +221,46 @@ void CCompositeControl::LayoutChildrenBody()
 }
 
 // How a description with no kind of its own, but children, is made.
-extern "C" HRESULT XS_STDCALL CreateComposite(void* context, const ControlDescription* description,
-                                              CCompositeControl** created) XS_REPLACE(000a8040);
-extern "C" HRESULT XS_STDCALL CreateComposite(void* context, const ControlDescription* description,
+extern "C" HRESULT __stdcall CreateComposite(void* context, const ControlDescription* description,
+                                              CCompositeControl** created);
+extern "C" HRESULT __stdcall CreateComposite(void* context, const ControlDescription* description,
                                               CCompositeControl** created)
 {
     return CreateOfClass(context, description, created);
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CCompositeControl_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+
+// 0007b43c
+const VTable<22> CCompositeControl_table = {
+    CCompositeControl_tableType,
+    {
+        SLOT(CCompositeControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};

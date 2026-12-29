@@ -2,6 +2,8 @@
 // in place of a list. It has no destructor.
 #include "dialogs.h"
 #include "vtables.h"
+#include "typeinfo.h"
+#include "creators.h"
 
 class CValueItemPopup : public CPopupHandler {
 public:
@@ -10,19 +12,19 @@ public:
 
 class CValueMenuScreen : public CMenuScreen {
 public:
-    CValueMenuScreen* Construct() XS_REPLACE(00024442);
-    static HRESULT XS_STDCALL Create(void* context, void* id,
-                                     CValueMenuScreen** created) XS_REPLACE(0002452f);
-    HRESULT InitBody(void* context, void* id) XS_REPLACE(00024ec6);  // slot 16
-    bool HandleButtonBody(int button) XS_REPLACE(00024602);
-    int GetButtonHintBody(int kind) XS_REPLACE(00023e08);
-    void DrawBody(void* context) XS_REPLACE(00023e1f);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(00023de8);
-    void OnEnterBody() XS_REPLACE(000245b1);
-    void OnLeaveBody() XS_REPLACE(00023dfd);
-    void RefreshBody() XS_REPLACE(00023dd6);
-    bool Slot13Body() XS_REPLACE(00024462);
-    bool Slot14Body() XS_REPLACE(00024476);
+    CValueMenuScreen* Construct();
+    static HRESULT __stdcall Create(void* context, void* id,
+                                     CValueMenuScreen** created);
+    HRESULT InitBody(void* context, void* id);  // slot 16
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, DWORD b);
+    void OnEnterBody();
+    void OnLeaveBody();
+    void RefreshBody();
+    bool Slot13Body();
+    bool Slot14Body();
 
     void* m_id;              // 0c
     CValueItem* m_setting;     // 10
@@ -44,7 +46,7 @@ CValueMenuScreen* CValueMenuScreen::Construct()
     return this;
 }
 
-HRESULT XS_STDCALL CValueMenuScreen::Create(void* context, void* id, CValueMenuScreen** created)
+HRESULT __stdcall CValueMenuScreen::Create(void* context, void* id, CValueMenuScreen** created)
 {
     *created = nullptr;
     void* memory = xs_new(sizeof(CValueMenuScreen));
@@ -102,7 +104,7 @@ void CValueMenuScreen::OnEnterBody()
 {
     m_popup = static_cast<CValueItemPopup*>(m_setting->Handler());
     m_view = static_cast<CCommonControl*>(
-        DynamicCast(m_popup, 0, TypePopupHandler, TypeCommonControl, FALSE));
+        DynamicCast(m_popup, 0, CInteractiveControl_type, CCommonControl_type, FALSE));
     if (m_view)
         m_view->SetOrigin(g_menuSystem->m_width, g_menuSystem->m_height);
 }
@@ -122,3 +124,41 @@ void CValueMenuScreen::RefreshBody()
 bool CValueMenuScreen::Slot13Body() { return m_popup ? m_popup->Slot3() : false; }
 
 bool CValueMenuScreen::Slot14Body() { return m_popup ? m_popup->Slot4() : false; }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CValueMenuScreen_tableType[];
+
+SEEN(&CMenuScreen::OnPopupResultBody);
+SEEN(&CMenuScreen::ParentBody);
+SEEN(&CMenuScreen::SetParentBody);
+SEEN(&CMenuScreen::SetTitleBody);
+SEEN(&CMenuScreen::Slot11Body);
+SEEN(&CMenuScreen::Slot15Body);
+SEEN(&CMenuScreen::TitleBody);
+
+// 0007cbbc
+const VTable<17> CValueMenuScreen_table = {
+    CValueMenuScreen_tableType,
+    {
+        SLOT(CValueMenuScreen::HandleButtonBody),  // 00
+        SLOT(CValueMenuScreen::GetButtonHintBody),  // 01
+        SLOT(CValueMenuScreen::DrawBody),  // 02
+        SLOT(CValueMenuScreen::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CValueMenuScreen::OnEnterBody),  // 08
+        SLOT(CValueMenuScreen::OnLeaveBody),  // 09
+        SLOT(CValueMenuScreen::RefreshBody),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CMenuScreen::OnPopupResultBody),  // 12
+        SLOT(CValueMenuScreen::Slot13Body),  // 13
+        SLOT(CValueMenuScreen::Slot14Body),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+        SLOT(CValueMenuScreen::InitBody),  // 16
+    },
+};
+
+extern "C" const void* const kValueScreen = SLOT(CValueMenuScreen::Create);

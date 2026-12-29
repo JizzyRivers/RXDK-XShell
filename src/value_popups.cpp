@@ -4,15 +4,13 @@
 #include "list.h"
 #include "tables.h"
 #include "vtables.h"
-
-extern "C" char TypeGridControl[] XS_ORIGINAL(001bc43c);
-extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
+#include "typeinfo.h"
 
 // The symbols the passcode pad shows, one for each button.
 
-extern "C" void XS_THISCALL PlaySortSound(void* sounds) XS_REPLACE(00021cab);
+extern "C" void __thiscall PlaySortSound(void* sounds);
 extern "C" int FormatWideUnbounded(wchar_t* to, const wchar_t* format,
-                                   ...) XS_ORIGINAL(00092dd0);
+                                   ...) __asm__("__swprintf");
 
 namespace {
 
@@ -88,7 +86,7 @@ void* CEnumEditControl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CEnumEditControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CEnumEditControl::Create(void* context, const ControlDescription* description,
                                             CEnumEditControl** created)
 {
     *created = nullptr;
@@ -101,8 +99,8 @@ HRESULT XS_STDCALL CEnumEditControl::Create(void* context, const ControlDescript
 
 HRESULT CEnumEditControl::Finish(void*)
 {
-    m_list = ControlAs<CCompositeControl>(FindChild(1, 0xFFFFFFFF), TypeList);
-    m_heading = ControlAs<CTextControl>(FindChild(2, 0xFFFFFFFF), TypeTextControl);
+    m_list = ControlAs<CCompositeControl>(FindChild(1, 0xFFFFFFFF), CListControl_type);
+    m_heading = ControlAs<CTextControl>(FindChild(2, 0xFFFFFFFF), CTextControl_type);
     return m_list && m_heading ? S_OK : E_FAIL;
 }
 
@@ -243,7 +241,7 @@ void* CDateTimeControl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CDateTimeControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CDateTimeControl::Create(void* context, const ControlDescription* description,
                                             CDateTimeControl** created)
 {
     *created = nullptr;
@@ -256,7 +254,7 @@ HRESULT XS_STDCALL CDateTimeControl::Create(void* context, const ControlDescript
 
 HRESULT CDateTimeControl::Finish(void*)
 {
-    m_grid = ControlAs<CCompositeControl>(FindChild(0x64, 0xFFFFFFFF), TypeGridControl);
+    m_grid = ControlAs<CCompositeControl>(FindChild(0x64, 0xFFFFFFFF), CGridControl_type);
     if (!m_grid)
         return E_INVALIDARG;
     m_hour = Box(0xC6C);
@@ -265,7 +263,7 @@ HRESULT CDateTimeControl::Finish(void*)
     m_first = Box(0xC70);
     m_second = Box(0xC6F);
     m_year = Box(0xC71);
-    m_preview = ControlAs<CTextControl>(FindChild(0x65, 0xFFFFFFFF), TypeTextControl);
+    m_preview = ControlAs<CTextControl>(FindChild(0x65, 0xFFFFFFFF), CTextControl_type);
     m_dayFirst = *LocalisedString(0xC81) == L'Y';
     if (!m_hour || !m_minute || !m_meridiem || !m_first || !m_second || !m_year || !m_preview)
         return E_INVALIDARG;
@@ -276,8 +274,8 @@ HRESULT CDateTimeControl::Finish(void*)
 CTextControl* CDateTimeControl::Box(DWORD id)
 {
     CCompositeControl* box =
-        ControlAs<CCompositeControl>(m_grid->FindChild(id, 0xFFFFFFFF), TypeCompositeControl);
-    return box ? ControlAs<CTextControl>(box->FindChild(1, 0xFFFFFFFF), TypeTextControl)
+        ControlAs<CCompositeControl>(m_grid->FindChild(id, 0xFFFFFFFF), CCompositeControl_type);
+    return box ? ControlAs<CTextControl>(box->FindChild(1, 0xFFFFFFFF), CTextControl_type)
                : nullptr;
 }
 
@@ -335,7 +333,7 @@ bool CDateTimeControl::Update()
     return true;
 }
 
-WORD XS_THISCALL CDateTimeControl::DaysInMonth(void*, const SYSTEMTIME* time)
+WORD __thiscall CDateTimeControl::DaysInMonth(void*, const SYSTEMTIME* time)
 {
     switch (time->wMonth) {
     case 2:
@@ -500,7 +498,7 @@ void* CPasscodeCtrl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CPasscodeCtrl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CPasscodeCtrl::Create(void* context, const ControlDescription* description,
                                          CPasscodeCtrl** created)
 {
     *created = nullptr;
@@ -513,16 +511,16 @@ HRESULT XS_STDCALL CPasscodeCtrl::Create(void* context, const ControlDescription
 
 HRESULT CPasscodeCtrl::Finish()
 {
-    m_prompt = ControlAs<CTextControl>(FindChild(0x66, 1), TypeTextControl);
-    m_grid = ControlAs<CCompositeControl>(FindChild(0x64, 7), TypeGridControl);
+    m_prompt = ControlAs<CTextControl>(FindChild(0x66, 1), CTextControl_type);
+    m_grid = ControlAs<CCompositeControl>(FindChild(0x64, 7), CGridControl_type);
     return m_prompt && m_grid ? S_OK : E_INVALIDARG;
 }
 
 CTextControl* CPasscodeCtrl::Digit(DWORD index)
 {
     CCompositeControl* box =
-        ControlAs<CCompositeControl>(m_grid->FindChild(0x68 + index, 0), TypeCompositeControl);
-    return box ? ControlAs<CTextControl>(box->FindChild(0x6C, 1), TypeTextControl) : nullptr;
+        ControlAs<CCompositeControl>(m_grid->FindChild(0x68 + index, 0), CCompositeControl_type);
+    return box ? ControlAs<CTextControl>(box->FindChild(0x6C, 1), CTextControl_type) : nullptr;
 }
 
 bool CPasscodeCtrl::Reset()
@@ -605,21 +603,211 @@ void CPasscodeHandler::RefreshBody() { ShowSettingHelp(Control()->m_setting); }
 
 // -- the control types
 
-extern "C" HRESULT XS_STDCALL RegisterDateTimeControl() XS_REPLACE(00015dfb);
-extern "C" HRESULT XS_STDCALL RegisterEnumEditControl() XS_REPLACE(00016507);
-extern "C" HRESULT XS_STDCALL RegisterPasscodeControl() XS_REPLACE(0002049b);
+extern "C" HRESULT __stdcall RegisterDateTimeControl();
+extern "C" HRESULT __stdcall RegisterEnumEditControl();
+extern "C" HRESULT __stdcall RegisterPasscodeControl();
 
-extern "C" HRESULT XS_STDCALL RegisterDateTimeControl()
+extern "C" HRESULT __stdcall RegisterDateTimeControl()
 {
     return RegisterControl(0x6A, &CDateTimeControl::Create);
 }
 
-extern "C" HRESULT XS_STDCALL RegisterEnumEditControl()
+extern "C" HRESULT __stdcall RegisterEnumEditControl()
 {
     return RegisterControl(0x6B, &CEnumEditControl::Create);
 }
 
-extern "C" HRESULT XS_STDCALL RegisterPasscodeControl()
+extern "C" HRESULT __stdcall RegisterPasscodeControl()
 {
     return RegisterControl(0x6E, &CPasscodeCtrl::Create);
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CDateTimeControl_tableType[];
+extern "C" const char CDateTimeHandler_tableType[];
+extern "C" const char CEnumEditControl_tableType[];
+extern "C" const char CEnumEditHandler_tableType[];
+extern "C" const char CEnumListener_tableType[];
+extern "C" const char CPasscodeCtrl_tableType[];
+extern "C" const char CPasscodeHandler_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::DrawBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+SEEN(&CDefaultPopupHandler::Slot3Body);
+SEEN(&CDefaultPopupHandler::Slot4Body);
+SEEN(&CDefaultPopupHandler::Slot5Body);
+SEEN(&CDefaultPopupHandler::Slot7Body);
+SEEN(&CDefaultPopupHandler::Slot8Body);
+
+ADJUSTOR(Adjust_8622e, 100, &CDateTimeControl::DeletingDestructor)
+
+ADJUSTOR(Adjust_86238, 100, &CEnumEditControl::DeletingDestructor)
+
+ADJUSTOR(Adjust_86242, 100, &CEnumEditControl::HandleInputBody)
+
+ADJUSTOR(Adjust_86288, 100, &CPasscodeCtrl::DeletingDestructor)
+
+// 0007b978
+const VTable<9> CDateTimeHandler_table = {
+    CDateTimeHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_8622e),  // 00
+        SLOT(CDateTimeHandler::HandleButtonBody),  // 01
+        SLOT(CDateTimeHandler::GetButtonHintBody),  // 02
+        SLOT(CDefaultPopupHandler::Slot3Body),  // 03
+        SLOT(CDefaultPopupHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CDateTimeHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007b9ac
+const VTable<22> CDateTimeControl_table = {
+    CDateTimeControl_tableType,
+    {
+        SLOT(CDateTimeControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};
+
+// 0007ba30
+const VTable<3> CEnumListener_table = {
+    CEnumListener_tableType,
+    {
+        SLOT(CEnumListener::ChangedBody),  // 00
+        SLOT(CEnumListener::OtherChangedBody),  // 01
+        SLOT(CEnumListener::IgnoredBody),  // 02
+    },
+};
+
+// 0007ba44
+const VTable<9> CEnumEditHandler_table = {
+    CEnumEditHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_86238),  // 00
+        SLOT(CEnumEditHandler::HandleButtonBody),  // 01
+        SLOT(CEnumEditHandler::GetButtonHintBody),  // 02
+        SLOT(CEnumEditHandler::Slot3Body),  // 03
+        SLOT(CEnumEditHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CEnumEditHandler::RefreshBody),  // 06
+        PLAIN_SLOT(Adjust_86242),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007ba74
+const VTable<22> CEnumEditControl_table = {
+    CEnumEditControl_tableType,
+    {
+        SLOT(CEnumEditControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CEnumEditControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};
+
+// 0007c514
+const VTable<9> CPasscodeHandler_table = {
+    CPasscodeHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_86288),  // 00
+        SLOT(CPasscodeHandler::HandleButtonBody),  // 01
+        SLOT(CPasscodeHandler::GetButtonHintBody),  // 02
+        SLOT(CDefaultPopupHandler::Slot3Body),  // 03
+        SLOT(CDefaultPopupHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CPasscodeHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007c544
+const VTable<22> CPasscodeCtrl_table = {
+    CPasscodeCtrl_tableType,
+    {
+        SLOT(CPasscodeCtrl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};

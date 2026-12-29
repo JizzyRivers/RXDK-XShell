@@ -10,8 +10,8 @@
 #include "vtables.h"
 
 // Start the network again with what has been saved.
-extern "C" void ReloadNetwork() XS_REPLACE(0001e647);
-extern "C" void ReloadDebugNetwork() XS_REPLACE(0001edba);
+extern "C" void ReloadNetwork();
+extern "C" void ReloadDebugNetwork();
 
 static CPopupHandler* Keyboard(CValueItem* setting, DWORD keys)
 {
@@ -42,12 +42,12 @@ static bool Empty(wchar_t* text, DWORD* count)
 
 class CDebugMachineName : public CValueItem {
 public:
-    CDebugMachineName* Construct() XS_REPLACE(0001f31c);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e6c0);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ee96);
-    DWORD StateBody() XS_REPLACE(0001f378);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001eebe);
-    bool ResetBody() XS_REPLACE(0001e6cc);
+    CDebugMachineName* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
+    bool ResetBody();
 };
 
 CDebugMachineName* CDebugMachineName::Construct()
@@ -81,18 +81,18 @@ bool CDebugMachineName::ResetBody() { return SetText(L""); }
 
 class CDebugIpConfig : public CValueItem {
 public:
-    CDebugIpConfig* Construct() XS_REPLACE(0001f37b);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e6d9);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001e727);
-    DWORD StateBody() XS_REPLACE(0001f3e4);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001e72c);
+    CDebugIpConfig* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 
     void* const* m_toggle;  // 24  its CToggleableValue base
 };
 
 // The toggle's slot, entered with the address of that base.
 struct DebugIpConfigToggle {
-    bool ToggleBody(int button) XS_REPLACE(0001ef02);
+    bool ToggleBody(int button);
 };
 
 CDebugIpConfig* CDebugIpConfig::Construct()
@@ -128,11 +128,11 @@ bool DebugIpConfigToggle::ToggleBody(int button)
 
 class CDebugIpAddress : public CValueItem {
 public:
-    CDebugIpAddress* Construct() XS_REPLACE(0001f3e7);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e736);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ef48);
-    DWORD StateBody() XS_REPLACE(0001f443);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001ef70);
+    CDebugIpAddress* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CDebugIpAddress* CDebugIpAddress::Construct()
@@ -165,11 +165,11 @@ CPopupHandler* CDebugIpAddress::HandlerBody() { return Keyboard(this, 6); }
 
 class CDebugSubnetMask : public CValueItem {
 public:
-    CDebugSubnetMask* Construct() XS_REPLACE(0001f452);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e742);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001efb1);
-    DWORD StateBody() XS_REPLACE(0001f4ae);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001efd9);
+    CDebugSubnetMask* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CDebugSubnetMask* CDebugSubnetMask::Construct()
@@ -202,11 +202,11 @@ CPopupHandler* CDebugSubnetMask::HandlerBody() { return Keyboard(this, 6); }
 
 class CDebugGateway : public CValueItem {
 public:
-    CDebugGateway* Construct() XS_REPLACE(0001f4bd);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e74e);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001f01a);
-    DWORD StateBody() XS_REPLACE(0001f519);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f042);
+    CDebugGateway* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CDebugGateway* CDebugGateway::Construct()
@@ -239,11 +239,11 @@ CPopupHandler* CDebugGateway::HandlerBody() { return Keyboard(this, 6); }
 
 class CDebugFactoryEA : public CValueItem {
 public:
-    CDebugFactoryEA* Construct() XS_REPLACE(0001f528);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e75a);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001f57f);
-    DWORD StateBody() XS_REPLACE(0001f584);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f588);
+    CDebugFactoryEA* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CDebugFactoryEA* CDebugFactoryEA::Construct()
@@ -273,18 +273,18 @@ CPopupHandler* CDebugFactoryEA::HandlerBody() { return nullptr; }
 
 class CTitleIpConfig : public CValueItem {
 public:
-    CTitleIpConfig* Construct() XS_REPLACE(0001f58b);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e766);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001e7b4);
-    DWORD StateBody() XS_REPLACE(0001f5f4);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001e7b9);
+    CTitleIpConfig* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 
     void* const* m_toggle;  // 24  its CToggleableValue base
 };
 
 // The toggle's slot, entered with the address of that base.
 struct TitleIpConfigToggle {
-    bool ToggleBody(int button) XS_REPLACE(0001e7bc);
+    bool ToggleBody(int button);
 };
 
 CTitleIpConfig* CTitleIpConfig::Construct()
@@ -320,11 +320,11 @@ bool TitleIpConfigToggle::ToggleBody(int button)
 
 class CTitleIpAddress : public CValueItem {
 public:
-    CTitleIpAddress* Construct() XS_REPLACE(0001f5f7);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e802);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001e841);
-    DWORD StateBody() XS_REPLACE(0001f653);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f083);
+    CTitleIpAddress* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitleIpAddress* CTitleIpAddress::Construct()
@@ -361,11 +361,11 @@ CPopupHandler* CTitleIpAddress::HandlerBody() { return Keyboard(this, 6); }
 
 class CTitleSubnetMask : public CValueItem {
 public:
-    CTitleSubnetMask* Construct() XS_REPLACE(0001f662);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e869);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001e8a8);
-    DWORD StateBody() XS_REPLACE(0001f6be);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f0c4);
+    CTitleSubnetMask* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitleSubnetMask* CTitleSubnetMask::Construct()
@@ -402,11 +402,11 @@ CPopupHandler* CTitleSubnetMask::HandlerBody() { return Keyboard(this, 6); }
 
 class CTitleGateway : public CValueItem {
 public:
-    CTitleGateway* Construct() XS_REPLACE(0001f6cd);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e8d0);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001e90f);
-    DWORD StateBody() XS_REPLACE(0001f729);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f105);
+    CTitleGateway* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitleGateway* CTitleGateway::Construct()
@@ -443,18 +443,18 @@ CPopupHandler* CTitleGateway::HandlerBody() { return Keyboard(this, 6); }
 
 class CTitleDNSConfig : public CValueItem {
 public:
-    CTitleDNSConfig* Construct() XS_REPLACE(0001f738);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e937);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001e985);
-    DWORD StateBody() XS_REPLACE(0001f7a1);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001e98a);
+    CTitleDNSConfig* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 
     void* const* m_toggle;  // 24  its CToggleableValue base
 };
 
 // The toggle's slot, entered with the address of that base.
 struct TitleDNSConfigToggle {
-    bool ToggleBody(int button) XS_REPLACE(0001e98d);
+    bool ToggleBody(int button);
 };
 
 CTitleDNSConfig* CTitleDNSConfig::Construct()
@@ -490,11 +490,11 @@ bool TitleDNSConfigToggle::ToggleBody(int button)
 
 class CTitlePrimaryDNS : public CValueItem {
 public:
-    CTitlePrimaryDNS* Construct() XS_REPLACE(0001f7a4);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001e9d3);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ea12);
-    DWORD StateBody() XS_REPLACE(0001ea3a);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f146);
+    CTitlePrimaryDNS* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitlePrimaryDNS* CTitlePrimaryDNS::Construct()
@@ -531,11 +531,11 @@ CPopupHandler* CTitlePrimaryDNS::HandlerBody() { return Keyboard(this, 6); }
 
 class CTitleSecondaryDNS : public CValueItem {
 public:
-    CTitleSecondaryDNS* Construct() XS_REPLACE(0001f800);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001ea4f);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ea8e);
-    DWORD StateBody() XS_REPLACE(0001eab6);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f187);
+    CTitleSecondaryDNS* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitleSecondaryDNS* CTitleSecondaryDNS::Construct()
@@ -572,18 +572,18 @@ CPopupHandler* CTitleSecondaryDNS::HandlerBody() { return Keyboard(this, 6); }
 
 class CTitlePPPOEConfig : public CValueItem {
 public:
-    CTitlePPPOEConfig* Construct() XS_REPLACE(0001f85c);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001eacb);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001eb19);
-    DWORD StateBody() XS_REPLACE(0001f8c5);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001eb1e);
+    CTitlePPPOEConfig* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 
     void* const* m_toggle;  // 24  its CToggleableValue base
 };
 
 // The toggle's slot, entered with the address of that base.
 struct TitlePPPOEConfigToggle {
-    bool ToggleBody(int button) XS_REPLACE(0001eb21);
+    bool ToggleBody(int button);
 };
 
 CTitlePPPOEConfig* CTitlePPPOEConfig::Construct()
@@ -619,11 +619,11 @@ bool TitlePPPOEConfigToggle::ToggleBody(int button)
 
 class CTitlePPPOEUserName : public CValueItem {
 public:
-    CTitlePPPOEUserName* Construct() XS_REPLACE(0001f8c8);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001eb67);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ebab);
-    DWORD StateBody() XS_REPLACE(0001ebd3);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f1c8);
+    CTitlePPPOEUserName* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitlePPPOEUserName* CTitlePPPOEUserName::Construct()
@@ -658,11 +658,11 @@ CPopupHandler* CTitlePPPOEUserName::HandlerBody() { return Keyboard(this, 0xbf);
 
 class CTitlePPPOEPassword : public CValueItem {
 public:
-    CTitlePPPOEPassword* Construct() XS_REPLACE(0001f924);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001ebe7);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ec51);
-    DWORD StateBody() XS_REPLACE(0001ec79);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f20c);
+    CTitlePPPOEPassword* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitlePPPOEPassword* CTitlePPPOEPassword::Construct()
@@ -701,11 +701,11 @@ CPopupHandler* CTitlePPPOEPassword::HandlerBody() { return Keyboard(this, 0xbf);
 
 class CTitlePPPOEServiceName : public CValueItem {
 public:
-    CTitlePPPOEServiceName* Construct() XS_REPLACE(0001f980);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001ec8d);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ecd1);
-    DWORD StateBody() XS_REPLACE(0001ecf9);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f250);
+    CTitlePPPOEServiceName* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitlePPPOEServiceName* CTitlePPPOEServiceName::Construct()
@@ -740,11 +740,11 @@ CPopupHandler* CTitlePPPOEServiceName::HandlerBody() { return Keyboard(this, 0xb
 
 class CTitleHostName : public CValueItem {
 public:
-    CTitleHostName* Construct() XS_REPLACE(0001f9dc);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001ed0d);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ed19);
-    DWORD StateBody() XS_REPLACE(0001fa38);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f294);
+    CTitleHostName* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitleHostName* CTitleHostName::Construct()
@@ -777,11 +777,11 @@ CPopupHandler* CTitleHostName::HandlerBody() { return Keyboard(this, 0xbf); }
 
 class CTitleMACAddress : public CValueItem {
 public:
-    CTitleMACAddress* Construct() XS_REPLACE(0001fa3b);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001ed41);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001ed4d);
-    DWORD StateBody() XS_REPLACE(0001fa97);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001f2d8);
+    CTitleMACAddress* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitleMACAddress* CTitleMACAddress::Construct()
@@ -814,11 +814,11 @@ CPopupHandler* CTitleMACAddress::HandlerBody() { return Keyboard(this, 0x8000008
 
 class CTitleFactoryEA : public CValueItem {
 public:
-    CTitleFactoryEA* Construct() XS_REPLACE(0001fa9a);
-    bool FormatBody(wchar_t* text, DWORD* count) XS_REPLACE(0001ed75);
-    bool SetTextBody(const wchar_t* text) XS_REPLACE(0001faf1);
-    DWORD StateBody() XS_REPLACE(0001faf6);
-    CPopupHandler* HandlerBody() XS_REPLACE(0001fafa);
+    CTitleFactoryEA* Construct();
+    bool FormatBody(wchar_t* text, DWORD* count);
+    bool SetTextBody(const wchar_t* text);
+    DWORD StateBody();
+    CPopupHandler* HandlerBody();
 };
 
 CTitleFactoryEA* CTitleFactoryEA::Construct()
@@ -876,7 +876,7 @@ template <class Setting> Setting* MakeSetting()
 
 }  // namespace
 
-extern "C" void RegisterStrings() XS_REPLACE(0001fafd);
+extern "C" void RegisterStrings();
 extern "C" void RegisterStrings()
 {
     g_networkSettings[0] = MakeSetting<CDebugMachineName>();
@@ -900,3 +900,388 @@ extern "C" void RegisterStrings()
     g_networkSettings[18] = MakeSetting<CTitleHostName>();
     g_networkSettings[19] = MakeSetting<CTitleMACAddress>();
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char DebugFactoryEA_tableDataType[];
+extern "C" const char DebugGateway_tableDataType[];
+extern "C" const char DebugIpAddress_tableDataType[];
+extern "C" const char DebugIpConfig_tableDataType[];
+extern "C" const char DebugIpConfig_toggleTableDataType[];
+extern "C" const char DebugMachineName_tableDataType[];
+extern "C" const char DebugSubnetMask_tableDataType[];
+extern "C" const char TitleDNSConfig_tableDataType[];
+extern "C" const char TitleDNSConfig_toggleTableDataType[];
+extern "C" const char TitleFactoryEA_tableDataType[];
+extern "C" const char TitleGateway_tableDataType[];
+extern "C" const char TitleHostName_tableDataType[];
+extern "C" const char TitleIpAddress_tableDataType[];
+extern "C" const char TitleIpConfig_tableDataType[];
+extern "C" const char TitleIpConfig_toggleTableDataType[];
+extern "C" const char TitleMACAddress_tableDataType[];
+extern "C" const char TitlePPPOEConfig_tableDataType[];
+extern "C" const char TitlePPPOEConfig_toggleTableDataType[];
+extern "C" const char TitlePPPOEPassword_tableDataType[];
+extern "C" const char TitlePPPOEServiceName_tableDataType[];
+extern "C" const char TitlePPPOEUserName_tableDataType[];
+extern "C" const char TitlePrimaryDNS_tableDataType[];
+extern "C" const char TitleSecondaryDNS_tableDataType[];
+extern "C" const char TitleSubnetMask_tableDataType[];
+
+SEEN(&CValueItem::CaptionBody);
+SEEN(&CValueItem::CheckTextBody);
+SEEN(&CValueItem::ResetBody);
+SEEN(&CValueItem::ShowHelpBody);
+SEEN(&CValueItem::TitleBody);
+
+// 0007c124
+const VTable<9> DebugMachineName_tableData = {
+    DebugMachineName_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CDebugMachineName::FormatBody),  // 03
+        SLOT(CDebugMachineName::SetTextBody),  // 04
+        SLOT(CDebugMachineName::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CDebugMachineName::ResetBody),  // 07
+        SLOT(CDebugMachineName::HandlerBody),  // 08
+    },
+};
+
+// 0007c154
+const VTable<1> DebugIpConfig_toggleTableData = {
+    DebugIpConfig_toggleTableDataType,
+    {
+        SLOT(DebugIpConfigToggle::ToggleBody),  // 00
+    },
+};
+
+// 0007c160
+const VTable<9> DebugIpConfig_tableData = {
+    DebugIpConfig_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CDebugIpConfig::FormatBody),  // 03
+        SLOT(CDebugIpConfig::SetTextBody),  // 04
+        SLOT(CDebugIpConfig::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CDebugIpConfig::HandlerBody),  // 08
+    },
+};
+
+// 0007c190
+const VTable<9> DebugIpAddress_tableData = {
+    DebugIpAddress_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CDebugIpAddress::FormatBody),  // 03
+        SLOT(CDebugIpAddress::SetTextBody),  // 04
+        SLOT(CDebugIpAddress::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CDebugIpAddress::HandlerBody),  // 08
+    },
+};
+
+// 0007c1c0
+const VTable<9> DebugSubnetMask_tableData = {
+    DebugSubnetMask_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CDebugSubnetMask::FormatBody),  // 03
+        SLOT(CDebugSubnetMask::SetTextBody),  // 04
+        SLOT(CDebugSubnetMask::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CDebugSubnetMask::HandlerBody),  // 08
+    },
+};
+
+// 0007c1f0
+const VTable<9> DebugGateway_tableData = {
+    DebugGateway_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CDebugGateway::FormatBody),  // 03
+        SLOT(CDebugGateway::SetTextBody),  // 04
+        SLOT(CDebugGateway::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CDebugGateway::HandlerBody),  // 08
+    },
+};
+
+// 0007c220
+const VTable<9> DebugFactoryEA_tableData = {
+    DebugFactoryEA_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CDebugFactoryEA::FormatBody),  // 03
+        SLOT(CDebugFactoryEA::SetTextBody),  // 04
+        SLOT(CDebugFactoryEA::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CDebugFactoryEA::HandlerBody),  // 08
+    },
+};
+
+// 0007c250
+const VTable<1> TitleIpConfig_toggleTableData = {
+    TitleIpConfig_toggleTableDataType,
+    {
+        SLOT(TitleIpConfigToggle::ToggleBody),  // 00
+    },
+};
+
+// 0007c25c
+const VTable<9> TitleIpConfig_tableData = {
+    TitleIpConfig_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleIpConfig::FormatBody),  // 03
+        SLOT(CTitleIpConfig::SetTextBody),  // 04
+        SLOT(CTitleIpConfig::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleIpConfig::HandlerBody),  // 08
+    },
+};
+
+// 0007c28c
+const VTable<9> TitleIpAddress_tableData = {
+    TitleIpAddress_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleIpAddress::FormatBody),  // 03
+        SLOT(CTitleIpAddress::SetTextBody),  // 04
+        SLOT(CTitleIpAddress::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleIpAddress::HandlerBody),  // 08
+    },
+};
+
+// 0007c2bc
+const VTable<9> TitleSubnetMask_tableData = {
+    TitleSubnetMask_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleSubnetMask::FormatBody),  // 03
+        SLOT(CTitleSubnetMask::SetTextBody),  // 04
+        SLOT(CTitleSubnetMask::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleSubnetMask::HandlerBody),  // 08
+    },
+};
+
+// 0007c2ec
+const VTable<9> TitleGateway_tableData = {
+    TitleGateway_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleGateway::FormatBody),  // 03
+        SLOT(CTitleGateway::SetTextBody),  // 04
+        SLOT(CTitleGateway::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleGateway::HandlerBody),  // 08
+    },
+};
+
+// 0007c31c
+const VTable<1> TitleDNSConfig_toggleTableData = {
+    TitleDNSConfig_toggleTableDataType,
+    {
+        SLOT(TitleDNSConfigToggle::ToggleBody),  // 00
+    },
+};
+
+// 0007c328
+const VTable<9> TitleDNSConfig_tableData = {
+    TitleDNSConfig_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleDNSConfig::FormatBody),  // 03
+        SLOT(CTitleDNSConfig::SetTextBody),  // 04
+        SLOT(CTitleDNSConfig::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleDNSConfig::HandlerBody),  // 08
+    },
+};
+
+// 0007c358
+const VTable<9> TitlePrimaryDNS_tableData = {
+    TitlePrimaryDNS_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitlePrimaryDNS::FormatBody),  // 03
+        SLOT(CTitlePrimaryDNS::SetTextBody),  // 04
+        SLOT(CTitlePrimaryDNS::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitlePrimaryDNS::HandlerBody),  // 08
+    },
+};
+
+// 0007c388
+const VTable<9> TitleSecondaryDNS_tableData = {
+    TitleSecondaryDNS_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleSecondaryDNS::FormatBody),  // 03
+        SLOT(CTitleSecondaryDNS::SetTextBody),  // 04
+        SLOT(CTitleSecondaryDNS::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleSecondaryDNS::HandlerBody),  // 08
+    },
+};
+
+// 0007c3b8
+const VTable<1> TitlePPPOEConfig_toggleTableData = {
+    TitlePPPOEConfig_toggleTableDataType,
+    {
+        SLOT(TitlePPPOEConfigToggle::ToggleBody),  // 00
+    },
+};
+
+// 0007c3c4
+const VTable<9> TitlePPPOEConfig_tableData = {
+    TitlePPPOEConfig_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitlePPPOEConfig::FormatBody),  // 03
+        SLOT(CTitlePPPOEConfig::SetTextBody),  // 04
+        SLOT(CTitlePPPOEConfig::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitlePPPOEConfig::HandlerBody),  // 08
+    },
+};
+
+// 0007c3f4
+const VTable<9> TitlePPPOEUserName_tableData = {
+    TitlePPPOEUserName_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitlePPPOEUserName::FormatBody),  // 03
+        SLOT(CTitlePPPOEUserName::SetTextBody),  // 04
+        SLOT(CTitlePPPOEUserName::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitlePPPOEUserName::HandlerBody),  // 08
+    },
+};
+
+// 0007c424
+const VTable<9> TitlePPPOEPassword_tableData = {
+    TitlePPPOEPassword_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitlePPPOEPassword::FormatBody),  // 03
+        SLOT(CTitlePPPOEPassword::SetTextBody),  // 04
+        SLOT(CTitlePPPOEPassword::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitlePPPOEPassword::HandlerBody),  // 08
+    },
+};
+
+// 0007c454
+const VTable<9> TitlePPPOEServiceName_tableData = {
+    TitlePPPOEServiceName_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitlePPPOEServiceName::FormatBody),  // 03
+        SLOT(CTitlePPPOEServiceName::SetTextBody),  // 04
+        SLOT(CTitlePPPOEServiceName::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitlePPPOEServiceName::HandlerBody),  // 08
+    },
+};
+
+// 0007c484
+const VTable<9> TitleHostName_tableData = {
+    TitleHostName_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleHostName::FormatBody),  // 03
+        SLOT(CTitleHostName::SetTextBody),  // 04
+        SLOT(CTitleHostName::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleHostName::HandlerBody),  // 08
+    },
+};
+
+// 0007c4b4
+const VTable<9> TitleMACAddress_tableData = {
+    TitleMACAddress_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleMACAddress::FormatBody),  // 03
+        SLOT(CTitleMACAddress::SetTextBody),  // 04
+        SLOT(CTitleMACAddress::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleMACAddress::HandlerBody),  // 08
+    },
+};
+
+// 0007c4e4
+const VTable<9> TitleFactoryEA_tableData = {
+    TitleFactoryEA_tableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        SLOT(CTitleFactoryEA::FormatBody),  // 03
+        SLOT(CTitleFactoryEA::SetTextBody),  // 04
+        SLOT(CTitleFactoryEA::StateBody),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        SLOT(CTitleFactoryEA::HandlerBody),  // 08
+    },
+};

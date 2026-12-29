@@ -51,16 +51,13 @@
     "src/button_hints.cpp",
     "src/globals.cpp",
     "src/tables.cpp",
-    "src/vtables.cpp",
     "src/descriptions.cpp",
+    "src/typeinfo.cpp",
+    "src/objects.cpp",
+    "src/live_account.cpp",
     "src/save_list.cpp",
     "src/variables.cpp",
     "src/startup.cpp"
-  ],
-  "additionalLibraries": [
-    "analysis/xshell_original.lib",
-    "analysis/libxapi_fixed.lib",
-    "analysis/libc_ms.lib"
   ],
   "deployPaths": [
     "media",

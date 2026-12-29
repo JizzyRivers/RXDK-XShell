@@ -6,8 +6,8 @@
 
 #include "menu.h"
 
-extern "C" void* XS_STDCALL LoadStrings(const char* path,
-                                        const void* language) XS_REPLACE(000a1132);
+extern "C" void* __stdcall LoadStrings(const char* path,
+                                        const void* language);
 
 namespace {
 
@@ -52,7 +52,7 @@ void* ReadTable(HANDLE file, const Language& language)
 }  // namespace
 
 // INVALID_HANDLE_VALUE if the file has no table for the language.
-extern "C" void* XS_STDCALL LoadStrings(const char* path, const void* language)
+extern "C" void* __stdcall LoadStrings(const char* path, const void* language)
 {
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
                               0, nullptr);
@@ -79,7 +79,7 @@ extern "C" void* XS_STDCALL LoadStrings(const char* path, const void* language)
 }
 
 // The table is a count, then pairs of id and offset in order of id.
-extern "C" const wchar_t* XS_STDCALL LookupString(void* table, DWORD id)
+extern "C" const wchar_t* __stdcall LookupString(void* table, DWORD id)
 {
     const DWORD* words = static_cast<const DWORD*>(table);
     DWORD low = 0;

@@ -11,12 +11,10 @@
 #include "tables.h"
 #include "vtables.h"
 #include "descriptions.h"
+#include "typeinfo.h"
+#include "creators.h"
+#include "strings.h"
 
-extern "C" void XS_THISCALL DestructString(CStringValue* value) XS_REPLACE(0001a263);
-
-extern "C" char TypeChooser[] XS_ORIGINAL(001bc63c);
-extern "C" char TypeActions[] XS_ORIGINAL(001bc7a0);
-extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
 
 namespace {
 
@@ -48,7 +46,7 @@ enum Step {
 
 bool UnitInserted(DWORD index) { return (g_insertedUnits & g_unitBits[index]) != 0; }
 
-bool XS_STDCALL CheckUnitName(const wchar_t* text, int final)
+bool __stdcall CheckUnitName(const wchar_t* text, int final)
 {
     if (wcslen(text) < 0x20)
         return true;
@@ -59,7 +57,7 @@ bool XS_STDCALL CheckUnitName(const wchar_t* text, int final)
 void EnableEntry(CCompositeControl* list, DWORD id, bool enabled)
 {
     if (CCompositeControl* entry =
-            ControlAs<CCompositeControl>(list->FindChild(id, 0), TypeCompositeControl))
+            ControlAs<CCompositeControl>(list->FindChild(id, 0), CCompositeControl_type))
         entry->SetFlag2(enabled);
 }
 
@@ -68,16 +66,16 @@ void EnableEntry(CCompositeControl* list, DWORD id, bool enabled)
 // Chooses a memory unit.
 class CUnitChooser : public CModalMessageControl {
 public:
-    CUnitChooser* Construct() XS_REPLACE(0001d616);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0001d64e);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CUnitChooser** created) XS_REPLACE(0001d6c2);
-    void HandleInputBody(void* a, void* b) XS_REPLACE(0001d77d);
-    void SelectionChangedBody() XS_REPLACE(0001cc5c);
+    CUnitChooser* Construct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CUnitChooser** created);
+    void HandleInputBody(void* a, void* b);
+    void SelectionChangedBody();
 
-    void EnableUnit(DWORD index, bool enabled) XS_REPLACE(0001cb17);
-    void Setup(int kind, DWORD excluded) XS_REPLACE(0001cb6c);
-    void Refresh() XS_REPLACE(0001ce6c);
+    void EnableUnit(DWORD index, bool enabled);
+    void Setup(int kind, DWORD excluded);
+    void Refresh();
 
     BYTE m_users[0x380];  // 074  the Xbox Live accounts on the hard disk
     DWORD m_userCount;    // 3f4
@@ -92,9 +90,9 @@ static_assert(sizeof(CUnitChooser) == 0x400);
 // The chooser seen as a pop-up: `this` is 64 bytes into it.
 class CUnitChooserHandler {
 public:
-    bool HandleButtonBody(int button, int* result) XS_REPLACE(0001cd9a);
-    int GetButtonHintBody(int kind) XS_REPLACE(0001cab8);
-    void RefreshBody() XS_REPLACE(0001ceaa);
+    bool HandleButtonBody(int button, int* result);
+    int GetButtonHintBody(int kind);
+    void RefreshBody();
 
     CUnitChooser* Dialog()
     {
@@ -115,13 +113,13 @@ public:
 // Chooses what to do with a unit.
 class CUnitActions : public CModalMessageControl {
 public:
-    CUnitActions* Construct() XS_REPLACE(0001d676);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(0001d69a);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CUnitActions** created) XS_REPLACE(0001d792);
-    void SelectionChangedBody() XS_REPLACE(0001cc7f);
+    CUnitActions* Construct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CUnitActions** created);
+    void SelectionChangedBody();
 
-    void Setup(DWORD unit) XS_REPLACE(0001d145);
+    void Setup(DWORD unit);
 
     DWORD m_unit;  // 74
 };
@@ -130,27 +128,27 @@ static_assert(sizeof(CUnitActions) == 0x78);
 
 class CUnitActionsHandler {
 public:
-    void RefreshBody() XS_REPLACE(0001d0c3);
+    void RefreshBody();
 };
 
 class CMemoryUnitScreen : public CMenuScreen {
 public:
-    CMemoryUnitScreen* Construct() XS_REPLACE(0001cd68);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CMemoryUnitScreen** created) XS_REPLACE(0001d2da);
-    bool HandleButtonBody(int button) XS_REPLACE(0001cd8d);
-    int GetButtonHintBody(int kind) XS_REPLACE(0001cd92);
-    void DrawBody(void* context) XS_REPLACE(0001cd97);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(0001d3cd);
-    void OnEnterBody() XS_REPLACE(0001d318);
-    void OnPopupResultBody(int result, void* context) XS_REPLACE(0001dac8);
+    CMemoryUnitScreen* Construct();
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CMemoryUnitScreen** created);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void DrawBody(void* context);
+    void HandleInputBody(void* a, DWORD b);
+    void OnEnterBody();
+    void OnPopupResultBody(int result, void* context);
 
-    void ShowActions() XS_REPLACE(0001d40c);
-    void OnAction(int action) XS_REPLACE(0001d8e0);
-    void ConfirmFormat() XS_REPLACE(0001d4a7);
-    void ConfirmUnformat() XS_REPLACE(0001d504);
-    void ApplyName() XS_REPLACE(0001ccee);
-    void CreateFile() XS_REPLACE(0001d5a8);
+    void ShowActions();
+    void OnAction(int action);
+    void ConfirmFormat();
+    void ConfirmUnformat();
+    void ApplyName();
+    void CreateFile();
 
     void DeleteName();
 
@@ -183,7 +181,7 @@ void* CUnitChooser::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CUnitChooser::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CUnitChooser::Create(void* context, const ControlDescription* description,
                                         CUnitChooser** created)
 {
     *created = nullptr;
@@ -246,7 +244,7 @@ void CUnitChooser::Setup(int kind, DWORD excluded)
         m_kind = 0;
     }
 
-    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3E8, 1), TypeTextControl))
+    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3E8, 1), CTextControl_type))
         text->SetText(LocalisedString(heading), 0);
     Handler()->Refresh();
 }
@@ -302,12 +300,12 @@ void CUnitChooserHandler::RefreshBody()
         const DWORD blocks = HardDisk()->FreeBlocks();
         ReadUsersOnDisk(dialog->m_users, &dialog->m_userCount);
         if (dialog->m_userCount == 0)
-            PrintWide(text, 0x200, LocalisedString(0x1266), blocks);
+            _snwprintf(text, 0x200, LocalisedString(0x1266), blocks);
         else if (dialog->m_userCount == 1)
-            PrintWide(text, 0x200, LocalisedString(0x126C), blocks,
+            _snwprintf(text, 0x200, LocalisedString(0x126C), blocks,
                       reinterpret_cast<const wchar_t*>(dialog->m_users + 0xC));
         else
-            PrintWide(text, 0x200, LocalisedString(0x1267), blocks, dialog->m_userCount);
+            _snwprintf(text, 0x200, LocalisedString(0x1267), blocks, dialog->m_userCount);
     } else if (current >= kFirstUnitEntry && current < kFirstUnitEntry + kMemoryUnits) {
         const DWORD index = current - kFirstUnitEntry;
         CMemoryUnit& unit = MemoryUnits()[index];
@@ -322,14 +320,14 @@ void CUnitChooserHandler::RefreshBody()
             if (FAILED(ReadUserOnUnit(unit.m_port, unit.m_slot, user, &found)))
                 found = FALSE;
             if (found) {
-                PrintWide(text, 0x200, LocalisedString(0x126C), blocks,
+                _snwprintf(text, 0x200, LocalisedString(0x126C), blocks,
                           reinterpret_cast<const wchar_t*>(user + 0xC));
             } else {
                 unit.ReadName();
                 if (unit.m_volumeName && unit.m_volumeName[0])
-                    PrintWide(text, 0x200, LocalisedString(0x126B), blocks, unit.m_volumeName);
+                    _snwprintf(text, 0x200, LocalisedString(0x126B), blocks, unit.m_volumeName);
                 else
-                    PrintWide(text, 0x200, LocalisedString(0x126A), blocks);
+                    _snwprintf(text, 0x200, LocalisedString(0x126A), blocks);
             }
         }
     }
@@ -355,7 +353,7 @@ void* CUnitActions::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CUnitActions::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CUnitActions::Create(void* context, const ControlDescription* description,
                                         CUnitActions** created)
 {
     *created = nullptr;
@@ -397,7 +395,7 @@ void CUnitActions::Setup(DWORD unit)
         selected = kFormat;
         for (DWORD id = kUnformat; id <= kCreateFile; ++id) {
             if (CCompositeControl* entry = ControlAs<CCompositeControl>(m_grid->FindChild(id, 0),
-                                                                        TypeCompositeControl))
+                                                                        CCompositeControl_type))
                 entry->SetVisible(false);
         }
     }
@@ -409,7 +407,7 @@ void CUnitActions::Setup(DWORD unit)
         name = chosen.m_volumeName;
     }
     wchar_t heading[0x400];
-    PrintWide(heading, 0x400, LocalisedString(0x1284), chosen.m_name, name);
+    _snwprintf(heading, 0x400, LocalisedString(0x1284), chosen.m_name, name);
     heading[0x3FF] = 0;
     m_heading->SetText(heading, 0);
 }
@@ -444,7 +442,7 @@ CMemoryUnitScreen* CMemoryUnitScreen::Construct()
     return this;
 }
 
-HRESULT XS_STDCALL CMemoryUnitScreen::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CMemoryUnitScreen::Create(void* context, const ControlDescription* description,
                                              CMemoryUnitScreen** created)
 {
     *created = nullptr;
@@ -470,7 +468,7 @@ void CMemoryUnitScreen::OnEnterBody()
 {
     CCommonControl* control = nullptr;
     if (CreateControl(g_controlContext, g_emptyDescription, &control) >= 0) {
-        if (CUnitChooser* chooser = ControlAs<CUnitChooser>(control, TypeChooser)) {
+        if (CUnitChooser* chooser = ControlAs<CUnitChooser>(control, CMemoryAreaChooser_type)) {
             chooser->Setup(1, 0);
             chooser->SelectEntry(SavedBlock()->memoryUnit);
             m_unit = 0xFFFFFFFF;
@@ -488,7 +486,7 @@ void CMemoryUnitScreen::ShowActions()
     CCommonControl* control = nullptr;
     if (CreateControl(g_controlContext, g_actionsDescription, &control) < 0)
         g_menuSystem->Back();
-    if (CUnitActions* actions = ControlAs<CUnitActions>(control, TypeActions)) {
+    if (CUnitActions* actions = ControlAs<CUnitActions>(control, CMemoryUnitActions_type)) {
         actions->Setup(m_unit);
         if (g_menuSystem->ShowPopup(actions->Handler(), reinterpret_cast<void*>(kChoosingAction),
                                     nullptr, true))
@@ -498,14 +496,14 @@ void CMemoryUnitScreen::ShowActions()
 }
 
 // Formatting runs on the progress pop-up's thread.
-extern "C" int XS_STDCALL FormatUnitWork(void* progress, void* context) XS_REPLACE(0001ccb8);
-extern "C" int XS_STDCALL FormatUnitWork(void* progress, void* context)
+extern "C" int __stdcall FormatUnitWork(void* progress, void* context);
+extern "C" int __stdcall FormatUnitWork(void* progress, void* context)
 {
     return MemoryUnits()[reinterpret_cast<DWORD>(context)].Format(1);
 }
 
-extern "C" int XS_STDCALL EraseUnitWork(void* progress, void* context) XS_REPLACE(0001ccd4);
-extern "C" int XS_STDCALL EraseUnitWork(void* progress, void* context)
+extern "C" int __stdcall EraseUnitWork(void* progress, void* context);
+extern "C" int __stdcall EraseUnitWork(void* progress, void* context)
 {
     return MemoryUnits()[reinterpret_cast<DWORD>(context)].Erase();
 }
@@ -606,7 +604,7 @@ void CMemoryUnitScreen::CreateFile()
 void CMemoryUnitScreen::DeleteName()
 {
     if (m_nameValue) {
-        DestructString(m_nameValue);
+        DestructStringValue(m_nameValue);
         xs_delete(m_nameValue);
         m_nameValue = nullptr;
     }
@@ -676,4 +674,183 @@ void CMemoryUnitScreen::OnPopupResultBody(int result, void* context)
             ShowActions();
         return;
     }
+}
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CMemoryUnitScreen_tableType[];
+extern "C" const char CUnitActionsHandler_tableType[];
+extern "C" const char CUnitActions_tableType[];
+extern "C" const char CUnitChooserHandler_tableType[];
+extern "C" const char CUnitChooser_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::DrawBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+SEEN(&CDefaultPopupHandler::Slot5Body);
+SEEN(&CDefaultPopupHandler::Slot7Body);
+SEEN(&CDefaultPopupHandler::Slot8Body);
+SEEN(&CMenuScreen::OnLeaveBody);
+SEEN(&CMenuScreen::ParentBody);
+SEEN(&CMenuScreen::SetParentBody);
+SEEN(&CMenuScreen::SetTitleBody);
+SEEN(&CMenuScreen::Slot11Body);
+SEEN(&CMenuScreen::Slot15Body);
+SEEN(&CMenuScreen::TitleBody);
+SEEN(&CModalMessageHandler::GetButtonHintBody);
+SEEN(&CModalMessageHandler::HandleButtonBody);
+SEEN(&CModalMessageHandler::Slot3Body);
+SEEN(&CModalMessageHandler::Slot4Body);
+SEEN(&ScreenClearHelp);
+SEEN(&ScreenNo13);
+SEEN(&ScreenNo14);
+
+ADJUSTOR(Adjust_8626a, 100, &CUnitChooser::DeletingDestructor)
+
+ADJUSTOR(Adjust_8627e, 100, &CUnitChooser::HandleInputBody)
+
+ADJUSTOR(Adjust_86274, 100, &CUnitActions::DeletingDestructor)
+
+// 0007bf64
+const VTable<16> CMemoryUnitScreen_table = {
+    CMemoryUnitScreen_tableType,
+    {
+        SLOT(CMemoryUnitScreen::HandleButtonBody),  // 00
+        SLOT(CMemoryUnitScreen::GetButtonHintBody),  // 01
+        SLOT(CMemoryUnitScreen::DrawBody),  // 02
+        SLOT(CMemoryUnitScreen::HandleInputBody),  // 03
+        SLOT(CMenuScreen::SetTitleBody),  // 04
+        SLOT(CMenuScreen::TitleBody),  // 05
+        SLOT(CMenuScreen::ParentBody),  // 06
+        SLOT(CMenuScreen::SetParentBody),  // 07
+        SLOT(CMemoryUnitScreen::OnEnterBody),  // 08
+        SLOT(CMenuScreen::OnLeaveBody),  // 09
+        SLOT(ScreenClearHelp),  // 10
+        SLOT(CMenuScreen::Slot11Body),  // 11
+        SLOT(CMemoryUnitScreen::OnPopupResultBody),  // 12
+        SLOT(ScreenNo13),  // 13
+        SLOT(ScreenNo14),  // 14
+        SLOT(CMenuScreen::Slot15Body),  // 15
+    },
+};
+
+// 0007bfb8
+const VTable<9> CUnitChooserHandler_table = {
+    CUnitChooserHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_8626a),  // 00
+        SLOT(CUnitChooserHandler::HandleButtonBody),  // 01
+        SLOT(CUnitChooserHandler::GetButtonHintBody),  // 02
+        SLOT(CModalMessageHandler::Slot3Body),  // 03
+        SLOT(CModalMessageHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CUnitChooserHandler::RefreshBody),  // 06
+        PLAIN_SLOT(Adjust_8627e),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007bfec
+const VTable<23> CUnitChooser_table = {
+    CUnitChooser_tableType,
+    {
+        SLOT(CUnitChooser::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CUnitChooser::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+        SLOT(CUnitChooser::SelectionChangedBody),  // 22
+    },
+};
+
+// 0007c060
+const VTable<9> CUnitActionsHandler_table = {
+    CUnitActionsHandler_tableType,
+    {
+        PLAIN_SLOT(Adjust_86274),  // 00
+        SLOT(CModalMessageHandler::HandleButtonBody),  // 01
+        SLOT(CModalMessageHandler::GetButtonHintBody),  // 02
+        SLOT(CModalMessageHandler::Slot3Body),  // 03
+        SLOT(CModalMessageHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CUnitActionsHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007c094
+const VTable<23> CUnitActions_table = {
+    CUnitActions_tableType,
+    {
+        SLOT(CUnitActions::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+        SLOT(CUnitActions::SelectionChangedBody),  // 22
+    },
+};
+
+extern "C" const void* const kMemoryUnitScreen = SLOT(CMemoryUnitScreen::Create);
+
+extern "C" const void* const kUnitChooser = SLOT(CUnitChooser::Create);
+
+extern "C" const void* const kUnitActions = SLOT(CUnitActions::Create);
+
+void SetupUnitChooser(void* chooser, int kind, DWORD excluded)
+{
+    static_cast<CUnitChooser*>(chooser)->Setup(kind, excluded);
 }

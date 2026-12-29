@@ -8,6 +8,7 @@
 #include "variables.h"
 #include "vtables.h"
 #include "descriptions.h"
+#include "typeinfo.h"
 
 // The C++ library strings in the original objects. Text shorter than the
 // inline buffer is held in it.
@@ -141,10 +142,10 @@ struct OtherInfo {
 
 class CProgramItemEntry : public CMenuItem {
 public:
-    void SetScreenBody(CMenuScreen* screen) XS_REPLACE(00020756);
-    bool HandleButtonBody(int button) XS_REPLACE(0002141f);
-    int GetButtonHintBody(int kind) XS_REPLACE(000205bc);
-    void HighlightedBody() XS_REPLACE(000218a9);
+    void SetScreenBody(CMenuScreen* screen);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void HighlightedBody();
 
     OtherInfo* m_other;  // 04
     TitleInfo* m_title;  // 08
@@ -155,21 +156,21 @@ public:
 
 class CProgramItem : public CCompositeControl {
 public:
-    CProgramItem* Construct() XS_REPLACE(00020719);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00020b8f);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CProgramItem** created) XS_REPLACE(00020759);
+    CProgramItem* Construct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CProgramItem** created);
 
-    void SetVisibleUnlessTitle(bool visible) XS_REPLACE(0002053f);
-    bool CanDelete() const XS_REPLACE(00020550);
-    void Hide() XS_REPLACE(0002058e);
+    void SetVisibleUnlessTitle(bool visible);
+    bool CanDelete() const;
+    void Hide();
     // Deletes the title's files: 0 done, 1 something was left, 2 cancelled.
-    int DeleteFiles(void* progress) XS_REPLACE(000214f2);
-    void SetSize(DWORD low, DWORD high) XS_REPLACE(000204d8);
-    void SetSelectedIcon(bool selected) XS_REPLACE(000205ee);
-    void Layout(bool large) XS_REPLACE(000207fa);
-    HRESULT SetOther(OtherInfo* other) XS_REPLACE(00020d44);
-    HRESULT SetTitle(TitleInfo* title) XS_REPLACE(00020e0e);
+    int DeleteFiles(void* progress);
+    void SetSize(DWORD low, DWORD high);
+    void SetSelectedIcon(bool selected);
+    void Layout(bool large);
+    HRESULT SetOther(OtherInfo* other);
+    HRESULT SetTitle(TitleInfo* title);
 
     CProgramItemEntry m_item;  // 64
 };
@@ -189,13 +190,13 @@ struct ScanDirectory {
 // at a time.
 class CTitleScanner {
 public:
-    CTitleScanner* Construct() XS_REPLACE(00016e63);
-    void Start(DWORD interval) XS_REPLACE(00029601);
-    void Stop() XS_REPLACE(000272ff);
-    void Lock() XS_REPLACE(00027342);
-    void Unlock() XS_REPLACE(00027353);
+    CTitleScanner* Construct();
+    void Start(DWORD interval);
+    void Stop();
+    void Lock();
+    void Unlock();
     // Brings the list control up to date; true if it changed.
-    bool Fill(CCompositeControl* list, DWORD sortOrder) XS_REPLACE(000282bb);
+    bool Fill(CCompositeControl* list, DWORD sortOrder);
 
     XsList<TitleInfo*> m_titles;      // 00
     XsList<OtherInfo*> m_others;      // 0c  executables that belong to no title
@@ -241,29 +242,29 @@ static_assert(sizeof(CTitleScanner) == 0x174);
 
 class CLaunchMenu : public CStdMenuScreen {
 public:
-    CLaunchMenu* Construct() XS_REPLACE(00016884);
-    void Destruct() XS_REPLACE(000168bc);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00016b46);
-    HRESULT InitBody(void* context, const ControlDescription* description) XS_REPLACE(00016f14);
-    bool HandleButtonBody(int button) XS_REPLACE(00016fe7);
-    int GetButtonHintBody(int kind) XS_REPLACE(00016656);
-    void HandleInputBody(void* a, DWORD b) XS_REPLACE(000165e0);
-    void OnEnterBody() XS_REPLACE(00016aa5);
-    int Slot15Body() XS_REPLACE(000168ac);
+    CLaunchMenu* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    HRESULT InitBody(void* context, const ControlDescription* description);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void HandleInputBody(void* a, DWORD b);
+    void OnEnterBody();
+    int Slot15Body();
 
-    void ShowSortTitle() XS_REPLACE(000165b8);
-    void StopScanning() XS_REPLACE(00016647);
-    void ApplySortOrder() XS_REPLACE(00016681);
-    void LayoutList() XS_REPLACE(000168c9);
-    bool DeleteCurrent() XS_REPLACE(00016d40);
+    void ShowSortTitle();
+    void StopScanning();
+    void ApplySortOrder();
+    void LayoutList();
+    bool DeleteCurrent();
 
     // Deleting a title: confirm, then work on a thread, then report.
-    void Confirmed(int result) XS_REPLACE(00016c55);
-    int DeleteWork(void* progress) XS_REPLACE(00016713);
-    void Deleted(int result) XS_REPLACE(00016a16);
-    static void XS_STDCALL ConfirmedCallback(int result, void* menu) XS_REPLACE(00016cf4);
-    static int XS_STDCALL DeleteWorkCallback(void* progress, void* menu) XS_REPLACE(00016a02);
-    static void XS_STDCALL DeletedCallback(int result, void* menu) XS_REPLACE(00016b69);
+    void Confirmed(int result);
+    int DeleteWork(void* progress);
+    void Deleted(int result);
+    static void __stdcall ConfirmedCallback(int result, void* menu);
+    static int __stdcall DeleteWorkCallback(void* progress, void* menu);
+    static void __stdcall DeletedCallback(int result, void* menu);
 
     CTitleScanner* m_scanner;  // 14
     bool m_sortOrder;          // 18
@@ -284,16 +285,11 @@ static_assert(sizeof(CLaunchMenu) == 0x24);
 // Hands a texture image what to show; in images.cpp.
 void SetImage(void* image, void* texture, DWORD width, DWORD height, DWORD second,
               DWORD secondWidth, DWORD secondHeight);
-extern "C" void XS_STDCALL FormatSize(DWORD low, DWORD high, wchar_t* out,
-                                      DWORD count) XS_REPLACE(0002accd);
+extern "C" void __stdcall FormatSize(DWORD low, DWORD high, wchar_t* out,
+                                      DWORD count);
 
-extern "C" void XS_THISCALL SetScrollPosition(void* bar, int a, int b, int c,
-                                             int d) XS_REPLACE(000a3ec0);
+extern "C" void __thiscall SetScrollPosition(void* bar, int a, int b, int c,
+                                             int d);
 void ListRefresh(CCompositeControl* list);  // in list.cpp
-extern "C" void XS_THISCALL PlaySortSound(void* sounds) XS_REPLACE(00021cab);
+extern "C" void __thiscall PlaySortSound(void* sounds);
 
-extern "C" char TypeProgramItem[] XS_ORIGINAL(001bc4ec);
-extern "C" char TypeText[] XS_ORIGINAL(001a76e0);
-extern "C" char TypeImage[] XS_ORIGINAL(001bcb24);
-extern "C" char TypeExtra[] XS_ORIGINAL(001bcb50);
-extern "C" char TypeScrollBar[] XS_ORIGINAL(001bc52c);

@@ -3,12 +3,13 @@
 #include "settings.h"
 #include "vtables.h"
 
-// Every setting that has registered itself.
-extern "C" struct {
+// Every setting that has registered itself: a list AppendSetting adds to.
+static struct {
+    DWORD allocator;
     CValueItem** begin;
     CValueItem** end;
-} g_allSettings XS_ORIGINAL(001c54a0);
-extern "C" char g_allSettingsVector[] XS_ORIGINAL(001c549c);
+    CValueItem** capacity;
+} g_allSettings;
 
 // What a listener answers to.
 class CValueListenerSlots {
@@ -39,10 +40,10 @@ void CValueItem::Register(DWORD id, DWORD title, DWORD caption, DWORD help)
     m_captionId = caption;
     m_helpId = help;
     CValueItem* self = this;
-    AppendSetting(g_allSettingsVector, reinterpret_cast<void**>(&self));
+    AppendSetting(&g_allSettings, reinterpret_cast<void**>(&self));
 }
 
-CValueItem* XS_STDCALL FindSetting(void* id)
+CValueItem* __stdcall FindSetting(void* id)
 {
     for (CValueItem** item = g_allSettings.begin; item != g_allSettings.end; item++) {
         if (reinterpret_cast<void*>((*item)->m_id) == id)
@@ -103,3 +104,23 @@ void CValueItem::NotifyState()
     for (void** entry = m_begin; entry != m_end; entry++)
         Listener(*entry)->StateChanged(this);
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char ValueItem_baseTableDataType[];
+
+// 0007b808
+const VTable<9> ValueItem_baseTableData = {
+    ValueItem_baseTableDataType,
+    {
+        SLOT(CValueItem::TitleBody),  // 00
+        SLOT(CValueItem::ShowHelpBody),  // 01
+        SLOT(CValueItem::CaptionBody),  // 02
+        PLAIN_SLOT(PureCall),  // 03
+        PLAIN_SLOT(PureCall),  // 04
+        PLAIN_SLOT(PureCall),  // 05
+        SLOT(CValueItem::CheckTextBody),  // 06
+        SLOT(CValueItem::ResetBody),  // 07
+        PLAIN_SLOT(PureCall),  // 08
+    },
+};

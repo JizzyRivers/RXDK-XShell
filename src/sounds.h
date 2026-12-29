@@ -5,17 +5,16 @@
 #include <xtl.h>
 #include <dsound.h>
 
-#include "xshell_original.h"
 
 class CWaveSound {
 public:
-    CWaveSound* Construct() XS_REPLACE(0009beb5);
-    void Destroy() XS_REPLACE(0009bed7);
-    bool Open(IDirectSound* device, const char* path, long volume) XS_REPLACE(0009c033);
-    void SetVolume(long volume) XS_REPLACE(0009bff5);
-    bool Playing() XS_REPLACE(0009bfc9);
-    void Rewind() XS_REPLACE(0009c01d);
-    void Play() XS_REPLACE(0009c0cf);
+    CWaveSound* Construct();
+    void Destroy();
+    bool Open(IDirectSound* device, const char* path, long volume);
+    void SetVolume(long volume);
+    bool Playing();
+    void Rewind();
+    void Play();
 
     IDirectSound* m_device;        // 00
     IDirectSoundBuffer* m_buffer;  // 04
@@ -26,7 +25,7 @@ public:
     DWORD m_open;                  // 2c
 
 private:
-    bool Load() XS_REPLACE(0009bf23);
+    bool Load();
 };
 
 static_assert(sizeof(XMEDIAPACKET) == 0x18);
@@ -37,8 +36,8 @@ class CSoundBank {
 public:
     enum Kind { Select, Back, Move, Key, Error, Count };
 
-    HRESULT Load(IDirectSound* device) XS_REPLACE(00021b6b);
-    DWORD Playing(DWORD which) XS_REPLACE(00021c45);
+    HRESULT Load(IDirectSound* device);
+    DWORD Playing(DWORD which);
 
     CWaveSound* m_sounds;
 };

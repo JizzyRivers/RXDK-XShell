@@ -5,6 +5,8 @@
 
 #include "dialogs.h"
 #include "vtables.h"
+#include "typeinfo.h"
+#include "creators.h"
 
 // The description's data for either entry.
 struct ValueItemData {
@@ -26,13 +28,10 @@ struct CToggleItemListener {
     void* const* vtable;
 };
 
-extern "C" char TypeToggleableValue[] XS_ORIGINAL(001bc7dc);
-extern "C" char TypeValueText[] XS_ORIGINAL(001a76e0);
-
 static CTextControl* ChildText(CCompositeControl& control, DWORD id)
 {
     return static_cast<CTextControl*>(
-        DynamicCast(control.FindChild(id, 1), 0, TypeCommonControl, TypeValueText, FALSE));
+        DynamicCast(control.FindChild(id, 1), 0, CCommonControl_type, CTextControl_type, FALSE));
 }
 
 // Reads the setting again and shows it. `state` picks one of the four colours.
@@ -51,17 +50,17 @@ static void ShowValue(CValueItem* setting, wchar_t* text, DWORD& state, CTextCon
 
 class CValueMenuItem : public CMenuItem {
 public:
-    CValueMenuItem* Construct() XS_REPLACE(00024a1b);
-    void Destruct() XS_REPLACE(00024ac0);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00024a9d);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CCompositeControl** created) XS_REPLACE(0002585c);
-    HRESULT Load(void* context, const ValueItemData* data) XS_REPLACE(0002554a);
+    CValueMenuItem* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CCompositeControl** created);
+    HRESULT Load(void* context, const ValueItemData* data);
 
-    void SetScreenBody(CMenuScreen* screen) XS_REPLACE(00023f0c);
-    bool HandleButtonBody(int button) XS_REPLACE(0002464d);
-    int GetButtonHintBody(int kind) XS_REPLACE(00023f19);
-    void HighlightedBody() XS_REPLACE(00023f42);
+    void SetScreenBody(CMenuScreen* screen);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void HighlightedBody();
 
     CCompositeControl m_control;    // 004
     CValueItemListener m_listener;  // 068
@@ -79,17 +78,17 @@ public:
 
 class CToggleValueMenuItem : public CMenuItem {
 public:
-    CToggleValueMenuItem* Construct() XS_REPLACE(0002448a);
-    void Destruct() XS_REPLACE(00024af4);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00024ad1);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CCompositeControl** created) XS_REPLACE(0002592b);
-    HRESULT Load(void* context, const ValueItemData* data) XS_REPLACE(000256b5);
+    CToggleValueMenuItem* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CCompositeControl** created);
+    HRESULT Load(void* context, const ValueItemData* data);
 
-    void SetScreenBody(CMenuScreen* screen) XS_REPLACE(00024027);
-    bool HandleButtonBody(int button) XS_REPLACE(0002402a);
-    int GetButtonHintBody(int kind) XS_REPLACE(000240a7);
-    void HighlightedBody() XS_REPLACE(000240d0);
+    void SetScreenBody(CMenuScreen* screen);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void HighlightedBody();
 
     CCompositeControl m_control;     // 004
     CToggleItemListener m_listener;  // 068
@@ -114,20 +113,20 @@ static_assert(sizeof(CToggleValueMenuItem) == 0x29c);
 // The controls' Draw, entered with the address of the control inside the entry.
 class CValueMenuItemControl : public CCompositeControl {
 public:
-    void DrawValueBody(void* context) XS_REPLACE(00023e34);
-    void DrawToggleBody(void* context) XS_REPLACE(00023f4f);
+    void DrawValueBody(void* context);
+    void DrawToggleBody(void* context);
 };
 
 // The listeners' slots, entered with the address of the base inside the entry.
 struct CValueItemChanges : CValueItemListener {
-    void Slot0Body(void* setting) XS_REPLACE(00024a82);
-    void Slot1Body(void* setting) XS_REPLACE(00024a85);
-    void Slot2Body(void* setting) XS_REPLACE(00024a91);
+    void Slot0Body(void* setting);
+    void Slot1Body(void* setting);
+    void Slot2Body(void* setting);
 };
 struct CToggleItemChanges : CToggleItemListener {
-    void Slot0Body(void* setting) XS_REPLACE(000244e2);
-    void Slot1Body(void* setting) XS_REPLACE(000244e5);
-    void Slot2Body(void* setting) XS_REPLACE(000244f1);
+    void Slot0Body(void* setting);
+    void Slot1Body(void* setting);
+    void Slot2Body(void* setting);
 };
 
 template <class T> static T* EntryOf(void* member, size_t offset)
@@ -196,7 +195,7 @@ void* CValueMenuItem::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CValueMenuItem::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CValueMenuItem::Create(void* context, const ControlDescription* description,
                                           CCompositeControl** created)
 {
     *created = nullptr;
@@ -287,7 +286,7 @@ void* CToggleValueMenuItem::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CToggleValueMenuItem::Create(void* context,
+HRESULT __stdcall CToggleValueMenuItem::Create(void* context,
                                                 const ControlDescription* description,
                                                 CCompositeControl** created)
 {
@@ -340,7 +339,7 @@ bool CToggleValueMenuItem::HandleButtonBody(int button)
     } else {
         PlaySelectSound(g_sounds);
         CToggleableValue* value = static_cast<CToggleableValue*>(
-            DynamicCast(m_setting, 0, TypeValueItem, TypeToggleableValue, FALSE));
+            DynamicCast(m_setting, 0, CValueItem_type, CToggleableValue_type, FALSE));
         if (value) {
             value->Toggle(button);
             m_changed = true;
@@ -355,3 +354,141 @@ int CToggleValueMenuItem::GetButtonHintBody(int kind)
 }
 
 void CToggleValueMenuItem::HighlightedBody() { m_setting->ShowHelp(); }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char ToggleItem_controlTableDataType[];
+extern "C" const char ToggleItem_entryTableDataType[];
+extern "C" const char ToggleItem_listenerTableDataType[];
+extern "C" const char ValueItem_controlTableDataType[];
+extern "C" const char ValueItem_entryTableDataType[];
+extern "C" const char ValueItem_listenerTableDataType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+
+ADJUSTOR(Adjust_8629c, 4, &CToggleValueMenuItem::DeletingDestructor)
+
+ADJUSTOR(Adjust_862a6, 4, &CValueMenuItem::DeletingDestructor)
+
+// 0007cc14
+const VTable<3> ToggleItem_listenerTableData = {
+    ToggleItem_listenerTableDataType,
+    {
+        SLOT(CToggleItemChanges::Slot0Body),  // 00
+        SLOT(CToggleItemChanges::Slot1Body),  // 01
+        SLOT(CToggleItemChanges::Slot2Body),  // 02
+    },
+};
+
+// 0007cc28
+const VTable<4> ToggleItem_entryTableData = {
+    ToggleItem_entryTableDataType,
+    {
+        SLOT(CToggleValueMenuItem::SetScreenBody),  // 00
+        SLOT(CToggleValueMenuItem::HandleButtonBody),  // 01
+        SLOT(CToggleValueMenuItem::GetButtonHintBody),  // 02
+        SLOT(CToggleValueMenuItem::HighlightedBody),  // 03
+    },
+};
+
+// 0007cc44
+const VTable<22> ToggleItem_controlTableData = {
+    ToggleItem_controlTableDataType,
+    {
+        PLAIN_SLOT(Adjust_8629c),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CValueMenuItemControl::DrawToggleBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};
+
+// 0007ccb4
+const VTable<3> ValueItem_listenerTableData = {
+    ValueItem_listenerTableDataType,
+    {
+        SLOT(CValueItemChanges::Slot0Body),  // 00
+        SLOT(CValueItemChanges::Slot1Body),  // 01
+        SLOT(CValueItemChanges::Slot2Body),  // 02
+    },
+};
+
+// 0007ccc8
+const VTable<4> ValueItem_entryTableData = {
+    ValueItem_entryTableDataType,
+    {
+        SLOT(CValueMenuItem::SetScreenBody),  // 00
+        SLOT(CValueMenuItem::HandleButtonBody),  // 01
+        SLOT(CValueMenuItem::GetButtonHintBody),  // 02
+        SLOT(CValueMenuItem::HighlightedBody),  // 03
+    },
+};
+
+// 0007cce4
+const VTable<22> ValueItem_controlTableData = {
+    ValueItem_controlTableDataType,
+    {
+        PLAIN_SLOT(Adjust_862a6),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CValueMenuItemControl::DrawValueBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};
+
+extern "C" const void* const kValueEntry = SLOT(CValueMenuItem::Create);
+
+extern "C" const void* const kToggleEntry = SLOT(CToggleValueMenuItem::Create);

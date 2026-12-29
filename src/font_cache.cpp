@@ -6,8 +6,6 @@
 #include "font_cache.h"
 #include "menu.h"
 
-extern "C" void xs_delete_array(void* memory) __asm__("??_V@YAXPAX@Z");
-
 namespace {
 
 // What two controls must share to share a font. A bitmap font has one size and look,
@@ -68,7 +66,7 @@ bool Grow(FontCache* cache)
 
 }  // namespace
 
-extern "C" HRESULT XS_THISCALL OpenCachedFont(void* at, void* context,
+extern "C" HRESULT __thiscall OpenCachedFont(void* at, void* context,
                                               const FontDescription* description,
                                               XFONT** font)
 {
@@ -120,7 +118,7 @@ extern "C" HRESULT XS_THISCALL OpenCachedFont(void* at, void* context,
     return hr;
 }
 
-extern "C" void XS_THISCALL ReleaseCachedFont(void*, XFONT* font)
+extern "C" void __thiscall ReleaseCachedFont(void*, XFONT* font)
 {
     XFONT_Release(font);
 }

@@ -7,10 +7,10 @@
 
 class CRenderFrame {
 public:
-    HRESULT Attach(IDirect3DDevice8* device, int width, int height) XS_REPLACE(000a91f0);
-    void Detach() XS_REPLACE(000a9300);
-    IDirect3DDevice8* Begin() XS_REPLACE(000a93e0);
-    void End() XS_REPLACE(000a95d0);
+    HRESULT Attach(IDirect3DDevice8* device, int width, int height);
+    void Detach();
+    IDirect3DDevice8* Begin();
+    void End();
 
     struct DeviceHolder {
         IDirect3DDevice8* m_device;
@@ -28,4 +28,4 @@ public:
 
 static_assert(sizeof(CRenderFrame) == 0xD4);
 
-extern "C" CRenderFrame g_frame XS_ORIGINAL(001c5830);
+extern "C" CRenderFrame g_frame;

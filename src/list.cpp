@@ -54,7 +54,7 @@ void* CListControl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CListControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CListControl::Create(void* context, const ControlDescription* description,
                                         CListControl** created)
 {
     *created = nullptr;
@@ -402,3 +402,49 @@ void CListControl::FillUp()
         Arrange();
     }
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CListControl_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+
+// 0007f40c
+const VTable<22> CListControl_table = {
+    CListControl_tableType,
+    {
+        SLOT(CListControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CListControl::CreateChildrenBody),  // 02
+        SLOT(CListControl::DrawBody),  // 03
+        SLOT(CListControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CListControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CListControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CListControl::InsertChildBody),  // 18
+        SLOT(CListControl::RemoveChildBody),  // 19
+        SLOT(CListControl::OnChildVisibilityBody),  // 20
+        SLOT(CListControl::LayoutChildrenBody),  // 21
+    },
+};

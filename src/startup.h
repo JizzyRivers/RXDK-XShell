@@ -6,5 +6,5 @@
 #include "menu.h"
 
 // Makes a new device for the given mode, releasing the old one.
-extern "C" HRESULT XS_STDCALL ResetDisplay(int width, int height,
-                                           int widescreen) XS_REPLACE(0002b320);
+extern "C" HRESULT __stdcall ResetDisplay(int width, int height,
+                                           int widescreen);

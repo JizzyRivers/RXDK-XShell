@@ -4,9 +4,6 @@
 #include "grid.h"
 #include "vtables.h"
 
-extern "C" void* xs_new_array(size_t size) __asm__("??_U@YAPAXI@Z");
-extern "C" void xs_delete_array(void* memory) __asm__("??_V@YAXPAX@Z");
-
 namespace {
 
 const DWORD kWraps = 1;  // in the grid's style
@@ -43,7 +40,7 @@ void* CGridControl::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CGridControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CGridControl::Create(void* context, const ControlDescription* description,
                                         CGridControl** created)
 {
     *created = nullptr;
@@ -217,3 +214,53 @@ CCommonControl* CGridControl::Current(LONG* column, LONG* row)
         return nullptr;
     return m_cells[Index(m_column, m_row)];
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CGridControl_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+
+// 0007f46c
+const VTable<22> CGridControl_table = {
+    CGridControl_tableType,
+    {
+        SLOT(CGridControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CGridControl::CreateChildrenBody),  // 02
+        SLOT(CGridControl::DrawBody),  // 03
+        SLOT(CGridControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CGridControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CGridControl::LayoutChildrenBody),  // 21
+    },
+};

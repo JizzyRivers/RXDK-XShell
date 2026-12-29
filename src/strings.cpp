@@ -29,7 +29,7 @@ void Append(void* list, void* value)
 
 }  // namespace
 
-extern "C" XsString* XS_THISCALL StringConstruct(XsString* string)
+extern "C" XsString* __thiscall StringConstruct(XsString* string)
 {
     string->capacity = kShort - 1;
     string->length = 0;
@@ -37,7 +37,7 @@ extern "C" XsString* XS_THISCALL StringConstruct(XsString* string)
     return string;
 }
 
-extern "C" void XS_THISCALL StringAssign(XsString* string, const wchar_t* text)
+extern "C" void __thiscall StringAssign(XsString* string, const wchar_t* text)
 {
     const size_t length = wcslen(text);
     wchar_t* held = string->capacity >= kShort ? string->pointer : string->buffer;
@@ -59,14 +59,14 @@ extern "C" void XS_THISCALL StringAssign(XsString* string, const wchar_t* text)
     string->length = length;
 }
 
-extern "C" XsString* XS_THISCALL StringConstructFrom(XsString* string, const wchar_t* text)
+extern "C" XsString* __thiscall StringConstructFrom(XsString* string, const wchar_t* text)
 {
     StringConstruct(string);
     StringAssign(string, text);
     return string;
 }
 
-extern "C" void XS_THISCALL StringTidy(XsString* string, int built, int keep)
+extern "C" void __thiscall StringTidy(XsString* string, int built, int keep)
 {
     if (built && string->capacity >= kShort) {
         wchar_t* held = string->pointer;
@@ -79,21 +79,21 @@ extern "C" void XS_THISCALL StringTidy(XsString* string, int built, int keep)
     string->buffer[keep] = 0;
 }
 
-extern "C" void XS_THISCALL DestroyListeners(void* list)
+extern "C" void __thiscall DestroyListeners(void* list)
 {
     XsPointers* l = static_cast<XsPointers*>(list);
     xs_delete(l->first);
     l->first = l->last = l->end = nullptr;
 }
 
-extern "C" void XS_THISCALL AppendListener(void* list, void** listener)
+extern "C" void __thiscall AppendListener(void* list, void** listener)
 {
     Append(list, *listener);
 }
 
-extern "C" void XS_THISCALL AppendSetting(void* list, void** item) { Append(list, *item); }
+extern "C" void __thiscall AppendSetting(void* list, void** item) { Append(list, *item); }
 
-extern "C" void XS_THISCALL EraseListener(void* list, void*** result, void** position)
+extern "C" void __thiscall EraseListener(void* list, void*** result, void** position)
 {
     XsPointers* l = static_cast<XsPointers*>(list);
     memmove(position, position + 1, (l->last - (position + 1)) * sizeof(void*));
@@ -101,7 +101,7 @@ extern "C" void XS_THISCALL EraseListener(void* list, void*** result, void** pos
     *result = position;
 }
 
-extern "C" void XS_THISCALL DestructStringValue(void* value)
+extern "C" void __thiscall DestructStringValue(void* value)
 {
     BYTE* object = static_cast<BYTE*>(value);
     StringTidy(reinterpret_cast<XsString*>(object + 0x28), 1, 0);

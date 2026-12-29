@@ -64,18 +64,17 @@ static_assert(sizeof(Database) == 0x3A4);
 
 }  // namespace
 
-extern "C" BYTE g_soundtrackDatabase[] XS_ORIGINAL(001ca860);
 
-static Database& Db() { return *reinterpret_cast<Database*>(g_soundtrackDatabase); }
+static Database g_soundtrackDatabase;
+static Database& Db() { return g_soundtrackDatabase; }
 
-void XS_STDCALL CopyTruncated(wchar_t* to, const wchar_t* from, size_t count)
-    XS_REPLACE(000a1513);
-BOOL XS_STDCALL ReadSector(DWORD magic) XS_REPLACE(000a1545);
-BOOL WriteSector() XS_REPLACE(000a16e6);
-BOOL WriteHeader() XS_REPLACE(000a171a);
-DWORD XS_STDCALL FindSoundtrack(DWORD id) XS_REPLACE(000a1832);
+void __stdcall CopyTruncated(wchar_t* to, const wchar_t* from, size_t count);
+BOOL __stdcall ReadSector(DWORD magic);
+BOOL WriteSector();
+BOOL WriteHeader();
+DWORD __stdcall FindSoundtrack(DWORD id);
 
-void XS_STDCALL CopyTruncated(wchar_t* to, const wchar_t* from, size_t count)
+void __stdcall CopyTruncated(wchar_t* to, const wchar_t* from, size_t count)
 {
     wcsncpy(to, from, count);
     to[count - 1] = 0;
@@ -93,7 +92,7 @@ static void SeekBack(LONG sectors)
 }
 
 // Reads a sector and, unless `magic` is 0, checks what kind it is.
-BOOL XS_STDCALL ReadSector(DWORD magic)
+BOOL __stdcall ReadSector(DWORD magic)
 {
     DWORD read = 0;
     if (!ReadFile(Db().file, Db().sector, kSectorSize, &read, nullptr) || read != kSectorSize)
@@ -129,7 +128,7 @@ static HANDLE OpenFile(DWORD disposition)
 
 int OpenSoundtrackDatabase()
 {
-    memset(g_soundtrackDatabase, 0, sizeof(Database));
+    memset(&g_soundtrackDatabase, 0, sizeof(Database));
     CreateDirectoryA(kFolder, nullptr);
 
     Db().file = OpenFile(OPEN_EXISTING);
@@ -180,7 +179,7 @@ DWORD SoundtrackCount()
     return Db().header.count;
 }
 
-BOOL XS_STDCALL AddSoundtrack(const wchar_t* name, int* id)
+BOOL __stdcall AddSoundtrack(const wchar_t* name, int* id)
 {
     if (Db().file == INVALID_HANDLE_VALUE) {
         SetLastError(ERROR_INVALID_HANDLE);
@@ -208,7 +207,7 @@ BOOL XS_STDCALL AddSoundtrack(const wchar_t* name, int* id)
 
 // Where the soundtrack is, or kMaxSoundtracks. Entries past the count are
 // looked at too, as in the original.
-DWORD XS_STDCALL FindSoundtrack(DWORD id)
+DWORD __stdcall FindSoundtrack(DWORD id)
 {
     DWORD index = 0;
     while (index < kMaxSoundtracks && Db().header.ids[index] != id)
@@ -243,7 +242,7 @@ static BOOL RemoveSongs(UINT id)
     return removed;
 }
 
-BOOL XS_STDCALL DeleteSoundtrack(UINT id)
+BOOL __stdcall DeleteSoundtrack(UINT id)
 {
     if (Db().file == INVALID_HANDLE_VALUE) {
         SetLastError(ERROR_INVALID_HANDLE);

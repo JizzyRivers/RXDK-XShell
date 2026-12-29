@@ -1,39 +1,39 @@
 // The EEPROM half of the configuration.
+#include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
 
 #include "config.h"
 #include "tables.h"
 
-extern "C" DWORD XS_STDCALL QueryValue(DWORD index, DWORD* type, void* value, DWORD size,
-                                       DWORD* used) XS_ORIGINAL(0008b62d);
-extern "C" void* XsNew(size_t size) XS_ORIGINAL(00091f22);
-extern "C" void XsFree(void* memory) XS_ORIGINAL(00094bde);
-extern "C" INT XS_STDCALL LoadNetworkParams(NetworkParams* params) XS_ORIGINAL(000e06e9);
-extern "C" void XS_STDCALL SetSystemClock(const SYSTEMTIME* time) XS_REPLACE(000a1462);
+extern "C" DWORD __stdcall QueryValue(DWORD index, DWORD* type, void* value, DWORD size,
+                                       DWORD* used) __asm__("_XQueryValue@20");
+extern "C" INT __stdcall LoadNetworkParams(NetworkParams* params)
+    __asm__("_XNetLoadConfigParams@4");
+extern "C" void __stdcall SetSystemClock(const SYSTEMTIME* time);
 
 // The kernel's own, and XAPI's time zone.
 struct ClockFields {
     SHORT year, month, day, hour, minute, second, milliseconds, weekday;
 };
-extern "C" LONG(XS_STDCALL* KernelSaveSetting)(DWORD, DWORD, const void*, DWORD)
+extern "C" LONG(__stdcall* KernelSaveSetting)(DWORD, DWORD, const void*, DWORD)
     __asm__("__imp__ExSaveNonVolatileSetting@16");
-extern "C" DWORD(XS_STDCALL* KernelStatusToError)(LONG)
+extern "C" DWORD(__stdcall* KernelStatusToError)(LONG)
     __asm__("__imp__RtlNtStatusToDosError@4");
-extern "C" BOOLEAN(XS_STDCALL* KernelFieldsToTime)(const ClockFields*, LARGE_INTEGER*)
+extern "C" BOOLEAN(__stdcall* KernelFieldsToTime)(const ClockFields*, LARGE_INTEGER*)
     __asm__("__imp__RtlTimeFieldsToTime@8");
-extern "C" LONG(XS_STDCALL* KernelSetTime)(const LARGE_INTEGER*, LARGE_INTEGER*)
+extern "C" LONG(__stdcall* KernelSetTime)(const LARGE_INTEGER*, LARGE_INTEGER*)
     __asm__("__imp__NtSetSystemTime@8");
-extern "C" void XS_STDCALL XapipGetTimeZoneBias(LARGE_INTEGER* bias) XS_ORIGINAL(000887db);
+extern "C" void XapipGetTimeZoneBias(LARGE_INTEGER* bias);
 
-extern "C" DWORD XS_STDCALL ConfigSaveValue(DWORD index, DWORD type, const void* value,
+extern "C" DWORD __stdcall ConfigSaveValue(DWORD index, DWORD type, const void* value,
                                             DWORD size)
 {
     return KernelStatusToError(KernelSaveSetting(index, type, value, size));
 }
 
 // Sets the clock to a local time.
-extern "C" void XS_STDCALL SetSystemClock(const SYSTEMTIME* time)
+extern "C" void __stdcall SetSystemClock(const SYSTEMTIME* time)
 {
     LARGE_INTEGER bias;
     XapipGetTimeZoneBias(&bias);
@@ -50,8 +50,13 @@ extern "C" void XS_STDCALL SetSystemClock(const SYSTEMTIME* time)
     local.QuadPart += bias.QuadPart;
     KernelSetTime(&local, nullptr);
 }
-extern "C" void XS_STDCALL TimeZoneNameToWide(const BYTE* name, wchar_t* wide)
-    XS_ORIGINAL(000881c3);
+// The kernel keeps a time zone's name as four narrow characters.
+static void TimeZoneNameToWide(const BYTE* name, wchar_t* wide)
+{
+    for (int i = 0; i < 4; ++i)
+        wide[i] = name[i];
+    wide[4] = 0;
+}
 
 const int kTimeZones = 75;
 
@@ -139,7 +144,7 @@ CXboxConfig* CXboxConfig::Construct()
     m_user = m_factory = m_encrypted = 0;
     memset(m_allocations, 0, sizeof(m_allocations));
     m_unused = 0;
-    m_allocations[6] = XsNew(0x15);
+    m_allocations[6] = malloc(0x15);
     if (m_allocations[6])
         memset(m_allocations[6], 0, 0x15);
     memset(m_eeprom, 0, sizeof(m_eeprom));
@@ -155,7 +160,7 @@ void CXboxConfig::Destroy()
 {
     for (int i = 0; i < 7; ++i) {
         if (m_allocations[i]) {
-            XsFree(m_allocations[i]);
+            free(m_allocations[i]);
             m_allocations[i] = 0;
         }
     }

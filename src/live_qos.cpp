@@ -5,24 +5,24 @@
 #include "dialogs.h"
 #include "popups.h"
 #include "vtables.h"
-
-extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
+#include "typeinfo.h"
+#include "creators.h"
 
 // The control is 4 bytes into the object; the object itself answers to the
 // menu system for it.
 class CQosTest {
 public:
-    CQosTest* Construct() XS_REPLACE(00023adb);
-    void Destruct() XS_REPLACE(00023d0d);
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(00023cea);
-    void Finish(void* context) XS_REPLACE(00023a0a);
-    void UnusedBody(int value) XS_REPLACE(00023b0f);
-    bool HandleButtonBody(int button) XS_REPLACE(00023d5b);
-    int GetButtonHintBody(int kind) XS_REPLACE(00023aaa);
-    void RefreshBody() XS_REPLACE(00023bb4);
-    void ShowResult(HRESULT result) XS_REPLACE(00023bde);
-    static HRESULT XS_STDCALL Create(void* context, const ControlDescription* description,
-                                     CCompositeControl** created) XS_REPLACE(00023b12);
+    CQosTest* Construct();
+    void Destruct();
+    void* DeletingDestructor(unsigned flags);
+    void Finish(void* context);
+    void UnusedBody(int value);
+    bool HandleButtonBody(int button);
+    int GetButtonHintBody(int kind);
+    void RefreshBody();
+    void ShowResult(HRESULT result);
+    static HRESULT __stdcall Create(void* context, const ControlDescription* description,
+                                     CCompositeControl** created);
 
     CCompositeControl* Control()
     {
@@ -39,21 +39,21 @@ public:
 
 static_assert(sizeof(CQosTest) == 0x8C);
 
-extern "C" int XS_STDCALL QosWork(void* progress, void* context) XS_REPLACE(00023abf);
-extern "C" int XS_STDCALL QosWork(void* progress, void* context)
+extern "C" int __stdcall QosWork(void* progress, void* context);
+extern "C" int __stdcall QosWork(void* progress, void* context)
 {
     return TestLiveConnection(static_cast<CProgressControl*>(progress),
                               &static_cast<CQosTest*>(context)->m_measured);
 }
 
-extern "C" void XS_STDCALL QosDone(int result, void* context) XS_REPLACE(00023cd6);
-extern "C" void XS_STDCALL QosDone(int result, void* context)
+extern "C" void __stdcall QosDone(int result, void* context);
+extern "C" void __stdcall QosDone(int result, void* context)
 {
     static_cast<CQosTest*>(context)->ShowResult(result);
 }
 
-extern "C" void XS_STDCALL QosDismissed(int result, void* context) XS_REPLACE(00023ad8);
-extern "C" void XS_STDCALL QosDismissed(int, void*) {}
+extern "C" void __stdcall QosDismissed(int result, void* context);
+extern "C" void __stdcall QosDismissed(int, void*) {}
 
 CQosTest* CQosTest::Construct()
 {
@@ -81,11 +81,11 @@ void* CQosTest::DeletingDestructor(unsigned flags)
 
 void CQosTest::Finish(void* context)
 {
-    m_text = ControlAs<CTextControl>(Control()->FindChild(0x3E8, 1), TypeTextControl);
+    m_text = ControlAs<CTextControl>(Control()->FindChild(0x3E8, 1), CTextControl_type);
     if (!m_text)
         return;
     wchar_t text[0x100];
-    PrintWide(text, 0x100, LookupString(context, 0x90), ClusterName());
+    _snwprintf(text, 0x100, LookupString(context, 0x90), ClusterName());
     text[0xFF] = 0;
     m_text->SetText(text, 0);
 }
@@ -123,7 +123,7 @@ void CQosTest::ShowResult(HRESULT result)
                 m_measured.dwUpBitsPerSec * 0.001);
 }
 
-HRESULT XS_STDCALL CQosTest::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CQosTest::Create(void* context, const ControlDescription* description,
                                     CCompositeControl** created)
 {
     *created = nullptr;
@@ -144,3 +144,74 @@ HRESULT XS_STDCALL CQosTest::Create(void* context, const ControlDescription* des
     }
     return hr;
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CQosTestControl_tableType[];
+extern "C" const char CQosTest_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::DrawBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+
+ADJUSTOR(Adjust_86292, 4, &CQosTest::DeletingDestructor)
+
+// 0007cb10
+const VTable<4> CQosTest_table = {
+    CQosTest_tableType,
+    {
+        SLOT(CQosTest::UnusedBody),  // 00
+        SLOT(CQosTest::HandleButtonBody),  // 01
+        SLOT(CQosTest::GetButtonHintBody),  // 02
+        SLOT(CQosTest::RefreshBody),  // 03
+    },
+};
+
+// 0007cb2c
+const VTable<22> CQosTestControl_table = {
+    CQosTestControl_tableType,
+    {
+        PLAIN_SLOT(Adjust_86292),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};
+
+extern "C" const void* const kQosTest = SLOT(CQosTest::Create);

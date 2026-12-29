@@ -162,3 +162,28 @@ DWORD CCommonControl::Id() const
 {
     return m_id;
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CCommonControl_tableType[];
+
+// 0007b3f0
+const VTable<14> CCommonControl_table = {
+    CCommonControl_tableType,
+    {
+        SLOT(CCommonControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        PLAIN_SLOT(PureCall),  // 02
+        PLAIN_SLOT(PureCall),  // 03
+        SLOT(CCommonControl::HandleInputBody),  // 04
+        SLOT(CCommonControl::MoveBody),  // 05
+        SLOT(CCommonControl::SetWidthBody),  // 06
+        SLOT(CCommonControl::SetHeightBody),  // 07
+        SLOT(CCommonControl::SetBoundsBody),  // 08
+        SLOT(CCommonControl::SetOriginBody),  // 09
+        SLOT(CCommonControl::SetFlag2Body),  // 10
+        SLOT(CCommonControl::SetVisibleBody),  // 11
+        SLOT(CCommonControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+    },
+};

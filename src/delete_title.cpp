@@ -20,7 +20,7 @@ struct Deletion {
         if (!progress)
             return;
         wchar_t text[50];
-        PrintWide(text, 50, format, number, total);
+        _snwprintf(text, 50, format, number, total);
         text[49] = 0;
         static_cast<CProgressControl*>(progress)->SetText(text);
     }

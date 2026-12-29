@@ -11,6 +11,8 @@
 #include "program_list.h"
 #include "variables.h"
 #include "saved_settings.h"
+#include "typeinfo.h"
+#include "vtables.h"
 
 static CProgramItem* Owner(CProgramItemEntry* entry)
 {
@@ -39,7 +41,7 @@ void* CProgramItem::DeletingDestructor(unsigned flags)
     return this;
 }
 
-HRESULT XS_STDCALL CProgramItem::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CProgramItem::Create(void* context, const ControlDescription* description,
                                         CProgramItem** created)
 {
     *created = nullptr;
@@ -89,7 +91,7 @@ void CProgramItem::Hide()
 
 void CProgramItem::SetSize(DWORD low, DWORD high)
 {
-    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3EA, 1), TypeText)) {
+    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3EA, 1), CTextControl_type)) {
         wchar_t size[0x28];
         FormatSize(low, high, size, 0x28);
         text->SetText(size, 0);
@@ -100,7 +102,7 @@ void CProgramItem::SetSelectedIcon(bool selected)
 {
     if (m_item.m_isTitle)
         return;
-    void* image = ControlAs<CCommonControl>(FindChild(0x3EC, 5), TypeImage);
+    void* image = ControlAs<CCommonControl>(FindChild(0x3EC, 5), CTextureImageControl_type);
     if (!image)
         return;
     if (selected) {
@@ -119,11 +121,11 @@ void CProgramItem::Layout(bool large)
     LONG width = large ? 0x15E : 0x1A9;
 
     if (m_item.m_special1) {
-        if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3ED, 1), TypeText)) {
+        if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3ED, 1), CTextControl_type)) {
             text->Move(indent + 6, text->m_y, true);
             text->SetWidth(width);
         }
-        if (CCommonControl* extra = ControlAs<CCommonControl>(FindChild(0x3EE, 3), TypeExtra))
+        if (CCommonControl* extra = ControlAs<CCommonControl>(FindChild(0x3EE, 3), CBitmapControl_type))
             extra->SetVisible(large);
         SetHeight(large ? 0x38 : 0x1B);
         return;
@@ -132,19 +134,19 @@ void CProgramItem::Layout(bool large)
     LONG x;
     if (m_item.m_title) {
         x = indent + 6;
-        if (CCommonControl* date = ControlAs<CCommonControl>(FindChild(0x3EA, 1), TypeText))
+        if (CCommonControl* date = ControlAs<CCommonControl>(FindChild(0x3EA, 1), CTextControl_type))
             date->SetVisible(large);
-        if (CCommonControl* icon = ControlAs<CCommonControl>(FindChild(0x3EB, 5), TypeImage))
+        if (CCommonControl* icon = ControlAs<CCommonControl>(FindChild(0x3EB, 5), CTextureImageControl_type))
             icon->SetVisible(large);
         SetHeight(large ? 0x38 : 0x1B);
     } else {
         x = indent + 0x27;
         width -= 0x21;
-        if (CCommonControl* icon = ControlAs<CCommonControl>(FindChild(0x3EC, 5), TypeImage))
+        if (CCommonControl* icon = ControlAs<CCommonControl>(FindChild(0x3EC, 5), CTextureImageControl_type))
             icon->Move(indent + 6, icon->m_y, true);
     }
 
-    if (CTextControl* name = ControlAs<CTextControl>(FindChild(0x3E9, 1), TypeText)) {
+    if (CTextControl* name = ControlAs<CTextControl>(FindChild(0x3E9, 1), CTextControl_type)) {
         name->Move(x, name->m_y, true);
         name->SetWidth(width);
     }
@@ -153,10 +155,10 @@ void CProgramItem::Layout(bool large)
 HRESULT CProgramItem::SetOther(OtherInfo* other)
 {
     m_item.m_other = other;
-    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3E9, 1), TypeText))
+    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3E9, 1), CTextControl_type))
         text->SetText(other->name, 0);
     if (g_saveIcon) {
-        if (void* image = ControlAs<CCommonControl>(FindChild(0x3EC, 5), TypeImage))
+        if (void* image = ControlAs<CCommonControl>(FindChild(0x3EC, 5), CTextureImageControl_type))
             SetImage(image, g_saveIcon, g_saveIconInfo.Width, g_saveIconInfo.Height, 0, 0, 0);
     }
     Layout(!SavedBlock()->noIconView);
@@ -167,9 +169,9 @@ HRESULT CProgramItem::SetTitle(TitleInfo* title)
 {
     m_item.m_title = title;
     m_item.m_isTitle = true;
-    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3E9, 1), TypeText))
+    if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3E9, 1), CTextControl_type))
         text->SetText(title->name, 0);
-    if (void* image = ControlAs<CCommonControl>(FindChild(0x3EB, 5), TypeImage)) {
+    if (void* image = ControlAs<CCommonControl>(FindChild(0x3EB, 5), CTextureImageControl_type)) {
         SetImage(image, title->icon, 0x80, 0x80, reinterpret_cast<DWORD>(g_titleIconFrame),
                  g_titleIconFrameInfo.Width, g_titleIconFrameInfo.Height);
     }
@@ -264,7 +266,7 @@ static HRESULT LoadIcon(DWORD nameId, D3DXIMAGE_INFO* info, IDirect3DTexture8** 
 }
 
 // The program list's entry is a control type of its own, 0x65.
-extern "C" HRESULT RegisterTextures() XS_REPLACE(00020bb7);
+extern "C" HRESULT RegisterTextures();
 extern "C" HRESULT RegisterTextures()
 {
     if (FAILED(RegisterControl(0x65, CProgramItem::Create)))
@@ -278,3 +280,70 @@ extern "C" HRESULT RegisterTextures()
         g_saveIconSelected = nullptr;
     return S_OK;
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CProgramItemEntry_tableType[];
+extern "C" const char CProgramItem_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::DrawBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+
+// 0007c5cc
+const VTable<4> CProgramItemEntry_table = {
+    CProgramItemEntry_tableType,
+    {
+        SLOT(CProgramItemEntry::SetScreenBody),  // 00
+        SLOT(CProgramItemEntry::HandleButtonBody),  // 01
+        SLOT(CProgramItemEntry::GetButtonHintBody),  // 02
+        SLOT(CProgramItemEntry::HighlightedBody),  // 03
+    },
+};
+
+// 0007c5e4
+const VTable<22> CProgramItem_table = {
+    CProgramItem_tableType,
+    {
+        SLOT(CProgramItem::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};

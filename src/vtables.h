@@ -1,9 +1,29 @@
-// XShell's virtual tables. Each is defined in vtables.cpp, slot for slot as the
-// console's binary has it. NAME_vtable is what an object points at.
+// XShell's virtual tables. Each is defined with its class, slot for slot as the
+// console's binary has it, and NAME_vtable is what an object points at. Objects
+// have their table stored by hand, so the order of the slots is what calls rely on.
 #pragma once
 
 // DynamicCast reads the word before a table to learn the object's type. It
 // points at run-time type information, or is null for a class without any.
+// A slot holding a member function, or a plain one.
+#define SLOT(method) __builtin_function_start(&method)
+#define PLAIN_SLOT(function) reinterpret_cast<void*>(&function)
+// The compiler crashes on the first for a member function it has only seen
+// declared, unless the file has formed a pointer to it first: this does.
+#define SEEN_AS(method, line) __attribute__((used)) static const auto seen##line = method
+#define SEEN_LINE(method, line) SEEN_AS(method, line)
+#define SEEN(method) SEEN_LINE(method, __COUNTER__)
+// A secondary table's entry moves `this` back to the start of the object.
+#define ADJUSTOR(name, bytes, method)                                  \
+    extern "C" __declspec(naked) void name()                           \
+    {                                                                  \
+        __asm__("subl $" #bytes ", %%ecx\n\tjmp %P0"                    \
+                :: "i"(__builtin_function_start(method)));             \
+    }
+
+// Stands where a class has no method of its own; calling it is a bug.
+extern "C" void PureCall();
+
 template <int N>
 struct VTable {
     const void* typeInfo;

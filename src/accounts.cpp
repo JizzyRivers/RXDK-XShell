@@ -1,6 +1,8 @@
 // Xbox Live accounts, written from the console's binary. Two calls are still the
 // console's own, the ones that make an account and drop subscriptions: RXDK's
 // library does not have them.
+#include <time.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -8,6 +10,7 @@
 #include "menu.h"
 #include "variables.h"
 #include "tables.h"
+#include "live_account.h"
 
 // Private calls in RXDK's XOnline and XNet libraries.
 extern "C" HRESULT WINAPI _XOnlineGetUsersFromHD(void* users, DWORD* count);
@@ -22,28 +25,14 @@ extern "C" void WINAPI XNetCloseConfigVolume(HANDLE volume);
 
 // The library's object, and its call to drop a cached file.
 extern "C" BYTE* g_xonline __asm__("?g_pXo@@3PAVCXo@@A");
-extern "C" HRESULT XS_THISCALL CacheFileDelete(void* xonline, int type)
+extern "C" HRESULT __thiscall CacheFileDelete(void* xonline, int type)
     __asm__("?CacheFileDelete@CXo@@IAEJW4XONLC_TYPE@@@Z");
 
-extern "C" HRESULT XS_STDCALL CreateOwnerAccount(const void* owner, const void* form,
-                                                 HANDLE event,
-                                                 XONLINETASK_HANDLE* task)
-    XS_ORIGINAL(0002d2f8);
-extern "C" HRESULT XS_STDCALL CreateOwnerAccountResults(XONLINETASK_HANDLE task,
-                                                        void* user) XS_ORIGINAL(0002d303);
-extern "C" HRESULT XS_STDCALL DropSubscriptions(HANDLE event, XONLINETASK_HANDLE* task)
-    XS_ORIGINAL(0002d459);
+extern "C" int __stdcall ReadXonlineSetting(const char* key, char* value,
+                                             int size);
 
-extern "C" int XS_STDCALL ReadXonlineSetting(const char* key, char* value,
-                                             int size) XS_REPLACE(00029a63);
-
-extern "C" int XsRandom() XS_ORIGINAL(00093865);
-extern "C" void XsSeedRandom(unsigned seed) XS_ORIGINAL(00093858);
-extern "C" unsigned XsTime(void* result) XS_ORIGINAL(00093887);
-// RXDK's swprintf and _snwprintf with the console's behaviour.
-extern "C" int FormatUnbounded(wchar_t* to, const wchar_t* format, ...) XS_ORIGINAL(00092dd0);
-extern "C" int FormatBounded(wchar_t* to, size_t count, const wchar_t* format,
-                             ...) __asm__("__snwprintf");
+// RXDK's swprintf with the console's behaviour: it takes no buffer size.
+extern "C" int FormatUnbounded(wchar_t* to, const wchar_t* format, ...) __asm__("__swprintf");
 
 namespace {
 
@@ -83,7 +72,7 @@ void CopyWide(BYTE* to, const wchar_t* from)
 void MakeAccountOwner(const XONLINE_USER* user, AccountOwner* owner)
 {
     memset(owner, 0, sizeof(*owner));
-    FormatBounded(owner->m_name, 16, L"%hs", user->szGamertag);
+    _snwprintf(owner->m_name, 16, L"%hs", user->szGamertag);
     owner->m_options = user->dwUserOptions;
     SYSTEMTIME born = {};
     born.wYear = 1970;
@@ -116,7 +105,7 @@ HRESULT FillAccountForm(const XONLINE_USER* user, BYTE* form, DWORD country)
     CopyWide(form + 0x522, LocalisedString(country + 5));
     CopyWide(form + 0x53A, LocalisedString(country + 6));
     wchar_t* mail = reinterpret_cast<wchar_t*>(form + 0x624);
-    FormatBounded(mail, 0x81, L"%hs@xboxtest.com", user->szGamertag);
+    _snwprintf(mail, 0x81, L"%hs@xboxtest.com", user->szGamertag);
     for (; *mail; ++mail) {
         if (*mail == L' ')
             *mail = L'_';
@@ -135,7 +124,7 @@ HRESULT FillAccountForm(const XONLINE_USER* user, BYTE* form, DWORD country)
 
 }  // namespace
 
-extern "C" HRESULT XS_STDCALL ReadUsersOnDisk(void* users, DWORD* count)
+extern "C" HRESULT __stdcall ReadUsersOnDisk(void* users, DWORD* count)
 {
     if (!users || !count)
         return E_INVALIDARG;
@@ -144,12 +133,12 @@ extern "C" HRESULT XS_STDCALL ReadUsersOnDisk(void* users, DWORD* count)
     return _XOnlineGetUsersFromHD(users, count);
 }
 
-extern "C" HRESULT XS_STDCALL RemoveUserFromDisk(void* user)
+extern "C" HRESULT __stdcall RemoveUserFromDisk(void* user)
 {
     return user ? _XOnlineRemoveUserFromHD(user) : E_INVALIDARG;
 }
 
-extern "C" HRESULT XS_STDCALL ReadUserOnUnit(DWORD port, DWORD slot, void* user, BOOL* found)
+extern "C" HRESULT __stdcall ReadUserOnUnit(DWORD port, DWORD slot, void* user, BOOL* found)
 {
     if (!user)
         return E_INVALIDARG;
@@ -167,23 +156,23 @@ extern "C" HRESULT XS_STDCALL ReadUserOnUnit(DWORD port, DWORD slot, void* user,
     return hr;
 }
 
-extern "C" HRESULT XS_STDCALL WriteUserToUnit(DWORD unit, void* user)
+extern "C" HRESULT __stdcall WriteUserToUnit(DWORD unit, void* user)
 {
     return user ? _XOnlineSetUserInMU(unit, user) : E_INVALIDARG;
 }
 
-extern "C" HRESULT XS_STDCALL AddUserToDisk(void* user)
+extern "C" HRESULT __stdcall AddUserToDisk(void* user)
 {
     return user ? _XOnlineAddUserToHD(user) : E_INVALIDARG;
 }
 
-extern "C" HRESULT XS_STDCALL ClearUnitUser(DWORD unit)
+extern "C" HRESULT __stdcall ClearUnitUser(DWORD unit)
 {
     XONLINE_USER nobody = {};
     return WriteUserToUnit(unit, &nobody);
 }
 
-extern "C" HRESULT XS_STDCALL EndLogon()
+extern "C" HRESULT __stdcall EndLogon()
 {
     HRESULT hr = S_OK;
     if (g_logonTask) {
@@ -197,7 +186,7 @@ extern "C" HRESULT XS_STDCALL EndLogon()
     return hr;
 }
 
-extern "C" HRESULT XS_STDCALL MakeAccountName(char* name)
+extern "C" HRESULT __stdcall MakeAccountName(char* name)
 {
     if (!name)
         return E_INVALIDARG;
@@ -209,16 +198,16 @@ extern "C" HRESULT XS_STDCALL MakeAccountName(char* name)
         return E_FAIL;
     for (int i = 0; i < 4; ++i)
         sprintf(name + i * 2, "%02x", address[2 + i]);
-    XsSeedRandom(XsTime(nullptr));
+    srand(time(nullptr));
     char letters[7];
     for (int i = 6; i >= 0; --i)  // the console fills them from the last
-        letters[i] = static_cast<char>('A' + (XsRandom() & 0xFF) % 25);
+        letters[i] = static_cast<char>('A' + (rand() & 0xFF) % 26);  // the console: 25, never Z
     memcpy(name + 8, letters, sizeof(letters));
     name[15] = '\0';
     return S_OK;
 }
 
-extern "C" HRESULT XS_STDCALL MakeWideAccountName(wchar_t* name)
+extern "C" HRESULT __stdcall MakeWideAccountName(wchar_t* name)
 {
     if (!name)
         return E_INVALIDARG;
@@ -230,7 +219,7 @@ extern "C" HRESULT XS_STDCALL MakeWideAccountName(wchar_t* name)
     return hr;
 }
 
-extern "C" const wchar_t* XS_STDCALL LiveErrorName(HRESULT hr)
+extern "C" const wchar_t* __stdcall LiveErrorName(HRESULT hr)
 {
     if (hr == kCancelled)
         return LocalisedString(0x2EE1);
@@ -241,7 +230,7 @@ extern "C" const wchar_t* XS_STDCALL LiveErrorName(HRESULT hr)
     return nullptr;
 }
 
-extern "C" const wchar_t* XS_STDCALL ClusterName()
+extern "C" const wchar_t* __stdcall ClusterName()
 {
     char setting[0x108];
     if (ReadXonlineSetting("CLUSTER", setting, 0x104)) {
@@ -262,7 +251,7 @@ extern "C" const wchar_t* XS_STDCALL ClusterName()
     return LocalisedString(0x83);
 }
 
-extern "C" BOOL XS_STDCALL ClearSubscriptions()
+extern "C" BOOL __stdcall ClearSubscriptions()
 {
     XONLINETASK_HANDLE logon = nullptr;
     XONLINETASK_HANDLE drop = nullptr;
@@ -304,7 +293,7 @@ extern "C" BOOL XS_STDCALL ClearSubscriptions()
     return done;
 }
 
-extern "C" BOOL XS_STDCALL WriteDefaultNetworkConfig()
+extern "C" BOOL __stdcall WriteDefaultNetworkConfig()
 {
     BOOL done = TRUE;
     const HANDLE volume = XNetOpenConfigVolume();
@@ -337,13 +326,13 @@ BOOL DeleteCacheFiles(int first, int second)
 
 }  // namespace
 
-extern "C" BOOL XS_STDCALL DeleteLiveCacheAccounts() { return DeleteCacheFiles(1, 2); }
+extern "C" BOOL __stdcall DeleteLiveCacheAccounts() { return DeleteCacheFiles(1, 2); }
 
-extern "C" BOOL XS_STDCALL DeleteLiveCacheOther() { return DeleteCacheFiles(5, 6); }
+extern "C" BOOL __stdcall DeleteLiveCacheOther() { return DeleteCacheFiles(5, 6); }
 
 // Waits on the task for as long as the event keeps being signalled and, when
 // there is a second task, until that one finishes.
-extern "C" HRESULT XS_STDCALL PumpLiveTask(CProgressControl* progress, XONLINETASK_HANDLE task,
+extern "C" HRESULT __stdcall PumpLiveTask(CProgressControl* progress, XONLINETASK_HANDLE task,
                                            XONLINETASK_HANDLE other, DWORD message,
                                            HANDLE event)
 {
@@ -377,7 +366,7 @@ extern "C" HRESULT XS_STDCALL PumpLiveTask(CProgressControl* progress, XONLINETA
     return hr;
 }
 
-extern "C" HRESULT XS_STDCALL StartLogon(CProgressControl* progress)
+extern "C" HRESULT __stdcall StartLogon(CProgressControl* progress)
 {
     g_logonEvent = CreateEventA(nullptr, FALSE, FALSE, nullptr);
     if (!g_logonEvent)
@@ -402,7 +391,7 @@ extern "C" HRESULT XS_STDCALL StartLogon(CProgressControl* progress)
 }
 
 // Signs on, then probes the service until it answers.
-extern "C" HRESULT XS_STDCALL TestLiveConnection(CProgressControl* progress, XNQOSINFO* result)
+extern "C" HRESULT __stdcall TestLiveConnection(CProgressControl* progress, XNQOSINFO* result)
 {
     XNQOS* qos = nullptr;
     HRESULT hr = StartLogon(progress);
@@ -455,7 +444,7 @@ extern "C" HRESULT XS_STDCALL TestLiveConnection(CProgressControl* progress, XNQ
 }
 
 // Registers `user` as a new account, then signs on once with it.
-extern "C" HRESULT XS_STDCALL CreateTestAccount(CProgressControl* progress, XONLINE_USER* user,
+extern "C" HRESULT __stdcall CreateTestAccount(CProgressControl* progress, XONLINE_USER* user,
                                                 DWORD country)
 {
     XONLINE_USER existing[kMaxAccounts];

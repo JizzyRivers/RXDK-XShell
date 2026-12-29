@@ -44,9 +44,9 @@ const DWORD kXprMagic = 0x30525058;  // "XPR0"
 const LONG kTitleImageSize = 0x80;
 
 // The smallest power of two that holds `size`.
-int XS_STDCALL TextureSize(int size) XS_REPLACE(000a5910);
+int __stdcall TextureSize(int size);
 
-int XS_STDCALL TextureSize(int size)
+int __stdcall TextureSize(int size)
 {
     if (size < 0 || size > 0x4000000)
         return 0;
@@ -353,7 +353,7 @@ void CBitmapControl::LoadTextureBody(void* context)
     Layout();
 }
 
-HRESULT XS_STDCALL CBitmapControl::Create(void* context, const ControlDescription* description,
+HRESULT __stdcall CBitmapControl::Create(void* context, const ControlDescription* description,
                                           CBitmapControl** created)
 {
     return CreateOfClass(context, description, created);
@@ -451,7 +451,7 @@ void CTitleImageControl::LoadTextureBody(void*)
     Layout();
 }
 
-HRESULT XS_STDCALL CTitleImageControl::Create(void* context,
+HRESULT __stdcall CTitleImageControl::Create(void* context,
                                               const ControlDescription* description,
                                               CTitleImageControl** created)
 {
@@ -535,7 +535,7 @@ void CTextureImageControl::LoadTextureBody(void*)
     Layout();
 }
 
-HRESULT XS_STDCALL CTextureImageControl::Create(void* context,
+HRESULT __stdcall CTextureImageControl::Create(void* context,
                                                 const ControlDescription* description,
                                                 CTextureImageControl** created)
 {
@@ -549,3 +549,112 @@ void SetImage(void* image, void* texture, DWORD width, DWORD height, DWORD secon
         static_cast<IDirect3DBaseTexture8*>(texture), width, height,
         reinterpret_cast<IDirect3DBaseTexture8*>(second), secondWidth, secondHeight);
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CBitmapControl_tableType[];
+extern "C" const char CImageControl_tableType[];
+extern "C" const char CTextureImageControl_tableType[];
+extern "C" const char CTitleImageControl_tableType[];
+
+SEEN(&CCommonControl::HandleInputBody);
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::MoveBody);
+SEEN(&CCommonControl::SetBoundsBody);
+SEEN(&CCommonControl::SetFlag2Body);
+SEEN(&CCommonControl::SetFlag4Body);
+SEEN(&CCommonControl::SetHeightBody);
+SEEN(&CCommonControl::SetVisibleBody);
+SEEN(&CCommonControl::SetWidthBody);
+
+// 0007f4cc
+const VTable<16> CImageControl_table = {
+    CImageControl_tableType,
+    {
+        SLOT(CImageControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        PLAIN_SLOT(PureCall),  // 02
+        SLOT(CImageControl::DrawBody),  // 03
+        SLOT(CCommonControl::HandleInputBody),  // 04
+        SLOT(CCommonControl::MoveBody),  // 05
+        SLOT(CCommonControl::SetWidthBody),  // 06
+        SLOT(CCommonControl::SetHeightBody),  // 07
+        SLOT(CCommonControl::SetBoundsBody),  // 08
+        SLOT(CImageControl::SetOriginBody),  // 09
+        SLOT(CCommonControl::SetFlag2Body),  // 10
+        SLOT(CCommonControl::SetVisibleBody),  // 11
+        SLOT(CCommonControl::SetFlag4Body),  // 12
+        SLOT(CImageControl::UpdateScreenRectBody),  // 13
+        PLAIN_SLOT(PureCall),  // 14
+        SLOT(CImageControl::LayoutBody),  // 15
+    },
+};
+
+// 0007f514
+const VTable<16> CBitmapControl_table = {
+    CBitmapControl_tableType,
+    {
+        SLOT(CBitmapControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CBitmapControl::CreateChildrenBody),  // 02
+        SLOT(CImageControl::DrawBody),  // 03
+        SLOT(CCommonControl::HandleInputBody),  // 04
+        SLOT(CCommonControl::MoveBody),  // 05
+        SLOT(CCommonControl::SetWidthBody),  // 06
+        SLOT(CCommonControl::SetHeightBody),  // 07
+        SLOT(CCommonControl::SetBoundsBody),  // 08
+        SLOT(CImageControl::SetOriginBody),  // 09
+        SLOT(CCommonControl::SetFlag2Body),  // 10
+        SLOT(CCommonControl::SetVisibleBody),  // 11
+        SLOT(CCommonControl::SetFlag4Body),  // 12
+        SLOT(CImageControl::UpdateScreenRectBody),  // 13
+        SLOT(CBitmapControl::LoadTextureBody),  // 14
+        SLOT(CImageControl::LayoutBody),  // 15
+    },
+};
+
+// 0007f55c
+const VTable<16> CTitleImageControl_table = {
+    CTitleImageControl_tableType,
+    {
+        SLOT(CTitleImageControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CTitleImageControl::CreateChildrenBody),  // 02
+        SLOT(CImageControl::DrawBody),  // 03
+        SLOT(CCommonControl::HandleInputBody),  // 04
+        SLOT(CCommonControl::MoveBody),  // 05
+        SLOT(CCommonControl::SetWidthBody),  // 06
+        SLOT(CCommonControl::SetHeightBody),  // 07
+        SLOT(CCommonControl::SetBoundsBody),  // 08
+        SLOT(CImageControl::SetOriginBody),  // 09
+        SLOT(CCommonControl::SetFlag2Body),  // 10
+        SLOT(CCommonControl::SetVisibleBody),  // 11
+        SLOT(CCommonControl::SetFlag4Body),  // 12
+        SLOT(CImageControl::UpdateScreenRectBody),  // 13
+        SLOT(CTitleImageControl::LoadTextureBody),  // 14
+        SLOT(CImageControl::LayoutBody),  // 15
+    },
+};
+
+// 0007f5a4
+const VTable<16> CTextureImageControl_table = {
+    CTextureImageControl_tableType,
+    {
+        SLOT(CTextureImageControl::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CTextureImageControl::CreateChildrenBody),  // 02
+        SLOT(CImageControl::DrawBody),  // 03
+        SLOT(CCommonControl::HandleInputBody),  // 04
+        SLOT(CCommonControl::MoveBody),  // 05
+        SLOT(CCommonControl::SetWidthBody),  // 06
+        SLOT(CCommonControl::SetHeightBody),  // 07
+        SLOT(CCommonControl::SetBoundsBody),  // 08
+        SLOT(CImageControl::SetOriginBody),  // 09
+        SLOT(CCommonControl::SetFlag2Body),  // 10
+        SLOT(CCommonControl::SetVisibleBody),  // 11
+        SLOT(CCommonControl::SetFlag4Body),  // 12
+        SLOT(CImageControl::UpdateScreenRectBody),  // 13
+        SLOT(CTextureImageControl::LoadTextureBody),  // 14
+        SLOT(CImageControl::LayoutBody),  // 15
+    },
+};

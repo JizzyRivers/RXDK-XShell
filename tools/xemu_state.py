@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SETTINGS, SOUNDS = 0x1C5050, 0x1C5D20  # in the console's binary
 # The setting objects made at start-up: network, then system, video and audio.
 REGISTERED = ((0x1C5338, 20), (0x1C543C, 17))
+# What those, and what test_storage.py reads, are called in src/.
+NAMES = {SETTINGS: "_g_settings", SOUNDS: "_g_sounds", 0x1C5338: "_g_networkSettings",
+         0x1C543C: "g_systemSettings", 0x1C5D28: "_g_hardDisk", 0x1C5DA0: "_g_memoryUnitData"}
 
 
 def address(xbe, va):
@@ -28,7 +31,7 @@ def address(xbe, va):
     if xbe.name == "xshell_rxdk.xbe":
         map_file = xbe.with_suffix(".map")
         table = xemu_trace.relocated(xemu_trace.symbols(map_file), map_file, xbe)
-        return table[f"_xs_at_{va:08x}"]
+        return table[NAMES[va]]
     data, word, base = xemu_launch.header(xbe)
     low = next(lo for name, lo, _ in delink.load_sections() if name == ".data")
     for i in range(word(0x11C)):

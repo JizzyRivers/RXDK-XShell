@@ -7,6 +7,7 @@
 #include "program_list.h"
 #include "xbe_file.h"
 #include "descriptions.h"
+#include "typeinfo.h"
 
 // Kernel and debug monitor calls, through the import table.
 struct XsAnsiString {
@@ -14,13 +15,13 @@ struct XsAnsiString {
     USHORT maximum;
     const char* text;
 };
-extern "C" void(XS_STDCALL* const g_fileAccessCount)(DWORD* count)
+extern "C" void(__stdcall* const g_fileAccessCount)(DWORD* count)
     __asm__("__imp__DmGetFileAccessCount@4");
-extern "C" LONG(XS_STDCALL* const g_readTrayState)(DWORD* state, DWORD* count)
+extern "C" LONG(__stdcall* const g_readTrayState)(DWORD* state, DWORD* count)
     __asm__("__imp__HalReadSMCTrayState@8");
-extern "C" void(XS_STDCALL* const g_initString)(XsAnsiString* string, const char* text)
+extern "C" void(__stdcall* const g_initString)(XsAnsiString* string, const char* text)
     __asm__("__imp__RtlInitAnsiString@8");
-extern "C" LONG(XS_STDCALL* const g_dismount)(XsAnsiString* name)
+extern "C" LONG(__stdcall* const g_dismount)(XsAnsiString* name)
     __asm__("__imp__IoDismountVolumeByName@4");
 extern "C" const DWORD* const g_hardwareFlags __asm__("__imp__XboxHardwareInfo");
 
@@ -33,7 +34,7 @@ static CProgramItem* CreateEntry(const void* description)
     CCommonControl* control = nullptr;
     if (CreateControl(g_controlContext, description, &control) < 0)
         return nullptr;
-    return ControlAs<CProgramItem>(control, TypeProgramItem);
+    return ControlAs<CProgramItem>(control, CProgramItem_type);
 }
 
 // Reads the name and icon out of an executable; one without a name is called by
@@ -47,7 +48,7 @@ static void Describe(const XboxString& directory, const XboxString& file, DWORD*
     ReadXbeInfo(path, titleId, name, 0x28, icon);
     if (!name[0]) {
         // A file name can be longer than the buffer, which PrintWide would empty.
-        PrintWide(name, 0x28, L"%.39hs", file.c_str());
+        _snwprintf(name, 0x28, L"%.39hs", file.c_str());
         name[0x27] = 0;
     }
 }
@@ -529,7 +530,7 @@ bool CTitleScanner::StillThere(const XboxString& directory, bool parity) const
 
 static void SelectIcon(CCommonControl* entry, bool selected)
 {
-    if (CProgramItem* item = ControlAs<CProgramItem>(entry, TypeProgramItem))
+    if (CProgramItem* item = ControlAs<CProgramItem>(entry, CProgramItem_type))
         item->SetSelectedIcon(selected);
 }
 
@@ -607,7 +608,7 @@ bool CTitleScanner::AddNext(CCompositeControl* list, DWORD sortOrder)
         if (m_nextOther->next == others->head) {
             // The last of its group carries the closing icon.
             info->item->SetSelectedIcon(true);
-            if (CProgramItem* above = ControlAs<CProgramItem>(m_previous, TypeProgramItem))
+            if (CProgramItem* above = ControlAs<CProgramItem>(m_previous, CProgramItem_type))
                 above->SetSelectedIcon(false);
             else if (!title)
                 m_previous->SetVisible(true);
@@ -621,7 +622,7 @@ bool CTitleScanner::AddNext(CCompositeControl* list, DWORD sortOrder)
         XsList<OtherInfo*>::Node* gone = m_nextOther;
         m_nextOther = gone->next;
         if (m_nextOther == others->head) {
-            if (CProgramItem* above = ControlAs<CProgramItem>(m_previous, TypeProgramItem))
+            if (CProgramItem* above = ControlAs<CProgramItem>(m_previous, CProgramItem_type))
                 above->SetSelectedIcon(true);
             else if (!title)
                 m_previous->SetVisible(false);

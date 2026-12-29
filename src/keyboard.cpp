@@ -1,21 +1,17 @@
 // The on-screen keyboard: a grid of keys, the line being typed and a caption,
 // shown as a pop-up that edits one setting. Written from the console's binary.
+#include <stdlib.h>
 #include <string.h>
 #include <wctype.h>
 
 #include "keyboard.h"
 #include "vtables.h"
+#include "typeinfo.h"
+#include "popups.h"
 
 // Adds a control type to those a screen description may name.
-extern "C" bool XS_STDCALL RegisterControlType(const void* type) XS_REPLACE(000a2510);
-extern "C" void XS_THISCALL PlaySortSound(void* sounds) XS_REPLACE(00021cab);
-
-extern "C" unsigned long XsStringToUnsigned(const wchar_t* text, wchar_t** end, int base)
-    XS_ORIGINAL(000935bc);
-
-extern "C" char TypeGridControl[] XS_ORIGINAL(001bc43c);
-extern "C" char TypeVirtualKeyboard[] XS_ORIGINAL(001bcf2c);
-extern "C" char TypeTextControl[] XS_ORIGINAL(001a76e0);
+extern "C" bool __stdcall RegisterControlType(const void* type);
+extern "C" void __thiscall PlaySortSound(void* sounds);
 
 namespace {
 
@@ -68,10 +64,10 @@ void SayProductKeyWrong()
 // The keyboard seen as a pop-up: `this` is 64 bytes into it.
 class CKeyboardHandler {
 public:
-    void* DeletingDestructor(unsigned flags) XS_REPLACE(000862b0);
-    bool HandleButtonBody(int button, int* result) XS_REPLACE(0002680d);
-    int GetButtonHintBody(int kind) XS_REPLACE(00026308);
-    void RefreshBody() XS_REPLACE(0002638b);
+    void* DeletingDestructor(unsigned flags);
+    bool HandleButtonBody(int button, int* result);
+    int GetButtonHintBody(int kind);
+    void RefreshBody();
 
     CVirtualKeyboard* Keyboard()
     {
@@ -118,7 +114,7 @@ void* CKeyboardHandler::DeletingDestructor(unsigned flags)
     return Keyboard()->DeletingDestructor(flags);
 }
 
-HRESULT XS_STDCALL CVirtualKeyboard::New(void* context, const ControlDescription* description,
+HRESULT __stdcall CVirtualKeyboard::New(void* context, const ControlDescription* description,
                                          CVirtualKeyboard** created)
 {
     *created = nullptr;
@@ -143,13 +139,13 @@ HRESULT XS_STDCALL CVirtualKeyboard::New(void* context, const ControlDescription
 
 HRESULT CVirtualKeyboard::FindParts(void*)
 {
-    m_grid = ControlAs<CCompositeControl>(FindChild(0x64, 7), TypeGridControl);
+    m_grid = ControlAs<CCompositeControl>(FindChild(0x64, 7), CGridControl_type);
     if (!m_grid)
         return E_INVALIDARG;
-    m_textControl = ControlAs<CTextControl>(FindChild(0x65, 1), TypeTextControl);
+    m_textControl = ControlAs<CTextControl>(FindChild(0x65, 1), CTextControl_type);
     if (!m_textControl)
         return E_INVALIDARG;
-    m_caption = ControlAs<CTextControl>(FindChild(0x66, 1), TypeTextControl);
+    m_caption = ControlAs<CTextControl>(FindChild(0x66, 1), CTextControl_type);
     return S_OK;
 }
 
@@ -158,13 +154,13 @@ HRESULT CVirtualKeyboard::Register()
     struct {
         DWORD unknown;
         DWORD type;
-        HRESULT(XS_STDCALL* create)(void*, const ControlDescription*);
+        HRESULT(__stdcall* create)(void*, const ControlDescription*);
     } const type = {0, kControlType, &CVirtualKeyboard::Create};
     return RegisterControlType(&type) ? S_OK : E_FAIL;
 }
 
 // The one keyboard, made with the screens.
-HRESULT XS_STDCALL CVirtualKeyboard::Create(void* context, const ControlDescription* description)
+HRESULT __stdcall CVirtualKeyboard::Create(void* context, const ControlDescription* description)
 {
     HRESULT hr = Register();
     if (FAILED(hr))
@@ -173,7 +169,7 @@ HRESULT XS_STDCALL CVirtualKeyboard::Create(void* context, const ControlDescript
     hr = New(context, description, &created);
     if (FAILED(hr))
         return hr;
-    g_keyboard = ControlAs<CVirtualKeyboard>(created, TypeVirtualKeyboard);
+    g_keyboard = ControlAs<CVirtualKeyboard>(created, CVirtualKeyboard_type);
     if (!g_keyboard) {
         hr = E_INVALIDARG;
         if (created)
@@ -409,13 +405,13 @@ bool CVirtualKeyboard::ToggleHex(int* result)
         if (!m_text[2])
             m_text[0] = 0;
         else
-            PrintWide(m_text, kTextSize, L"%d", XsStringToUnsigned(m_text, &end, 16));
+            _snwprintf(m_text, kTextSize, L"%d", wcstoul(m_text, &end, 16));
         m_hex = false;
     } else {
         if (!m_text[0])
             wcscpy(m_text, L"0x");
         else
-            PrintWide(m_text, kTextSize, L"0x%x", XsStringToUnsigned(m_text, &end, 10));
+            _snwprintf(m_text, kTextSize, L"0x%x", wcstoul(m_text, &end, 10));
         m_hex = true;
     }
     m_textControl->SetText(m_text, 0);
@@ -431,10 +427,10 @@ bool CVirtualKeyboard::ToggleHex(int* result)
 void CVirtualKeyboard::Relabel(DWORD key, CCommonControl* button)
 {
     wchar_t label[2] = {Cased(static_cast<wint_t>(key)), 0};
-    CCompositeControl* composite = ControlAs<CCompositeControl>(button, TypeCompositeControl);
+    CCompositeControl* composite = ControlAs<CCompositeControl>(button, CCompositeControl_type);
     if (!composite)
         return;
-    if (CTextControl* text = ControlAs<CTextControl>(composite->FindChild(1, 1), TypeTextControl))
+    if (CTextControl* text = ControlAs<CTextControl>(composite->FindChild(1, 1), CTextControl_type))
         text->SetText(label, 0);
 }
 
@@ -549,3 +545,80 @@ void CKeyboardHandler::RefreshBody()
     CValueItem* setting = Keyboard()->m_setting;
     g_menuSystem->SetHelpText(setting ? setting->Caption() : nullptr, 0, kHelpColour);
 }
+
+// -- virtual tables, slot for slot as the console's ------------------------------
+
+extern "C" const char CKeyboardHandler_tableType[];
+extern "C" const char CVirtualKeyboard_tableType[];
+
+SEEN(&CCommonControl::InitBody);
+SEEN(&CCommonControl::UpdateScreenRectBody);
+SEEN(&CCompositeControl::CreateChildrenBody);
+SEEN(&CCompositeControl::DrawBody);
+SEEN(&CCompositeControl::FindChildBody);
+SEEN(&CCompositeControl::FirstChildBody);
+SEEN(&CCompositeControl::HandleInputBody);
+SEEN(&CCompositeControl::InsertChildBody);
+SEEN(&CCompositeControl::LastChildBody);
+SEEN(&CCompositeControl::LayoutChildrenBody);
+SEEN(&CCompositeControl::MoveBody);
+SEEN(&CCompositeControl::NextChildBody);
+SEEN(&CCompositeControl::OnChildVisibilityBody);
+SEEN(&CCompositeControl::RemoveChildBody);
+SEEN(&CCompositeControl::SetBoundsBody);
+SEEN(&CCompositeControl::SetFlag2Body);
+SEEN(&CCompositeControl::SetFlag4Body);
+SEEN(&CCompositeControl::SetHeightBody);
+SEEN(&CCompositeControl::SetOriginBody);
+SEEN(&CCompositeControl::SetVisibleBody);
+SEEN(&CCompositeControl::SetWidthBody);
+SEEN(&CDefaultPopupHandler::Slot3Body);
+SEEN(&CDefaultPopupHandler::Slot4Body);
+SEEN(&CDefaultPopupHandler::Slot5Body);
+SEEN(&CDefaultPopupHandler::Slot7Body);
+SEEN(&CDefaultPopupHandler::Slot8Body);
+
+// 0007cd54
+const VTable<9> CKeyboardHandler_table = {
+    CKeyboardHandler_tableType,
+    {
+        SLOT(CKeyboardHandler::DeletingDestructor),  // 00
+        SLOT(CKeyboardHandler::HandleButtonBody),  // 01
+        SLOT(CKeyboardHandler::GetButtonHintBody),  // 02
+        SLOT(CDefaultPopupHandler::Slot3Body),  // 03
+        SLOT(CDefaultPopupHandler::Slot4Body),  // 04
+        SLOT(CDefaultPopupHandler::Slot5Body),  // 05
+        SLOT(CKeyboardHandler::RefreshBody),  // 06
+        SLOT(CDefaultPopupHandler::Slot7Body),  // 07
+        SLOT(CDefaultPopupHandler::Slot8Body),  // 08
+    },
+};
+
+// 0007cd84
+const VTable<22> CVirtualKeyboard_table = {
+    CVirtualKeyboard_tableType,
+    {
+        SLOT(CVirtualKeyboard::DeletingDestructor),  // 00
+        SLOT(CCommonControl::InitBody),  // 01
+        SLOT(CCompositeControl::CreateChildrenBody),  // 02
+        SLOT(CCompositeControl::DrawBody),  // 03
+        SLOT(CCompositeControl::HandleInputBody),  // 04
+        SLOT(CCompositeControl::MoveBody),  // 05
+        SLOT(CCompositeControl::SetWidthBody),  // 06
+        SLOT(CCompositeControl::SetHeightBody),  // 07
+        SLOT(CCompositeControl::SetBoundsBody),  // 08
+        SLOT(CCompositeControl::SetOriginBody),  // 09
+        SLOT(CCompositeControl::SetFlag2Body),  // 10
+        SLOT(CCompositeControl::SetVisibleBody),  // 11
+        SLOT(CCompositeControl::SetFlag4Body),  // 12
+        SLOT(CCommonControl::UpdateScreenRectBody),  // 13
+        SLOT(CCompositeControl::FirstChildBody),  // 14
+        SLOT(CCompositeControl::LastChildBody),  // 15
+        SLOT(CCompositeControl::NextChildBody),  // 16
+        SLOT(CCompositeControl::FindChildBody),  // 17
+        SLOT(CCompositeControl::InsertChildBody),  // 18
+        SLOT(CCompositeControl::RemoveChildBody),  // 19
+        SLOT(CCompositeControl::OnChildVisibilityBody),  // 20
+        SLOT(CCompositeControl::LayoutChildrenBody),  // 21
+    },
+};

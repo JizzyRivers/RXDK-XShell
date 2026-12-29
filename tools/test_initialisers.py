@@ -1,21 +1,20 @@
-"""Check that the initialisers src/ replaces are run.
+"""Check that the initialisers of the launcher's global objects are run.
 
 Usage: python test_initialisers.py [xbe]
-The console's C runtime table lists what runs before main. delink.py makes it
-again, and once left out every entry that src/ had replaced, so the launcher
-started with its global objects never made. Reads the built XBE and its map
+The C runtime calls what is in its table before main. A launcher built without one
+of these starts with that object never made. Reads the built XBE and its map
 (analysis/xshell_rxdk.xbe by default); no emulator.
 """
 import struct
 import sys
 from pathlib import Path
 
-import delink
 import xemu_launch
 import xemu_trace
 
 ROOT = Path(__file__).resolve().parent.parent
-TABLE = 0x1A4CD0, 0x1A4F1C  # the console's table
+# In the order the console ran them.
+WANTED = ("MakeConfig", "MakeSounds", "MakeHardDisk", "MakeMemoryUnits", "MakeProgramList")
 
 
 def main(xbe=ROOT / "analysis" / "xshell_rxdk.xbe"):
@@ -32,16 +31,12 @@ def main(xbe=ROOT / "analysis" / "xshell_rxdk.xbe"):
                 return struct.unpack_from("<I", data, raw + va - start)[0]
         raise SystemExit(f"{va:08x} is in no section")
 
-    run = {read(va) for va in range(symbols["___xc_a"], symbols["___xc_z"], 4)}
-    replaced, _ = delink.source_addresses()
-    listed = [struct.unpack_from("<I", delink.image, va - delink.BASE)[0]
-              for va in range(*TABLE, 4)]
-    wanted = [va for va in listed if va in replaced]
-    missing = [va for va in wanted if symbols[f"_xs_new_{va:08x}"] not in run]
-    if not wanted or missing:
-        raise SystemExit("FAILED: initialisers not run: "
-                         + ", ".join(f"{va:08x}" for va in missing))
-    print(f"OK: all {len(wanted)} initialisers from src/ are run")
+    run = [read(va) for va in range(symbols["___xc_a"], symbols["___xc_z"], 4)]
+    run = [va for va in run if va]
+    found = [name for va in run for name in WANTED if symbols.get("_" + name) == va]
+    if found != list(WANTED) or len(run) != len(WANTED):
+        raise SystemExit(f"FAILED: the table runs {len(run)} functions, {found or 'none'} of them ours")
+    print(f"OK: all {len(WANTED)} initialisers are run, in order")
 
 
 if __name__ == "__main__":

@@ -3,14 +3,13 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "xshell_original.h"
 
 // Copies what follows the '=' on the first line containing `key`. 0 if there is
 // no such line.
-extern "C" int XS_STDCALL ReadXonlineSetting(const char* key, char* value,
-                                             int size) XS_REPLACE(00029a63);
+extern "C" int __stdcall ReadXonlineSetting(const char* key, char* value,
+                                             int size);
 
-extern "C" int XS_STDCALL ReadXonlineSetting(const char* key, char* value, int size)
+extern "C" int __stdcall ReadXonlineSetting(const char* key, char* value, int size)
 {
     FILE* file = fopen("C:\\DEVKIT\\XONLINE.INI", "rt");
     if (!file)

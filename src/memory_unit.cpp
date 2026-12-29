@@ -44,28 +44,26 @@ DWORD* TitleId() { return reinterpret_cast<DWORD*>(*reinterpret_cast<BYTE**>(0x1
 
 }  // namespace
 
-extern "C" void(XS_STDCALL* KernelInitName)(KernelString*, const char*)
+// libxapi has these two; the SDK's headers do not declare them.
+extern "C" BOOL __stdcall XapiFormatFATVolume(POBJECT_STRING);
+extern "C" DWORD __stdcall XMountMURootA(DWORD port, DWORD slot, char* drive);
+extern "C" void(__stdcall* KernelInitName)(KernelString*, const char*)
     __asm__("__imp__RtlInitAnsiString@8");
-extern "C" LONG(XS_STDCALL* KernelOpenFile)(HANDLE*, ULONG, KernelObject*, KernelStatus*, ULONG,
+extern "C" LONG(__stdcall* KernelOpenFile)(HANDLE*, ULONG, KernelObject*, KernelStatus*, ULONG,
                                             ULONG) __asm__("__imp__NtOpenFile@24");
-extern "C" LONG(XS_STDCALL* KernelWriteFile)(HANDLE, HANDLE, void*, void*, KernelStatus*,
+extern "C" LONG(__stdcall* KernelWriteFile)(HANDLE, HANDLE, void*, void*, KernelStatus*,
                                              const void*, ULONG, LARGE_INTEGER*)
     __asm__("__imp__NtWriteFile@32");
-extern "C" LONG(XS_STDCALL* KernelFsControl)(HANDLE, HANDLE, void*, void*, KernelStatus*, ULONG,
+extern "C" LONG(__stdcall* KernelFsControl)(HANDLE, HANDLE, void*, void*, KernelStatus*, ULONG,
                                              void*, ULONG, void*, ULONG)
     __asm__("__imp__NtFsControlFile@40");
-extern "C" LONG(XS_STDCALL* KernelClose)(HANDLE) __asm__("__imp__NtClose@4");
-extern "C" DWORD(XS_STDCALL* KernelError)(LONG) __asm__("__imp__RtlNtStatusToDosError@4");
+extern "C" LONG(__stdcall* KernelClose)(HANDLE) __asm__("__imp__NtClose@4");
+extern "C" DWORD(__stdcall* KernelError)(LONG) __asm__("__imp__RtlNtStatusToDosError@4");
 
 // The console's convention; delink.py adapts these to RXDK's __cdecl copies.
-extern "C" LONG __stdcall MemoryUnitDevice(DWORD port, DWORD slot,
-                                         KernelString*) XS_ORIGINAL(001999fd);
-extern "C" void __stdcall CloseMemoryUnitDevice(DWORD port, DWORD slot) XS_ORIGINAL(00199990);
-extern "C" BOOL XS_STDCALL FormatVolume(KernelString*) XS_ORIGINAL(0008c097);
-extern "C" DWORD XS_STDCALL MountRoot(DWORD port, DWORD slot, char* drive) XS_ORIGINAL(001a070e);
-extern "C" HRESULT XS_THISCALL StorageSetLabel(CStorage*, const wchar_t*) XS_REPLACE(0009d84d);
+extern "C" HRESULT __thiscall StorageSetLabel(CStorage*, const wchar_t*);
 // Keeps a copy of the label in the field after the table pointer.
-extern "C" HRESULT XS_THISCALL StorageSetLabel(CStorage* storage, const wchar_t* label)
+extern "C" HRESULT __thiscall StorageSetLabel(CStorage* storage, const wchar_t* label)
 {
     if (!label)
         return E_INVALIDARG;
@@ -82,9 +80,8 @@ extern "C" HRESULT XS_THISCALL StorageSetLabel(CStorage* storage, const wchar_t*
 // first asked whether it had mounted the drive. The units are mounted by
 // RXDK's XAPI here, which the console's own flag does not know about, so the
 // open below is left to fail instead.
-extern "C" DWORD XS_STDCALL WriteVolumeName(char drive, const wchar_t* name)
-    XS_REPLACE(000a1065);
-extern "C" DWORD XS_STDCALL WriteVolumeName(char drive, const wchar_t* name)
+extern "C" DWORD __stdcall WriteVolumeName(char drive, const wchar_t* name);
+extern "C" DWORD __stdcall WriteVolumeName(char drive, const wchar_t* name)
 {
     char path[8];
     sprintf(path, "\\??\\%c:", drive);
@@ -204,7 +201,7 @@ HRESULT CMemoryUnit::Erase()
     KernelString device = {0, sizeof(buffer) - 1, buffer};
     if (m_mounted && FAILED(Unmount()))
         return E_FAIL;
-    if (MemoryUnitDevice(m_port, m_slot, &device) < 0)
+    if (MU_CreateDeviceObject(m_port, m_slot, reinterpret_cast<POBJECT_STRING>(&device)) < 0)
         return E_FAIL;
 
     HRESULT result = E_FAIL;
@@ -225,7 +222,7 @@ HRESULT CMemoryUnit::Erase()
         LocalFree(memory);
         result = S_OK;
     }
-    CloseMemoryUnitDevice(m_port, m_slot);
+    MU_CloseDeviceObject(m_port, m_slot);
     return result;
 }
 
@@ -234,7 +231,7 @@ HRESULT CMemoryUnit::Mount(int forTitle)
     if (m_mounted && FAILED(Unmount()))
         return E_FAIL;
     const DWORD error = forTitle ? XMountMUA(m_port, m_slot, &m_letter)
-                                 : MountRoot(m_port, m_slot, &m_letter);
+                                 : XMountMURootA(m_port, m_slot, &m_letter);
     if (error == ERROR_SUCCESS) {
         m_mounted = 1;
         m_formatted = 1;
@@ -289,10 +286,10 @@ HRESULT CMemoryUnit::Format(int mountAfter)
     KernelString device = {0, sizeof(buffer) - 1, buffer};
     if (m_mounted && FAILED(Unmount()))
         return E_FAIL;
-    if (MemoryUnitDevice(m_port, m_slot, &device) < 0)
+    if (MU_CreateDeviceObject(m_port, m_slot, reinterpret_cast<POBJECT_STRING>(&device)) < 0)
         return E_FAIL;
-    const BOOL formatted = FormatVolume(&device);
-    CloseMemoryUnitDevice(m_port, m_slot);
+    const BOOL formatted = XapiFormatFATVolume(reinterpret_cast<POBJECT_STRING>(&device));
+    MU_CloseDeviceObject(m_port, m_slot);
     if (!formatted)
         return E_FAIL;
     if (mountAfter)
