@@ -9,6 +9,7 @@
 #include <xonline.h>
 
 #include "config.h"
+#include "ftp_account.h"
 #include "launch.h"
 #include "menu.h"
 #include "saved_settings.h"
@@ -80,6 +81,7 @@ void CSavedSettings::Clear()
     restartOnLanguage = false;
     expandedView = false;
     noIconView = false;
+    FtpAccountReset();
 }
 
 // One "name=value" line; ';' starts a comment and the value may be quoted.
@@ -113,6 +115,8 @@ void CSavedSettings::Read(wchar_t* line)
         Copy(selectedProgram, value, 0x104);
     else if (!_wcsicmp(name, L"LastGamertagCreated"))
         Copy(lastGamertag, value, 0x10);
+    else if (FtpAccountRead(name, value))
+        return;
     else if (!value)
         return;  // the console's version reads through the null pointer
     else if (!_wcsicmp(name, L"SelectedMemoryUnitId"))
@@ -193,6 +197,8 @@ void CSavedSettings::Save()
         WriteSwitch(file, L"HDTVSafeArea", hdtvSafeArea);
         WriteSwitch(file, L"ExpandedView", expandedView);
         WriteSwitch(file, L"NoIconView", noIconView);
+        WriteText(file, L"FtpUser", FtpAccount(kFtpUser));
+        WriteText(file, L"FtpPassword", FtpAccount(kFtpPassword));
     }
     CloseHandle(file);
 }

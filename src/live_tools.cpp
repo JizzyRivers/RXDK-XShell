@@ -27,6 +27,7 @@
 #include "typeinfo.h"
 #include "live_account.h"
 #include "creators.h"
+#include "network.h"
 #include <xsystem.h>
 
 // -- still original ----------------------------------------------------------
@@ -177,12 +178,14 @@ int __stdcall CLiveToolsClearConfig::Clear(void*, void*)
         failed |= 2;
     if (!WriteDefaultNetworkConfig())
         failed |= 8;
+    NetworkStop();
     const HRESULT cleanup = XOnlineCleanup();
     RemoveDirectoryTree(nullptr, "c:\\cache", nullptr);
     if (FAILED(cleanup)) {
         failed |= 0x10;
     } else {
         XONLINE_STARTUP_PARAMS startup = {};
+        NetworkStart();
         if (FAILED(XOnlineStartup(&startup)))
             failed |= 0x20;
     }

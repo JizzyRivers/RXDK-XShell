@@ -6100,9 +6100,43 @@ ControlList controlList1b67f8 = {1, items1b67f4_1};
 ControlDescription d1b6800 = {{0, 0, 0x73, 0, 0, 429, 27, 0},
     &controlList1b67f8, Size(sizeof(controlList1b67f8)), nullptr, 0};
 
-const void* items1b823c_3[] = {&d1b6718, &d1b678c, &d1b6800};
+// "FTP User" and "FTP Password": XShell's own additions (ftp_account.cpp). Their
+// names start where the screen's other entries do, not in the two settings columns,
+// and each value follows its name.
+TextData ftpNameText = {0x4d, &font1a7928};
 
-ListData listData1b8248 = {{3, items1b823c_3}, &d1a84c4};
+ControlDescription ftpName = {{1, 0x64, 0, 3, 2, 150, 25, 0},
+    &ftpNameText, Size(sizeof(ftpNameText)), nullptr, 0};
+
+TextData ftpValueText = {0x4e, &font1a7928};
+
+ControlDescription ftpUserValue = {{1, 0x65, 0, 105, 2, 320, 25, 0},
+    &ftpValueText, Size(sizeof(ftpValueText)), nullptr, 0};
+
+ControlDescription ftpPasswordValue = {{1, 0x65, 0, 153, 2, 272, 25, 0},
+    &ftpValueText, Size(sizeof(ftpValueText)), nullptr, 0};
+
+const void* ftpUserParts[] = {&ftpName, &ftpUserValue};
+
+ControlList ftpUserList = {2, ftpUserParts};
+
+const void* ftpPasswordParts[] = {&ftpName, &ftpPasswordValue};
+
+ControlList ftpPasswordList = {2, ftpPasswordParts};
+
+ValueItemData ftpUserItem = {0xf1, 0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xf1)};
+
+ControlDescription ftpUserEntry = {{0, 2, 0x67, 0, 0, 450, 27, 0},
+    &ftpUserList, Size(sizeof(ftpUserList)), &ftpUserItem, sizeof(ftpUserItem)};
+
+ValueItemData ftpPasswordItem = {0xf2, 0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xf2)};
+
+ControlDescription ftpPasswordEntry = {{0, 2, 0x67, 0, 0, 450, 27, 0},
+    &ftpPasswordList, Size(sizeof(ftpPasswordList)), &ftpPasswordItem, sizeof(ftpPasswordItem)};
+
+const void* items1b823c_3[] = {&d1b6718, &d1b678c, &ftpUserEntry, &ftpPasswordEntry, &d1b6800};
+
+ListData listData1b8248 = {{5, items1b823c_3}, &d1a84c4};
 
 ControlDescription d1b8254 = {{2, 0, 0, 75, 139, 429, 225, 0},
     &listData1b8248, Size(sizeof(listData1b8248)), nullptr, 0};
@@ -6305,9 +6339,17 @@ SubMenuData subMenu1b8894 = {0, &d1b8314, 0xc4, 0x110a};
 ControlDescription d1b6c84 = {{0, 2, 0x66, 0, 0, 429, 27, 0},
     &controlList1b6c7c, Size(sizeof(controlList1b6c7c)), &subMenu1b8894, sizeof(subMenu1b8894)};
 
-const void* items1b8284_10[] = {&d1b6a10, &d1b6a50, &d1b6a90, &d1b6ad0, &d1b6b10, &d1b6b50, &d1b6b90, &d1b6bd0, &d1b6c10, &d1b6c84};
+// "Synchronise Clock", after the clock: XShell's own addition (clock_setting.cpp).
+ValueItemData syncClockItem = {0xf0, 0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xf0)};
 
-ListData listData1b82ac = {{10, items1b8284_10}, &d1a84c4};
+ControlList syncClockList = {2, items1b6b00_2};
+
+ControlDescription syncClockEntry = {{0, 2, 0x68, 0, 0, 450, 27, 0},
+    &syncClockList, Size(sizeof(syncClockList)), &syncClockItem, sizeof(syncClockItem)};
+
+const void* items1b8284_10[] = {&d1b6a10, &d1b6a50, &d1b6a90, &d1b6ad0, &d1b6b10, &syncClockEntry, &d1b6b50, &d1b6b90, &d1b6bd0, &d1b6c10, &d1b6c84};
+
+ListData listData1b82ac = {{11, items1b8284_10}, &d1a84c4};
 
 ControlDescription d1b82b8 = {{2, 0, 0, 75, 139, 429, 225, 0},
     &listData1b82ac, Size(sizeof(listData1b82ac)), nullptr, 0};

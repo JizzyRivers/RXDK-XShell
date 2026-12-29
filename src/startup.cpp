@@ -12,6 +12,7 @@
 #include "dialogs.h"
 #include "keyboard.h"
 #include "launch.h"
+#include "network.h"
 #include "program_list.h"
 #include "render_frame.h"
 #include "settings.h"
@@ -58,6 +59,8 @@ extern "C" HRESULT __stdcall RegisterDateTimeControl();
 extern "C" HRESULT __stdcall RegisterEnumEditControl();
 extern "C" void RegisterStrings();
 extern "C" void RegisterSettings();
+extern "C" void RegisterSyncClockSetting();
+extern "C" void RegisterFtpSettings();
 extern "C" HRESULT RegisterTextures();
 extern "C" HRESULT RegisterSubMenuEntry();
 extern "C" HRESULT RegisterQosTestControl();
@@ -414,6 +417,7 @@ extern "C" int ShutDown()
         g_directSound->Release();
         g_directSound = nullptr;
     }
+    NetworkStop();
     if (g_onlineStarted)
         XOnlineCleanup();
     HardDisk()->Unmap('C');
@@ -507,6 +511,8 @@ extern "C" void RegisterAll()
         return;
     RegisterStrings();
     RegisterSettings();
+    RegisterSyncClockSetting();
+    RegisterFtpSettings();
     HRESULT(*const first[])() = { RegisterTextures, RegisterSubMenuEntry, RegisterQosTestControl,
                                   RegisterValueEntry, RegisterToggleEntry };
     for (auto step : first) {
@@ -663,6 +669,7 @@ extern "C" HRESULT Initialise()
             MemoryUnits()[i].Mount(0);
     }
     g_config.CheckKeyAndReload();
+    NetworkStart();
     XONLINE_STARTUP_PARAMS online = {};
     if (XOnlineStartup(&online) >= 0)
         g_onlineStarted = TRUE;
@@ -707,6 +714,7 @@ int main()
     SetAddressing(D3DTADDRESS_CLAMP);
     for (;;) {
         PollPads();
+        NetworkUpdate();
         void* surface = g_frame.Begin();
         if (surface) {
             (g_menuSystem->Query5() == 1 ? g_background : g_otherBackground)->Draw(surface);

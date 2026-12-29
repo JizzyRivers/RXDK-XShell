@@ -1343,3 +1343,35 @@ extern "C" void* DynamicCast(void* object, long, void*, void* target, BOOL)
     }
     return nullptr;
 }
+
+// Not the console's: the "Synchronise Clock" setting (clock_setting.cpp).
+extern "C" TypeDescriptor<22> CSyncClockValue_type = {nullptr, nullptr, ".?AVCSyncClockValue@@"};
+
+namespace {
+
+const BaseClass baseSyncClock = {&CSyncClockValue_type, 2, 0, -1, 0, 0};
+
+const BaseClass* const basesSyncClock[] = {&baseSyncClock, &base083148, &base083b80};
+
+const Hierarchy hierarchySyncClock = {0, 1, 3, basesSyncClock};
+
+}  // namespace
+
+extern "C" const Locator SyncClockValue_toggleTableDataType = {0, 36, 0, &CSyncClockValue_type, &hierarchySyncClock};
+
+extern "C" const Locator SyncClockValue_tableDataType = {0, 0, 0, &CSyncClockValue_type, &hierarchySyncClock};
+
+// Not the console's: the FTP user and password (ftp_account.cpp).
+extern "C" TypeDescriptor<23> CFtpAccountValue_type = {nullptr, nullptr, ".?AVCFtpAccountValue@@"};
+
+namespace {
+
+const BaseClass baseFtpAccount = {&CFtpAccountValue_type, 1, 0, -1, 0, 0};
+
+const BaseClass* const basesFtpAccount[] = {&baseFtpAccount, &base083148};
+
+const Hierarchy hierarchyFtpAccount = {0, 0, 2, basesFtpAccount};
+
+}  // namespace
+
+extern "C" const Locator FtpAccountValue_tableDataType = {0, 0, 0, &CFtpAccountValue_type, &hierarchyFtpAccount};

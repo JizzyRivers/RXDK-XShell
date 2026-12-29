@@ -9,6 +9,7 @@
 #include "config.h"
 #include "dialogs.h"
 #include "launch.h"
+#include "network.h"
 #include "menu.h"
 #include "popups.h"
 #include "program_list.h"
@@ -107,6 +108,7 @@ extern "C" int __stdcall RestoreWork(void* context, void*)
     RemoveDevFolders(progress);
     progress->SetText(LocalisedString(0x165));
     int result = ClearConfigSectors();
+    NetworkStop();
     if (SUCCEEDED(XOnlineCleanup()))
         result = RemoveDirectoryTree(progress, "c:\\CACHE", KeepDevFile);
     progress->SetText(LocalisedString(0x164));

@@ -16,6 +16,9 @@ NM = "C:/ProgramData/RXDK/llvm/xbox-windows-x64/bin/llvm-nm.exe"
 # operator new and new[] for a 32-bit size_t, plain, in both manglings.
 THROWING = {"__Znwj", "__Znaj", "??2@YAPAXI@Z", "??_U@YAPAXI@Z"}
 RETURNING = {"__ZnwjRKSt9nothrow_t", "__ZnajRKSt9nothrow_t"}
+# The FTP server is not the console's: it uses std::string and std::vector, and
+# running out of memory there ends the launcher.
+EXEMPT = {"xs_ftp_drives.obj", "xs_ftp_server.obj", "xs_network.obj"}
 
 
 def main():
@@ -31,8 +34,9 @@ def main():
         undefined = set(subprocess.check_output(
             [NM, "--undefined-only", "--just-symbol-name", path], text=True).split())
         users += bool(undefined & RETURNING)
-        wrong += ["%s uses %s" % (os.path.basename(path), symbol)
-                  for symbol in sorted(undefined & THROWING)]
+        if os.path.basename(path) not in EXEMPT:
+            wrong += ["%s uses %s" % (os.path.basename(path), symbol)
+                      for symbol in sorted(undefined & THROWING)]
 
     for line in wrong:
         print(line)
