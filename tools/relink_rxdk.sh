@@ -17,7 +17,6 @@ printf 'int main(void){return 0;}\n' > rxdk_eh/t.c
 (cd rxdk_eh && "$CC" -c t.c $TARGET -o t.obj &&
     /c/ProgramData/RXDK/tools/Rxdk.Cli.exe link-exe -o t.exe t.obj libc.lib libcpp.lib libcompat.lib libxapi.lib libkernel.lib > log.txt 2>&1) ||
     { echo "bracket link failed"; exit 1; }
-"$CC" -c ../tools/rxdk_shims.c $TARGET -ffreestanding -o rxdk_shims.obj
 # XShell's source.
 srcobjs=""
 for source in ../src/*.cpp; do
@@ -32,7 +31,7 @@ libs=""
 for name in c xonline cpp d3d8 d3dx8 dsound xgraphics xneto xapi xbdm kernel; do
     libs="$libs $SDK/lib$name.lib"
 done
-"$CC" rxdk_eh/rxdk_eh_begin.o rxdk_shims.obj $srcobjs \
+"$CC" rxdk_eh/rxdk_eh_begin.o $srcobjs \
     -Wl,--whole-archive $SDK/libcompat.lib -Wl,--no-whole-archive \
     -Wl,--start-group $libs $LLVM/lib/clang/24/lib/windows/libclang_rt.builtins-i386.a -Wl,--end-group \
     rxdk_eh/rxdk_eh_end.o $TARGET -nostdlib -nostartfiles -Wl,--image-base=0x10000 -fuse-ld=lld \

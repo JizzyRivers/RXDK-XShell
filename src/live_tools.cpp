@@ -13,6 +13,7 @@
 #include <xtl.h>
 #include <xonline.h>
 
+#include "letters.h"
 #include "accounts.h"
 #include "dialogs.h"
 #include "storage.h"
@@ -348,7 +349,7 @@ bool __stdcall CheckGamertag(const wchar_t* text, int final);
 bool __stdcall CheckGamertag(const wchar_t* text, int final)
 {
     DWORD refusal = 0;
-    if (!iswctype(text[0], 0x103))  // a letter first
+    if (!IsLetter(text[0]))  // a letter first
         refusal = 0x11AD;
     if (wcslen(text) >= 16)
         refusal = 0x11AE;

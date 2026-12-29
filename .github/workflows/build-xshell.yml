@@ -1,0 +1,67 @@
+name: Build XShell
+
+# Builds xshell.xbe from src/ with the latest released RXDK, on every push and pull
+# request, and uploads it as an artifact with the assets, laid out as they go in
+# the root of the console's C:.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build xshell.xbe
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Download Rxdk.Cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp="$(cygpath -u "$RUNNER_TEMP")/rxdk-cli"
+          mkdir -p "$tmp"
+          gh release download latest -R Team-Resurgent/RXDK-Tools -p rxdk-managed-win-x64.zip -D "$tmp"
+          7z x -y -bso0 -bsp0 "-o$(cygpath -w "$tmp")" "$(cygpath -w "$tmp/rxdk-managed-win-x64.zip")"
+          cli="$(find "$tmp" -name Rxdk.Cli.exe | head -n1)"
+          [ -n "$cli" ] || { echo 'Rxdk.Cli.exe not found in the package' >&2; exit 1; }
+          echo "RXDK_CLI=$cli" >> "$GITHUB_ENV"
+
+      - name: Install the RXDK toolchain, tools and SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          "$RXDK_CLI" install-llvm
+          "$RXDK_CLI" install-tools
+          "$RXDK_CLI" install-sdk
+
+      - name: Build
+        run: '"$RXDK_CLI" build --project-root .'
+
+      - name: Lay out the console files
+        run: |
+          set -euo pipefail
+          cp -r out/Release/Build/XShell dist
+          mv dist/default.xbe dist/xshell.xbe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: xshell
+          path: dist
+          if-no-files-found: error

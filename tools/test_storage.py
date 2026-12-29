@@ -3,8 +3,9 @@
 They are reached only through the drives' virtual tables, so no button press
 runs them. Each is called through the table, in xemu, on the relink with src/
 (xshell_rxdk) and on the one without (xshell_5849), and what they return, the
-files they write and the list of saved games they read must be the same. xemu's
-disk is a snapshot, so nothing is really changed.
+files they write and the list of saved games they read must be the same, apart
+from two of the console's bugs that src/ fixes and this checks. xemu's disk is a
+snapshot, so nothing is really changed.
 
 Usage: python tools/test_storage.py <work dir>
 """
@@ -211,8 +212,9 @@ def scenario(console, disk, unit, seen):
     note("mount null", signed(call("mount_wide", 0)))
 
     # The console looks for a title's saves in the drive's root even after
-    # mounting the title, so on the hard disk only a save made there is listed.
-    # CStorage's own create_save, which a memory unit uses, makes one.
+    # mounting the title, so on the hard disk it lists only a save made there,
+    # and none of the three made above. CStorage's own create_save, which a
+    # memory unit uses, makes one in the root.
     plain = console.word(console.word(unit) + 4 * SLOT["create_save"])
     console.write(path, bytes(0x110))
     note("save in root", (signed(console.call(plain, (text("Root Save"), path, 0x104, when,
@@ -266,19 +268,51 @@ def run(xbe, work):
     return seen
 
 
+MADE = ("Slot One", "Slot Two", "Slot Three")  # saved in a title's folder
+STAMPED = ("save slot one", "save in root")    # return a path, and set its time
+FIXED = STAMPED + ("saves", "saves again", "saves listed")
+
+
+def check_fixes(new, old):
+    """What src/ does differently from the console, and only that."""
+    wrong = []
+    for key in STAMPED:
+        result, path = old[key]
+        if path.endswith("\\") or new[key] != (result, path + "\\"):
+            wrong.append(f"{key}: the path does not just gain its backslash")
+    for key in ("saves", "saves again"):
+        ours = {save[0]: (title[2], save) for title in new[key] for save in title[3]}
+        theirs = {save[0] for title in old[key] for save in title[3]}
+        for name in MADE:
+            if name in theirs:
+                wrong.append(f"{key}: the console lists {name}, so there was no bug")
+            if name not in ours:
+                wrong.append(f"{key}: {name} is not listed")
+                continue
+            folder, (_, leaf, directory, _) = ours[name]
+            if directory != folder + "\\" + leaf or not folder.startswith("V:\\"):
+                wrong.append(f"{key}: {name} is at {directory}, not in {folder}")
+    return wrong
+
+
 def main(work):
     new, old = (run(ROOT / "analysis" / f"{build}.xbe", work) for build in xemu_launch.BUILDS)
     if not new or new.keys() != old.keys():
         raise SystemExit("FAIL: a build did not finish")
     if not old["saves listed"]:
         raise SystemExit("FAIL: no saved game was listed, so reading one was not checked")
-    differ = [key for key in old if new[key] != old[key]]
+    wrong = check_fixes(new, old)
+    for line in wrong:
+        print("WRONG", line)
+    differ = [key for key in old if key not in FIXED and new[key] != old[key]]
     for key in old:
         print(f"{'DIFFERS ' if key in differ else ''}{key}: {str(new[key])[:150]}")
         if key in differ:
             print(f"   console: {str(old[key])[:150]}")
-    print(f"{'FAIL' if differ else 'OK'}: {len(old)} results compared, {len(differ)} differ")
-    return 1 if differ else 0
+    failed = differ or wrong
+    print(f"{'FAIL' if failed else 'OK'}: {len(old)} results compared, {len(differ)} differ, "
+          f"{len(wrong)} fixes not seen")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

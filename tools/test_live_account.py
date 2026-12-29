@@ -106,6 +106,14 @@ class Program:
     def credential_present(self, user):
         return self.credential
 
+    def clear_tickets(self):
+        self.seen["cleared"] = True
+
+    def delete_cache_file(self, kind):
+        assert kind == 2  # the service tickets
+        self.clear_tickets()
+        return 0
+
     def add_user(self, user):
         self.seen["saved"] = self.read(user, 0x70)
         return self.seen.get("save_result", 0)
@@ -141,7 +149,7 @@ class Console(Program):
         self.stub(0x2E11D, 1, self.machine_id)
         self.stub(0x32991, 0, self.logon_users)
         self.stub(0x32104, 1, self.credential_present)
-        self.stub(0x3526F, 0, lambda: 0)           # ClearServiceTicketCache
+        self.stub(0x3526F, 0, self.clear_tickets)
         self.stub(0x5741C, 3, self.task_start)     # XrlTaskInit
         self.stub(0x573AC, 1, lambda task: 0)      # XrlTaskClose
         self.stub(0x32240, 1, self.add_user)
@@ -201,6 +209,9 @@ class Ours(Program):
                 ("_WideCharToMultiByte@32", 8, self.to_utf8),
                 ("_GetSystemTimeAsFileTime@4", 1, self.time)):
             self.stub(self.symbols[name], count, function)
+        # Linked only if something in src/ deletes a cache.
+        if "__XOnlineDeleteCacheFile@4" in self.symbols:
+            self.stub(self.symbols["__XOnlineDeleteCacheFile@4"], 1, self.delete_cache_file)
 
     def upload(self, service, url, response, size, headers, header_size, data, data_size,
                timeout, event, task):
@@ -358,7 +369,9 @@ def main():
 
         def set_settings(program):
             prepare(program)
-            return start(program, "settings", 2, 0xA5C3F00F, 0x77), program.read(USERS, 0x1C0)
+            program.seen.pop("cleared", None)
+            sent = start(program, "settings", 2, 0xA5C3F00F, 0x77)
+            return sent, program.read(USERS, 0x1C0), program.seen.pop("cleared", False)
 
         compare(f"troubleshoot, {situation}", troubleshoot)
         compare(f"account status, {situation}", set_status)

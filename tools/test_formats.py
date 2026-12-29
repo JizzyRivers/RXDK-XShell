@@ -49,9 +49,10 @@ STACK, DATA, OUT, END = 0x3000000, 0x3100000, 0x3200000, 0x3300000
 HEAP = 0x3400000
 
 
-def build(folder):
+def build(folder, harness=HARNESS, entry="_ours_snwprintf",
+          keep=("_ours_swprintf", "_ours_vsnwprintf")):
     """Link the harness with the SDK; return its image and symbols."""
-    (folder / "h.cpp").write_text(HARNESS)
+    (folder / "h.cpp").write_text(harness)
     target = ["-target", "i686-pc-windows-gnu", "-march=pentium3"]
     clang = str(LLVM / "bin" / "clang.exe")
     subprocess.run([clang, "-c", "h.cpp", *target, "-mlong-double-64", "-O2", "-ffreestanding",
@@ -59,8 +60,8 @@ def build(folder):
                     "-isystem", str(LLVM / "lib/clang/24/include"), "-isystem", str(SDK / "include"),
                     "-include", "picolibc.h", "-D_XBOX", "-DXBOX", "-o", "h.obj"], cwd=folder, check=True)
     subprocess.run([clang, "h.obj", *target, "-nostdlib", "-nostartfiles", "-fuse-ld=lld",
-                    "-Wl,--image-base=0x400000", "-Wl,--gc-sections", "-e", "_ours_snwprintf",
-                    "-Wl,-u,_ours_swprintf", "-Wl,-u,_ours_vsnwprintf", "-Wl,--start-group",
+                    "-Wl,--image-base=0x400000", "-Wl,--gc-sections", "-e", entry,
+                    *[f"-Wl,-u,{name}" for name in keep], "-Wl,--start-group",
                     *[str(SDK / "lib" / f"lib{n}.lib") for n in ("c", "xapi", "kernel")],
                     str(LLVM / "lib/clang/24/lib/windows/libclang_rt.builtins-i386.a"),
                     "-Wl,--end-group", "-Wl,-Map=h.map", "-o", "h.exe"], cwd=folder, check=True)

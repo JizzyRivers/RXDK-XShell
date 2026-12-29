@@ -220,5 +220,7 @@ extern "C" HRESULT __stdcall SetUserSettings(DWORD index, DWORD value, HANDLE ev
     memcpy(&flags, user + kUserFlags, 4);
     flags = ((flags ^ value) & 0xffff) ^ value;
     memcpy(user + kUserFlags, &flags, 4);
+    // Cached service tickets hold the old settings.
+    _XOnlineDeleteCacheFile(XONLINE_CACHE_SERVICE_TICKETS);
     return s_settings.Send("/xuacs/setusersettings.ashx", sizeof(s_settings.request), event, task);
 }

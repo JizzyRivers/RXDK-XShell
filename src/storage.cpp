@@ -623,9 +623,12 @@ HRESULT CStorage::CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
         CopyWritable(*image ? image : "d:\\data\\saveimage.xbx", file);
     }
     if (time) {
-        path[strlen(path) - 1] = 0;  // the folder, without its backslash
+        const size_t last = strlen(path) - 1;
+        const char backslash = path[last];
+        path[last] = 0;  // the folder, without its backslash
         const HANDLE folder = CreateFileA(path, GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
                                           FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        path[last] = backslash;  // which the console leaves off what it returns
         if (folder != INVALID_HANDLE_VALUE) {
             FILETIME stamp;
             SystemTimeToFileTime(time, &stamp);

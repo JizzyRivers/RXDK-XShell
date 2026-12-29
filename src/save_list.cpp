@@ -107,13 +107,25 @@ HRESULT SaveTitle::ReadSaves(const char* titleId, CStorage* storage)
         return E_INVALIDARG;
     m_saves.Clear();
     storage->MountTitle(titleId);
+    // The hard disk mounts a title on U:, and a memory unit on its own letter. The
+    // console searches the drive's letter for both, so it misses every save the
+    // hard disk holds in a title's folder.
+    const bool hardDisk = storage == HardDisk();
     char root[8] = {};
-    sprintf(root, "%c:\\", storage->Drive());
+    sprintf(root, "%c:\\", hardDisk ? 'U' : storage->Drive());
     XGAME_FIND_DATA found = {};
     const HANDLE search = XFindFirstSaveGame(root, &found);
     if (search == INVALID_HANDLE_VALUE)
         return GetLastError() == ERROR_FILE_NOT_FOUND ? S_OK : E_FAIL;
     do {
+        // Another title takes U: next, so name the folder through the drive.
+        const char* slash = strrchr(found.szSaveGameDirectory, '\\');
+        if (hardDisk && slash) {
+            char directory[sizeof(found.szSaveGameDirectory)] = {};
+            _snprintf(directory, sizeof(directory) - 1, "%c:\\%s\\%s", storage->Drive(),
+                      titleId, slash + 1);
+            memcpy(found.szSaveGameDirectory, directory, sizeof(directory));
+        }
         SaveGame* save = static_cast<SaveGame*>(xs_new(sizeof(SaveGame)));
         if (save) {
             save->Initialise();

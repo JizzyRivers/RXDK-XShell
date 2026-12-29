@@ -1,7 +1,6 @@
 {
   "name": "XShell",
   "sources": [
-    "tools/rxdk_shims.c",
     "src/common_control.cpp",
     "src/composite_control.cpp",
     "src/menu_system.cpp",
