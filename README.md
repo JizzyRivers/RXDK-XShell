@@ -30,6 +30,8 @@ Things the console's own XDK Launcher doesn't have:
 - **Themes.** Everything XShell loads is in `C:\XShell\Default` instead of loose
   in the root of `C:`, and its pictures are PNG files. A folder beside `Default`
   is a theme, picked in **System Settings > Theme**; see [Themes](#themes).
+  A theme can have a moving background, described in a small text file (see
+  [Animation](#animation)), and its own music.
   When updating, copy the `XShell` folder over too: this build does not read the
   old folders.
 - **Clock sync.** The clock is set from an internet time server when XShell
@@ -279,6 +281,11 @@ partitions; XShell restarts to read it, and remembers it as `ProgramsDrive="F"`
 in `xlaunch.ini`. If the drive is gone, it reads `E:`. No other drive is offered.
 Only the list moves: settings and tools that keep files in `E:\devkit`, Clear
 Config among them, still use `E:`.
+
+With [RXDK-XBDM](https://github.com/Team-Resurgent/RXDK-XBDM) as the debug
+monitor, `xE:` on the PC follows too, so projects are copied to the folder XShell
+lists, with nothing to change in them. The monitor reads the setting from
+`xlaunch.ini`.
 
 ## Working on `src/`
 
