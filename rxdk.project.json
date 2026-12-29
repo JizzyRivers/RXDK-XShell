@@ -59,11 +59,11 @@
     "src/startup.cpp"
   ],
   "deployPaths": [
-    "media",
-    "images",
-    "data",
-    "sounds",
-    "xlaunch.ini"
+    "media=assets/media",
+    "images=assets/images",
+    "data=assets/data",
+    "sounds=assets/sounds",
+    "xlaunch.ini=assets/xlaunch.ini"
   ],
   "createIso": true,
   "imageBuild": {

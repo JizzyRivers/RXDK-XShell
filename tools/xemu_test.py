@@ -23,7 +23,7 @@ def make_iso(xbe, work, label):
     shutil.rmtree(tree, ignore_errors=True)
     tree.mkdir(parents=True)
     shutil.copy(xbe, tree / "default.xbe")
-    source = ROOT / "original" / "C"
+    source = ROOT / "assets"
     for name in ("media", "images", "data", "sounds"):
         shutil.copytree(source / name, tree / name)
     shutil.copy(source / "xlaunch.ini", tree)

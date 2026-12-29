@@ -2,7 +2,7 @@
 
 Usage: python tools/prepare.py
 Run once before building. Reads original/C (copied from your console) and writes
-media/, images/, data/, sounds/ and xlaunch.ini, where deployPaths expects them.
+assets/, where deployPaths expects them.
 
 Set RXDK_ROOT to the RXDK install if it is not in the default place. The
 installed SDK must be v1.3.25 or later.
@@ -28,10 +28,11 @@ def check_sdk():
 def main():
     check_sdk()
     source = ROOT / "original" / "C"
+    assets = ROOT / "assets"
     for name in ("media", "images", "data", "sounds"):
-        shutil.rmtree(ROOT / name, ignore_errors=True)
-        shutil.copytree(source / name, ROOT / name)
-    shutil.copy(source / "xlaunch.ini", ROOT)
+        shutil.rmtree(assets / name, ignore_errors=True)
+        shutil.copytree(source / name, assets / name)
+    shutil.copy(source / "xlaunch.ini", assets)
     print("ready: now run rxdk build")
 
 

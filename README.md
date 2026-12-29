@@ -30,7 +30,8 @@ RXDK runs on Windows, Linux and macOS. Build from the project folder with the
 | Linux | `~/.local/share/rxdk/tools/Rxdk.Cli build --project-root .` |
 | macOS | `~/Library/Application\ Support/RXDK/tools/Rxdk.Cli build --project-root .` |
 
-This makes `out/Release/XShell.xbe`. Every push and pull request is also built by
+This makes `out/Release/XShell.xbe`, and lays it out with the files in `assets/` as
+they go on the console. Every push and pull request is also built by
 GitHub Actions, which uploads `xshell.xbe` and the assets as an artifact.
 
 ## Run on a console

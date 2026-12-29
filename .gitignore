@@ -5,12 +5,12 @@ analysis/
 # (src/, the reconstructed source, is committed.)
 pilot/
 out/
-# sounds/, xlaunch.ini and media/ hold the assets XShell loads: committed,
+# assets/ holds the assets XShell loads: committed,
 # except these, which nothing in XShell names.
-media/tahoma.ttf
-media/XBOX_BD.TTF
-media/XBOX_RG.TTF
-media/locale.strings
+assets/media/tahoma.ttf
+assets/media/XBOX_BD.TTF
+assets/media/XBOX_RG.TTF
+assets/media/locale.strings
 # Local only.
 __pycache__/
 attic/
