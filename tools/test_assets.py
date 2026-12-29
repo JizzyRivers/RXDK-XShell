@@ -317,6 +317,9 @@ def main():
     check_decoder_memory()
     stray = list(stray_colours())
     check("every colour in src/ is named in theme_colours.h", not stray, "; ".join(stray))
+    drawn = (ROOT / "src" / "animation.cpp").read_text("utf-8")
+    check("moving pictures are smoothed, so slow ones don't jerk",
+          "D3DTSS_MAGFILTER" in drawn and "D3DTEXF_LINEAR" in drawn)
     for theme in sorted(p for p in SKINS.glob("*") if p.is_dir() and p.name != "Default"):
         check_theme(theme)
 

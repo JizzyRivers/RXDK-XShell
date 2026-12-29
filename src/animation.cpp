@@ -422,19 +422,23 @@ void DrawAnimation(void*)
     const D3DTEXTURESTAGESTATETYPE kStates[] = {
         D3DTSS_COLOROP, D3DTSS_COLORARG1, D3DTSS_COLORARG2,
         D3DTSS_ALPHAOP, D3DTSS_ALPHAARG1, D3DTSS_ALPHAARG2,
+        // Without smoothing, something slow moves in jumps of a whole pixel.
+        D3DTSS_MAGFILTER, D3DTSS_MINFILTER, D3DTSS_ADDRESSU, D3DTSS_ADDRESSV,
     };
     const DWORD kWanted[] = {
         D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE,
         D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE,
+        D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTADDRESS_CLAMP, D3DTADDRESS_CLAMP,
     };
-    DWORD states[6];
+    const int kStateCount = sizeof(kStates) / sizeof(kStates[0]);
+    DWORD states[kStateCount];
     DWORD lighting = 0, shader = 0, blend = 0;
     D3DBaseTexture* previous = nullptr;
     D3DDevice::GetRenderState(D3DRS_LIGHTING, &lighting);
     D3DDevice::GetRenderState(D3DRS_ALPHABLENDENABLE, &blend);
     D3DDevice::GetVertexShader(&shader);
     D3DDevice::GetTexture(0, &previous);
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < kStateCount; ++i) {
         D3DDevice::GetTextureStageState(0, kStates[i], &states[i]);
         D3DDevice::SetTextureStageState(0, kStates[i], kWanted[i]);
     }
@@ -454,7 +458,7 @@ void DrawAnimation(void*)
     if (s_panels.texture)
         Quad(s_panels, 0, 0, s_panels.width, s_panels.height, 1, across, down);
 
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < kStateCount; ++i)
         D3DDevice::SetTextureStageState(0, kStates[i], states[i]);
     D3DDevice::SetTexture(0, previous);
     if (previous)
