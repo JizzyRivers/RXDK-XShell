@@ -1,22 +1,5 @@
-# Files from the console and anything derived from them: keep private.
-original/
-analysis/
-# An early experiment and build output, both derived from the console binary.
-# (src/, the reconstructed source, is committed.)
-pilot/
+# Build output: rxdk build, and tools/relink_rxdk.sh.
 out/
-# assets/ holds the assets XShell loads: committed,
-# except these, which nothing in XShell names.
-assets/media/tahoma.ttf
-assets/media/XBOX_BD.TTF
-assets/media/XBOX_RG.TTF
-assets/media/locale.strings
-# Local only.
+analysis/
+
 __pycache__/
-attic/
-TIDY_PLAN.md
-*.bak
-*.xbe
-*.iso
-*.lib
-*.obj
