@@ -102,6 +102,8 @@ keep a backup of its EEPROM.
 
 ## Themes
 
+[Watch the themes in action on YouTube.](https://www.youtube.com/watch?v=k1_cfBwiYws)
+
 A theme is a folder in `XShell`, beside `Default`, holding only the files it
 changes. They keep the names and subfolders they have in `Default`, so
 `XShell\Team Resurgent\images\logo.png` replaces the logo. Any file a theme does
