@@ -33,6 +33,8 @@ constexpr DWORD kSafeArea = 0xffffffff;  // the safe area guide
 void ThemeColoursLoad();
 // What was wrong with a theme.json, to show the user; null if nothing was.
 const wchar_t* ThemeProblem();
+// Has ThemeProblem say this, unless something was wrong before it.
+void ThemeReport(const wchar_t* problem);
 // Between these, the on-screen keyboard is being made: it has its own colours.
 void ThemeColoursForKeyboard(bool on);
 
@@ -52,8 +54,6 @@ void ThemeButtonsOffset(LONG& x, LONG& y);
 DWORD ThemeTextSize(DWORD sizeId, DWORD stock);
 // How long each frame of an animated background shows, in milliseconds.
 DWORD ThemeFrameTime();
-// Where to draw the selected game's icon large; false if the theme wants none.
-bool ThemeGameIcon(LONG& x, LONG& y, LONG& size);
 
 // What is typed on the keyboard, and when no more will fit.
 DWORD ThemeInputColour();

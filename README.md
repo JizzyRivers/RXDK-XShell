@@ -52,7 +52,7 @@ C:\
   xlaunch.ini            settings, shared by every theme
   XShell\
     Default\
-      data\  images\  media\  sounds\
+      data\  fonts\  images\  sounds\
 ```
 
 Copying the zip over an earlier install replaces `xlaunch.ini`, and so your
@@ -104,7 +104,7 @@ A theme is a folder in `XShell`, beside `Default`, holding only the files it
 changes. They keep the names and subfolders they have in `Default`, so
 `XShell\Team Resurgent\images\logo.png` replaces the logo. Any file a theme does
 not have, XShell takes from `Default`: images, sounds, fonts and
-`media\xlaunch.strings` alike.
+the strings alike.
 
 Pick one in **System Settings > Theme**, which lists the folders. XShell restarts
 to load it, as it does for a change of language, and remembers it as
@@ -120,12 +120,16 @@ sounds, and has music:
   <img src="docs/theme-team-resurgent-keyboard.png" width="49%" alt="The on-screen keyboard in the Team Resurgent theme">
 </p>
 
+`Amber Terminal`, `Ember`, `Deep Sea`, `Vanguard`, `Nitro` and `Blockworld`
+replace the backgrounds, buttons and colours, and use `Default`'s sounds.
+
 ### Colours
 
 A theme's `theme.json` sets the colours of what XShell draws itself: text, the
 lines round rows and keys, and the highlight. Panels and backgrounds are the
-pictures. List only what you change; the rest comes from `Default`'s
-`theme.json`, which holds every name with the console's colour.
+pictures. Each theme here lists every name, so you can see what there is to
+change. A file of your own need list only what differs; the rest comes from
+`Default`'s, which has the console's colours.
 
 ```json
 {
@@ -159,7 +163,7 @@ changed (upload the files over FTP first).
 | `passcode.button`, `.x`, `.y` | the digits of a passcode |
 | `safeArea.hdtv`, `.standard` | the safe area guides |
 
-### Positions, sizes and animation
+### Positions and sizes
 
 `theme.json` also takes whole numbers, so a theme's artwork need not fit the
 console's layout. Positions are on a 640 by 480 screen.
@@ -180,10 +184,48 @@ console's layout. Positions are on a 640 by 480 screen.
 | `size.heading`, `.subtitle`, `.freeSpace`, `.help`, `.status`, `.buttonHint`, `.programName`, `.programSize`, `.menu`, `.dialog`, `.choice`, `.dialogButton`, `.key`, `.keyButton` | text height, 8 to 64; 0 keeps the language's |
 | `animation.frameTime` | milliseconds each background frame shows |
 
-To animate a background, put up to three more frames beside it:
-`images\background1_2.png` to `background1_4.png`, and the same for
-`background2`. `Team Resurgent` does this for its moving floor. Each frame takes
-2 MB of the console's memory.
+### Animation
+
+A theme's `animation.json` has XShell move things about on the background,
+without a picture for every frame:
+
+```json
+{
+  "layers": [
+    { "image": "spark.png", "count": 30, "move": [0, -34], "sway": 7, "fade": true },
+    { "lines": 9, "speed": 2.5, "grow": 1.22, "area": [0, 318, 640, 162],
+      "colors": ["#BE1EDC", "#28BEF5"] }
+  ]
+}
+```
+
+Each layer moves copies of a picture, or draws lines. There may be up to 8.
+
+| Name | Sets |
+|---|---|
+| `image` | a picture in `images\`, its sides powers of two |
+| `count` | how many copies of it, up to 64 |
+| `move` | `[across, down]` in pixels a second; a copy that leaves comes back on the other side |
+| `area` | `[x, y, width, height]` they stay in; the whole screen if not given |
+| `sway` | pixels each swings from side to side |
+| `twinkle` | seconds for each to dim and brighten |
+| `fade` | `true` to fade out on the way across |
+| `scale` | `[smallest, largest]`, for copies of different sizes |
+| `lines` | instead of `image`: how many horizontal lines, up to 64 |
+| `speed` | how many places each line moves down in a second |
+| `grow` | each gap between lines over the one above; above 1 looks like a floor |
+| `thickness` | of the lines, in pixels |
+| `colors` | the lines' colours at the top of the area and at the bottom |
+
+The moving things are drawn over the background. Put the parts they should pass
+behind, such as the panels, in a see-through `images\panels.png`, 640 by 480,
+which is drawn over them and under the text. `Team Resurgent`, `Ember`,
+`Deep Sea` and `Blockworld` do this.
+
+A background can also be animated by frames: up to three more beside it,
+`images\background1_2.png` to `background1_4.png` and the same for
+`background2`, each shown for `animation.frameTime` and taking 2 MB of the
+console's memory.
 
 ### Music
 
@@ -193,15 +235,32 @@ any length. **System Settings > Theme Music** sets it to Off, Low, Medium or
 High. `Default` has none. To replace a track over FTP, pick another theme first:
 XShell holds the one it is playing open.
 
-### The selected game's picture
+### Programs without an icon
 
-`size.gameIcon` draws the selected game's icon large behind the program list, at
-`layout.gameIcon` (`.x`, `.y`). It is 0, off, in `Default`; `Team Resurgent`
-uses 112.
+A program whose XBE has no title image gets `images\no_icon.png` in its place.
+
+### Strings
+
+Everything XShell says is in `data\english.json` and `data\japanese.json`: the
+text, the font sizes and the paths of the files it opens, each under its number.
+
+```json
+{
+  "language": "English",
+  "text": { "0x0017": "XDK LAUNCHER", "0x0022": "Scanning for Xbox Executables\nPlease Wait ..." }
+}
+```
+
+A theme's file need hold only what it changes, so a file like the one above
+renames the launcher. Every name starting `0x` counts, in whatever objects you
+group them. A theme's file with a mistake is left out, and the line of help says
+where the mistake is. Keep `Default`'s files correct: with them there is nothing
+to fall back on.
 
 ### Pictures
 
-Pictures are all PNG. Those in `data` are the icons of saved games, which the
+Pictures are all PNG. `images\titleimage.png` and `images\saveimage.png` are the
+icons of saved games, which the
 console reads as `.xbx` files: XShell makes those as it writes them, so keep
 their sides powers of two (128 by 128 for `titleimage`, 64 by 64 for
 `saveimage`).

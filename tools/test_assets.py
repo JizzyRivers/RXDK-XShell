@@ -3,7 +3,7 @@
 Usage: python tools/test_assets.py
 
 Needs no emulator. B: is XShell, the folder of themes, and "b:\\x" is the chosen
-theme's x, else Default's. So every path on B: that src/ or an xlaunch.strings
+theme's x, else Default's. So every path on B: that src/ or a strings file
 names must be a file in Default, and a theme may hold only files that Default
 has: any other is never opened. No asset may be named on another drive. Every
 picture is a PNG: none is shipped or named in another format. If there is a
@@ -26,7 +26,7 @@ PATH = re.compile(r"^[a-z]:\\", re.I)
 # new saved game by CopyImagesBody.
 NEVER_SHIPPED = {r"data\defsave.png"}
 # A theme's own to have or not: Default has no music.
-OPTIONAL = {r"sounds\music.ogg"}
+OPTIONAL = {r"sounds\music.ogg", "animation.json"}
 FAILED = []
 
 
@@ -45,21 +45,41 @@ def source_paths():
                 yield path, source.name
 
 
-def string_paths(strings):
-    """Every drive path in any language of xlaunch.strings."""
-    data = strings.read_bytes()
-    found = set()
-    for i in range(struct.unpack_from("<I", data, 4)[0]):
-        offset, size = struct.unpack_from("<II", data, 8 + 88 * i + 80)
-        table = data[offset:offset + size]
-        for n in range(struct.unpack_from("<I", table)[0]):
-            start = end = struct.unpack_from("<I", table, 8 + 8 * n)[0]
-            while table[end:end + 2] != b"\0\0":
-                end += 2
-            text = table[start:end].decode("utf-16-le")
-            if PATH.match(text):
-                found.add(text)
-    return found
+def read_strings(file):
+    """One language's file as ({number: string}, its language), as XShell reads
+    it: every name starting "0x" is a string's number, however it is grouped."""
+    strings, language, wrong = {}, [None], []
+
+    def walk(node):
+        for key, value in node.items():
+            if isinstance(value, dict):
+                walk(value)
+            elif not isinstance(value, str):
+                wrong.append(key)
+            elif key == "language":
+                language[0] = value
+            elif re.fullmatch(r"0x[0-9a-fA-F]{1,8}", key):
+                if int(key, 16) in strings:
+                    wrong.append(key + " twice")
+                strings[int(key, 16)] = value
+            else:
+                wrong.append(key)
+
+    name = f"{file.parent.parent.name}: {file.name}"
+    try:
+        walk(json.loads(file.read_text("utf-8-sig")))
+    except ValueError as error:
+        check(name + " is JSON", False, str(error))
+        return strings, language[0]
+    check(name + " is read whole", file.stat().st_size <= 0x40000)
+    check(name + " holds only numbered strings", not wrong, ", ".join(wrong[:8]))
+    return strings, language[0]
+
+
+def languages():
+    """The files XShell reads its strings from (string_table.cpp)."""
+    code = (ROOT / "src" / "string_table.cpp").read_text("utf-8")
+    return [n for n in re.findall(r'"b:\\\\data\\\\(\w+\.json)"', code)]
 
 
 def has(folder, relative):
@@ -140,25 +160,74 @@ def pictures(folder):
 
 
 def named_paths(strings):
-    named = [(path, "xlaunch.strings") for path in sorted(string_paths(strings))]
+    """What src/ and the {file name: strings} name."""
+    named = sorted({(value, file) for file, table in strings.items()
+                    for value in table.values() if PATH.match(value)})
     return named + list(source_paths())
+
+
+def animation(theme):
+    """Its animation.json (animation.cpp), and the pictures it moves."""
+    file = theme / "animation.json"
+    if not file.is_file():
+        return set()
+    name, used, wrong = theme.name, {"animation.json"}, []
+    try:
+        layers = json.loads(file.read_text("utf-8-sig"))["layers"]
+    except (ValueError, KeyError) as error:
+        check(f"{name}: animation.json is JSON with layers", False, str(error))
+        return used
+    keys = {"image", "count", "move", "area", "scale", "sway", "twinkle", "fade",
+            "lines", "speed", "grow", "thickness", "colors"}
+    for n, layer in enumerate(layers, 1):
+        wrong += [f"layer {n}: {key}" for key in set(layer) - keys]
+        if "lines" in layer:
+            if not 1 <= layer["lines"] <= 64:
+                wrong.append(f"layer {n}: lines")
+            continue
+        if not 1 <= layer.get("count", 1) <= 64:
+            wrong.append(f"layer {n}: count")
+        image = theme / "images" / layer.get("image", "")
+        used.add("images\\" + layer.get("image", "").lower())
+        if not image.is_file():
+            wrong.append(f"layer {n}: no picture {image.name}")
+            continue
+        width, height = struct.unpack(">II", image.read_bytes()[16:24])
+        if width & (width - 1) or height & (height - 1):
+            wrong.append(f"layer {n}: {image.name} is {width} by {height}, not powers of two")
+    check(f"{name}: animation.json is read by XShell",
+          len(layers) <= 8 and file.stat().st_size <= 0x4000 and not wrong, ", ".join(wrong))
+    return used
 
 
 def check_theme(theme):
     """A folder beside Default: replaces some of its files."""
     name, default = theme.name, SKINS / "Default"
     pictures(theme)
-    colours(theme)
+    moving = animation(theme) | {"images\\panels.png"}
+    listed = colours(theme)
+    if listed is not None:
+        missing = sorted((set(colour_table()) | set(number_table())) - set(listed))
+        check(f"{name}: theme.json lists every colour and number", not missing,
+              ", ".join(missing))
     unknown = [str(p.relative_to(theme)) for p in theme.rglob("*")
                if p.is_file() and not (default / p.relative_to(theme)).is_file()
                and str(p.relative_to(theme)).lower().replace("/", "\\") not in OPTIONAL
+               and str(p.relative_to(theme)).lower().replace("/", "\\") not in moving
                # An animated background's later frames are its own.
                and not re.fullmatch(r"images[\\/]background[12]_[2-4]\.png",
                                     str(p.relative_to(theme)), re.I)]
     check(f"{name}: every file replaces one of Default's", not unknown, ", ".join(unknown))
-    strings = theme / "media" / "xlaunch.strings"
-    if strings.is_file():
-        check_paths(name, named_paths(strings))
+    theirs = {}
+    for file in languages():
+        if (theme / "data" / file).is_file():
+            theirs[file], _ = read_strings(theme / "data" / file)
+            own, _ = read_strings(default / "data" / file)
+            unused = [f"0x{k:04x}" for k in theirs[file] if k not in own]
+            check(f"{name}: {file} changes only strings Default has", not unused,
+                  ", ".join(unused))
+    if theirs:
+        check_paths(name, named_paths(theirs))
 
 
 def check_previews():
@@ -200,11 +269,21 @@ def check_default(skin):
           table and listed == table,
           ", ".join(sorted(k for k in set(table) | set(listed or {})
                            if (listed or {}).get(k) != table.get(k))))
-    strings = skin / "media" / "xlaunch.strings"
-    check(f"{name}: media\\xlaunch.strings", strings.is_file())
-    if not strings.is_file():
-        return
-    check_paths(name, named_paths(strings))
+    tables, spoken = {}, {}
+    for file in languages():
+        there = (skin / "data" / file).is_file()
+        check(f"{name}: data\\{file}", there)
+        if there:
+            tables[file], spoken[file] = read_strings(skin / "data" / file)
+    check(f"{name}: the strings files are found", len(tables) >= 2)
+    check(f"{name}: each names its language, English among them",
+          all(spoken.values()) and "English" in spoken.values(), str(spoken))
+    numbers = {file: set(table) for file, table in tables.items()}
+    everything = set().union(*numbers.values()) if numbers else set()
+    short = [f"{file} lacks {len(everything - have)}" for file, have in numbers.items()
+             if everything - have]
+    check(f"{name}: every language has every string", not short, "; ".join(short))
+    check_paths(name, named_paths(tables))
 
 
 def check_paths(name, named):

@@ -41,6 +41,7 @@
     "src/music.cpp",
     "src/music_decoder.cpp",
     "src/pictures.cpp",
+    "src/animation.cpp",
     "src/choice_popup.cpp",
     "src/programs_drive.cpp",
     "src/theme_colours.cpp",

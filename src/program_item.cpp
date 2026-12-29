@@ -155,6 +155,22 @@ void CProgramItem::Layout(bool large)
     }
 }
 
+// Shown for a title whose executable carries no picture; the console's XShell
+// leaves the space empty.
+static IDirect3DTexture8* s_noIcon;
+static D3DXIMAGE_INFO s_noIconInfo;
+
+static void* ProgramIcon(const TitleInfo* title, DWORD& width, DWORD& height)
+{
+    if (title->icon) {
+        width = height = 0x80;
+        return title->icon;
+    }
+    width = s_noIcon ? s_noIconInfo.Width : 0;
+    height = s_noIcon ? s_noIconInfo.Height : 0;
+    return s_noIcon;
+}
+
 HRESULT CProgramItem::SetOther(OtherInfo* other)
 {
     m_item.m_other = other;
@@ -175,7 +191,9 @@ HRESULT CProgramItem::SetTitle(TitleInfo* title)
     if (CTextControl* text = ControlAs<CTextControl>(FindChild(0x3E9, 1), CTextControl_type))
         text->SetText(title->name, 0);
     if (void* image = ControlAs<CCommonControl>(FindChild(0x3EB, 5), CTextureImageControl_type)) {
-        SetImage(image, title->icon, 0x80, 0x80, reinterpret_cast<DWORD>(g_titleIconFrame),
+        DWORD width, height;
+        void* icon = ProgramIcon(title, width, height);
+        SetImage(image, icon, width, height, reinterpret_cast<DWORD>(g_titleIconFrame),
                  g_titleIconFrameInfo.Width, g_titleIconFrameInfo.Height);
     }
     SetSize(title->totalSize[0], title->totalSize[1]);
@@ -284,6 +302,13 @@ extern "C" HRESULT RegisterTextures()
     // As the console did: a failure here forgets the second icon, not this one.
     if (FAILED(LoadIcon(0x32, &g_titleIconFrameInfo, &g_titleIconFrame)))
         g_saveIconSelected = nullptr;
+    char path[MAX_PATH];
+    AssetPath("b:\\images\\no_icon.png", path);
+    if (FAILED(D3DXCreateTextureFromFileExA(
+            g_device, path, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8,
+            static_cast<D3DPOOL>(0), D3DX_FILTER_NONE, D3DX_FILTER_NONE, 0, &s_noIconInfo,
+            nullptr, &s_noIcon)))
+        s_noIcon = nullptr;
     return S_OK;
 }
 

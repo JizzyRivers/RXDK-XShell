@@ -28,6 +28,7 @@
 #include "theme.h"
 #include "music.h"
 #include "programs_drive.h"
+#include "animation.h"
 #include "pictures.h"
 #include "images.h"
 #include "theme_colours.h"
@@ -39,8 +40,7 @@ extern "C" char g_programList[];
 extern "C" DWORD g_buttonHints[];  // button_hints.cpp
 
 
-extern "C" void* __stdcall LoadStrings(const char* path,
-                                        const void* language);
+extern "C" void* __stdcall LoadStrings(const void* language);
 extern "C" bool __thiscall InputHeld(CMenuSystem* menu, int input);
 extern "C" bool __thiscall InputHeld(CMenuSystem* menu, int input)
 {
@@ -121,7 +121,6 @@ namespace {
 const char kPartition1[] = "\\Device\\Harddisk0\\Partition1";
 const char kPartition2[] = "\\Device\\Harddisk0\\Partition2";
 const char kDisc[] = "\\Device\\CdRom0";
-const char kStrings[] = "b:\\media\\xlaunch.strings";
 const char kDiskThemes[] = "\\Device\\Harddisk0\\Partition2\\XShell";
 const char kDiscThemes[] = "\\Device\\CdRom0\\XShell";
 
@@ -708,12 +707,10 @@ extern "C" HRESULT Initialise()
     AsSavedSettings(g_settings)->Load();
     ProgramsDriveStart();
     ThemeColoursLoad();
-    char strings[MAX_PATH];
-    AssetPath(kStrings, strings);
-    g_controlContext = LoadStrings(strings, g_settings);
+    g_controlContext = LoadStrings(g_settings);
     if (g_controlContext == INVALID_HANDLE_VALUE) {
         flags |= kChooseLanguage;
-        g_controlContext = LoadStrings(strings, L"English");
+        g_controlContext = LoadStrings(L"English");
         if (g_controlContext == INVALID_HANDLE_VALUE)
             return E_FAIL;
     }
@@ -784,7 +781,7 @@ int main()
             const DWORD now = GetTickCount();
             const int which = g_menuSystem->Query5() == 1 ? 0 : 1;
             g_frames[which][now / ThemeFrameTime() % g_frameCount[which]]->Draw(surface);
-            DrawGamePicture(surface);
+            DrawAnimation(surface);
             if (static_cast<int>(now - measured) > static_cast<int>(kFreeSpaceEvery)) {
                 measured = now;
                 UpdateFreeSpace();

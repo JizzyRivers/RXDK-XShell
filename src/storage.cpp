@@ -566,7 +566,7 @@ HRESULT CStorage::CopyImagesBody(const char* directory, BOOL title, BOOL save)
     char path[0x105] = {};
     if (title) {
         _snprintf(path, 0x104, "%s\\%s", directory, "titleimage.xbx");
-        WriteXbx("b:\\data\\titleimage.png", path);
+        WriteXbx("b:\\images\\titleimage.png", path);
     }
     if (save) {
         _snprintf(path, 0x104, "%s\\%s", directory, "saveimage.xbx");
@@ -669,7 +669,7 @@ HRESULT CStorage::CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
         if (*image)
             CopyWritable(image, file);
         else
-            WriteXbx("b:\\data\\saveimage.png", file);
+            WriteXbx("b:\\images\\saveimage.png", file);
     }
     if (time) {
         const size_t last = strlen(path) - 1;

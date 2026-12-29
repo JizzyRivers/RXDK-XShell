@@ -1,4 +1,4 @@
-// The theme preview and the large game icon. Neither is in the console's XShell.
+// The theme preview, which is not in the console's XShell.
 #include <stdio.h>
 #include <wchar.h>
 
@@ -7,15 +7,12 @@
 
 #include "controls.h"
 #include "images.h"
-#include "list.h"
 #include "menu.h"
 #include "pictures.h"
 #include "program_list.h"
 #include "theme.h"
 #include "theme_colours.h"
 #include "variables.h"
-
-extern "C" char g_programList[];
 
 namespace {
 
@@ -25,8 +22,7 @@ struct Picture {
     void* shown;  // the texture it was last handed
 
     void Draw(void* surface, LONG x, LONG y, LONG width, LONG height, void* texture,
-              DWORD textureWidth, DWORD textureHeight, void* mask, DWORD maskWidth,
-              DWORD maskHeight)
+              DWORD textureWidth, DWORD textureHeight)
     {
         if (!control) {
             static const DWORD fit = kFitInside | kImageCentre;
@@ -42,8 +38,7 @@ struct Picture {
         }
         if (texture != shown) {
             shown = texture;
-            SetImage(control, texture, textureWidth, textureHeight,
-                     reinterpret_cast<DWORD>(mask), maskWidth, maskHeight);
+            SetImage(control, texture, textureWidth, textureHeight, 0, 0, 0);
         }
         control->Draw(surface);
     }
@@ -53,25 +48,6 @@ struct Picture {
 const LONG kPreviewX = 260, kPreviewY = 55, kPreviewWidth = 156, kPreviewHeight = 117;
 
 }  // namespace
-
-void DrawGamePicture(void* surface)
-{
-    static Picture picture;
-    LONG x, y, size;
-    if (!ThemeGameIcon(x, y, size))
-        return;
-    // Only on the program list itself, with a game under the cursor.
-    if (static_cast<void*>(g_menuSystem->m_screen) != static_cast<void*>(g_programList) ||
-        g_menuSystem->m_popup)
-        return;
-    CLaunchMenu* menu = reinterpret_cast<CLaunchMenu*>(g_programList);
-    CProgramItem* item = ControlAs<CProgramItem>(ListCurrent(menu->m_menu), CProgramItem_type);
-    if (!item || !item->m_item.m_isTitle || !item->m_item.m_title->icon)
-        return;
-    // Cut to the same rounded shape as the small one in the list.
-    picture.Draw(surface, x, y, size, size, item->m_item.m_title->icon, 0x80, 0x80,
-                 g_titleIconFrame, g_titleIconFrameInfo.Width, g_titleIconFrameInfo.Height);
-}
 
 void DrawThemePreview(void* surface)
 {
@@ -100,5 +76,5 @@ void DrawThemePreview(void* surface)
             previous->Release();
     }
     picture.Draw(surface, x + kPreviewX, y + kPreviewY, kPreviewWidth, kPreviewHeight,
-                 s_texture, s_info.Width, s_info.Height, nullptr, 0, 0);
+                 s_texture, s_info.Width, s_info.Height);
 }

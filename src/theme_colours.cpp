@@ -70,7 +70,6 @@ enum Number {
     kSizeHeading, kSizeSubtitle, kSizeFreeSpace, kSizeHelp, kSizeStatus, kSizeButtonHint,
     kSizeProgramName, kSizeProgramSize, kSizeMenu, kSizeDialog, kSizeChoice, kSizeDialogButton,
     kSizeKey, kSizeKeyButton, kFrameTime,
-    kGameIconX, kGameIconY, kGameIconSize,
     kNumberCount,
 };
 
@@ -93,8 +92,6 @@ const struct {
     {"size.programSize", 0}, {"size.menu", 0}, {"size.dialog", 0}, {"size.choice", 0},
     {"size.dialogButton", 0}, {"size.key", 0}, {"size.keyButton", 0},
     {"animation.frameTime", 100},
-    {"layout.gameIcon.x", 384}, {"layout.gameIcon.y", 240},
-    {"size.gameIcon", 0},
 };
 
 static_assert(sizeof(kNumbers) / sizeof(kNumbers[0]) == kNumberCount);
@@ -271,6 +268,14 @@ void ThemeColoursLoad()
         Read(chosen);
 }
 
+void ThemeReport(const wchar_t* problem)
+{
+    if (!s_problem[0]) {
+        wcsncpy(s_problem, problem, 127);
+        s_problem[127] = 0;
+    }
+}
+
 const wchar_t* ThemeProblem() { return s_problem[0] ? s_problem : nullptr; }
 
 void ThemePlace(LONG& x, LONG& y)
@@ -328,14 +333,6 @@ DWORD ThemeTextSize(DWORD sizeId, DWORD stock)
 DWORD ThemeFrameTime()
 {
     return s_numbers[kFrameTime] >= 30 ? s_numbers[kFrameTime] : 30;
-}
-
-bool ThemeGameIcon(LONG& x, LONG& y, LONG& size)
-{
-    x = s_numbers[kGameIconX];
-    y = s_numbers[kGameIconY];
-    size = s_numbers[kGameIconSize];
-    return size > 0;
 }
 
 void ThemeColoursForKeyboard(bool on) { s_keyboard = on; }

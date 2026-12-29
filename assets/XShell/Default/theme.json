@@ -79,10 +79,6 @@
     "content": {
       "x": 0,
       "y": 0
-    },
-    "gameIcon": {
-      "x": 384,
-      "y": 240
     }
   },
   "size": {
@@ -99,8 +95,7 @@
     "choice": 0,
     "dialogButton": 0,
     "key": 0,
-    "keyButton": 0,
-    "gameIcon": 0
+    "keyButton": 0
   },
   "animation": {
     "frameTime": 100
