@@ -3,6 +3,7 @@
 
 #include "menu.h"
 #include "sounds.h"
+#include "theme.h"
 
 CWaveSound* CWaveSound::Construct()
 {
@@ -119,7 +120,9 @@ HRESULT CSoundBank::Load(IDirectSound* device)
         "b:\\sounds\\error.wav"};
     HRESULT result = S_OK;
     for (int i = 0; i < Count; ++i) {
-        if (!m_sounds[i].Open(device, files[i], 0))
+        char path[MAX_PATH];
+        AssetPath(files[i], path);
+        if (!m_sounds[i].Open(device, path, 0))
             result = E_FAIL;
     }
     for (int i = 0; i < Count; ++i)

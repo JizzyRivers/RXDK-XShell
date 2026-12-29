@@ -11,6 +11,7 @@
 #include "settings.h"
 #include "variables.h"
 #include "vtables.h"
+#include "theme_colours.h"
 
 extern "C" const char FtpAccountValue_tableDataType[];
 
@@ -48,7 +49,7 @@ class CFtpAccountValue : public CValueItem {
 public:
     const wchar_t* TitleText() { return kNames[m_which]; }
     const wchar_t* CaptionText() { return kCaptions[m_which]; }
-    void Help() { g_menuSystem->SetHelpText(kHelp[m_which], 0, 0xffccccb0); }
+    void Help() { g_menuSystem->SetHelpText(kHelp[m_which], 0, colour::kText); }
     bool FormatBody(wchar_t* text, DWORD* count)
     {
         const DWORD size = *count;

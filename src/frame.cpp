@@ -5,6 +5,7 @@
 
 #include "frame.h"
 #include "vtables.h"
+#include "theme_colours.h"
 
 namespace {
 
@@ -63,8 +64,8 @@ HRESULT CFrameControl::CreateChildrenBody(void*, void* data, void* size)
     if (reinterpret_cast<size_t>(size) != sizeof(FrameData) || !data)
         return E_INVALIDARG;
     const FrameData* frame = static_cast<const FrameData*>(data);
-    m_colour = frame->colour;
-    m_otherColour = frame->otherColour;
+    m_colour = ThemeFrameColour(frame->colour);
+    m_otherColour = ThemeFrameColour(frame->otherColour);
     m_style = frame->style;
     m_addLeft = frame->addLeft;
     m_addRight = frame->addRight;

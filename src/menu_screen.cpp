@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "vtables.h"
 #include "typeinfo.h"
+#include "theme_colours.h"
 
 HRESULT CMenuScreen::SetTitleBody(const wchar_t* title)
 {
@@ -194,7 +195,7 @@ void CStdMenuScreen::UpdateHighlightBody()
 extern "C" void __thiscall ScreenClearHelp(void*);
 extern "C" void __thiscall ScreenClearHelp(void*)
 {
-    g_menuSystem->SetHelpText(nullptr, 0, 0xffccccb0);
+    g_menuSystem->SetHelpText(nullptr, 0, colour::kText);
 }
 
 extern "C" bool __thiscall ScreenNo13(void*);

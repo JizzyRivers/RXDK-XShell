@@ -9,6 +9,7 @@
 #include "dialogs.h"
 #include "font_cache.h"
 #include "vtables.h"
+#include "theme_colours.h"
 
 namespace {
 
@@ -126,6 +127,7 @@ HRESULT CTextControl::CreateChildrenBody(void* context, void* data, void* size)
         return E_INVALIDARG;
     const TextData* text = static_cast<const TextData*>(data);
     m_font = *text->font;
+    m_font.colour = ThemeTextColour(m_font.sizeId, m_font.colour);
     Align();
     XFONT* font = nullptr;
     const HRESULT hr = OpenCachedFont(g_fontCache, context, &m_font, &font);

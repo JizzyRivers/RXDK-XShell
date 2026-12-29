@@ -2,10 +2,11 @@
 // behaviour every menu item inherits.
 #include "menu.h"
 #include "vtables.h"
+#include "theme_colours.h"
 
 void CMenuItem::HighlightedBody()
 {
-    g_menuSystem->SetHelpText(nullptr, 0, 0xFFCCCCB0);
+    g_menuSystem->SetHelpText(nullptr, 0, colour::kText);
 }
 
 CSubMenuItem* CSubMenuItem::Construct()
@@ -93,7 +94,7 @@ int CSubMenuItemEntry::GetButtonHintBody(int kind)
 void CSubMenuItemEntry::HighlightedBody()
 {
     if (m_helpId)
-        g_menuSystem->SetHelpText(LocalisedString(m_helpId), 0, 0xFFCCCCB0);
+        g_menuSystem->SetHelpText(LocalisedString(m_helpId), 0, colour::kText);
 }
 
 // -- virtual tables, slot for slot as the console's ------------------------------

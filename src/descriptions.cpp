@@ -8,6 +8,7 @@
 #include "dialogs.h"
 #include "grid.h"
 #include "list.h"
+#include "theme_colours.h"
 
 // A description gives the size of its block where a pointer would go.
 #define Size(bytes) reinterpret_cast<void*>(bytes)
@@ -167,7 +168,7 @@ extern "C" ControlDescription g_launchLetterboxDescription[1] = {
 
 namespace {
 
-FontDescription font1a7b8c = {0xd, 1, 0x4e2d, 0xffffffccu, 0, 1, 1, 0, 0};
+FontDescription font1a7b8c = {0xd, 1, 0x4e2d, colour::kHeading, 0, 1, 1, 0, 0};
 
 TextData textData1a7f04 = {0x17, &font1a7b8c};
 
@@ -179,7 +180,7 @@ extern "C" ControlDescription g_headingDescription[1] = {
 
 namespace {
 
-FontDescription font1a7bb0 = {0xe, 1, 0x4e2e, 0xff909070u, 0, 1, 1, 0, 0};
+FontDescription font1a7bb0 = {0xe, 1, 0x4e2e, colour::kSubtitle, 0, 1, 1, 0, 0};
 
 TextData textData1a7f3c = {3, &font1a7bb0};
 
@@ -191,7 +192,7 @@ extern "C" ControlDescription g_titleDescription[1] = {
 
 namespace {
 
-FontDescription font1a7bd4 = {0xe, 1, 0x4e2f, 0xff333333u, 0, 1, 1, 6, 0};
+FontDescription font1a7bd4 = {0xe, 1, 0x4e2f, colour::kFreeSpace, 0, 1, 1, 6, 0};
 
 TextData textData1a7f74 = {3, &font1a7bd4};
 
@@ -203,7 +204,7 @@ extern "C" ControlDescription g_freeSpaceDescription[1] = {
 
 namespace {
 
-FontDescription font1a7c1c = {0xe, 1, 0x4e31, 0xffffffccu, 0, 1, 1, 6, 0};
+FontDescription font1a7c1c = {0xe, 1, 0x4e31, colour::kStatus, 0, 1, 1, 6, 0};
 
 TextData textData1a7fac = {3, &font1a7c1c};
 
@@ -215,7 +216,7 @@ extern "C" ControlDescription g_versionDescription[1] = {
 
 namespace {
 
-FontDescription font1a7bf8 = {0xe, 1, 0x4e30, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a7bf8 = {0xe, 1, 0x4e30, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1a7fe4 = {3, &font1a7bf8};
 
@@ -237,7 +238,7 @@ extern "C" ControlDescription g_addressDescription[1] = {
 
 namespace {
 
-FontDescription font1a7c40 = {0xe, 1, 0x4e32, 0xffa5a5a5u, 0, 1, 1, 6, 0};
+FontDescription font1a7c40 = {0xe, 1, 0x4e32, colour::kButtonHint, 0, 1, 1, 6, 0};
 
 TextData textData1a8054 = {3, &font1a7c40};
 
@@ -279,14 +280,14 @@ extern "C" ControlDescription g_hintLineD[1] = {
 
 namespace {
 
-FontDescription font1a7898 = {0xe, 1, 0x4e20, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a7898 = {0xe, 1, 0x4e20, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1a8134 = {0x1b, &font1a7898};
 
 ControlDescription d1a813c = {{1, 0x3e9, 0, 75, 2, 350, 29, 0},
     &textData1a8134, Size(sizeof(textData1a8134)), nullptr, 0};
 
-FontDescription font1a78bc = {0xe, 1, 0x4e21, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a78bc = {0xe, 1, 0x4e21, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1a816c = {0x1c, &font1a78bc};
 
@@ -310,7 +311,7 @@ extern "C" ControlDescription g_titleEntryDescription[1] = {
 
 namespace {
 
-FontDescription font1a78e0 = {0xe, 1, 0x4e22, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a78e0 = {0xe, 1, 0x4e22, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1a821c = {0x1b, &font1a78e0};
 
@@ -382,7 +383,7 @@ ControlDescription d1a83b8 = {{0, 0x450, 0, 0, 0, 429, 56, 5},
 
 const void* items1a8540_2[] = {&d1a842c, &d1a83b8};
 
-FrameData frameData1a845c = {0x10002000, 0xff10a010u, 0x31, 72, 0, 0, 0};
+FrameData frameData1a845c = {colour::kHighlightEnd, colour::kHighlightStart, 0x31, 72, 0, 0, 0};
 
 ControlDescription d1a8478 = {{6, 0x44e, 0, 0, 0, 0, 0, 0x100},
     &frameData1a845c, Size(sizeof(frameData1a845c)), nullptr, 0};
@@ -397,14 +398,14 @@ extern "C" ControlDescription g_programListDescription[1] = {
 
 namespace {
 
-FontDescription font1a7a90 = {0xe, 1, 0x4e28, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7a90 = {0xe, 1, 0x4e28, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1a8584 = {0x7d1, &font1a7a90};
 
 ControlDescription d1a858c = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8584, Size(sizeof(textData1a8584)), nullptr, 0};
 
-FrameData frameData1a85bc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a85bc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a85d8 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a85bc, Size(sizeof(frameData1a85bc)), nullptr, 0};
@@ -421,7 +422,7 @@ TextData textData1a8650 = {0x7d2, &font1a7a90};
 ControlDescription d1a8658 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8650, Size(sizeof(textData1a8650)), nullptr, 0};
 
-FrameData frameData1a8688 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8688 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a86a4 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8688, Size(sizeof(frameData1a8688)), nullptr, 0};
@@ -438,7 +439,7 @@ TextData textData1a8724 = {0x7d3, &font1a7a90};
 ControlDescription d1a872c = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8724, Size(sizeof(textData1a8724)), nullptr, 0};
 
-FrameData frameData1a875c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a875c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8778 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a875c, Size(sizeof(frameData1a875c)), nullptr, 0};
@@ -455,7 +456,7 @@ TextData textData1a87f8 = {0x7d4, &font1a7a90};
 ControlDescription d1a8800 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a87f8, Size(sizeof(textData1a87f8)), nullptr, 0};
 
-FrameData frameData1a8830 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8830 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a884c = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8830, Size(sizeof(frameData1a8830)), nullptr, 0};
@@ -472,7 +473,7 @@ TextData textData1a88cc = {0x7d5, &font1a7a90};
 ControlDescription d1a88d4 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a88cc, Size(sizeof(textData1a88cc)), nullptr, 0};
 
-FrameData frameData1a8904 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8904 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8920 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8904, Size(sizeof(frameData1a8904)), nullptr, 0};
@@ -489,7 +490,7 @@ TextData textData1a89a0 = {0x7d6, &font1a7a90};
 ControlDescription d1a89a8 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a89a0, Size(sizeof(textData1a89a0)), nullptr, 0};
 
-FrameData frameData1a89d8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a89d8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a89f4 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a89d8, Size(sizeof(frameData1a89d8)), nullptr, 0};
@@ -506,7 +507,7 @@ TextData textData1a8a74 = {0x7d7, &font1a7a90};
 ControlDescription d1a8a7c = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8a74, Size(sizeof(textData1a8a74)), nullptr, 0};
 
-FrameData frameData1a8aac = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8aac = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8ac8 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8aac, Size(sizeof(frameData1a8aac)), nullptr, 0};
@@ -523,7 +524,7 @@ TextData textData1a8b48 = {0x7d8, &font1a7a90};
 ControlDescription d1a8b50 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8b48, Size(sizeof(textData1a8b48)), nullptr, 0};
 
-FrameData frameData1a8b80 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8b80 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8b9c = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8b80, Size(sizeof(frameData1a8b80)), nullptr, 0};
@@ -540,7 +541,7 @@ TextData textData1a8c1c = {0x7d9, &font1a7a90};
 ControlDescription d1a8c24 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8c1c, Size(sizeof(textData1a8c1c)), nullptr, 0};
 
-FrameData frameData1a8c54 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8c54 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8c70 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8c54, Size(sizeof(frameData1a8c54)), nullptr, 0};
@@ -557,7 +558,7 @@ TextData textData1a8cf0 = {0x7da, &font1a7a90};
 ControlDescription d1a8cf8 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8cf0, Size(sizeof(textData1a8cf0)), nullptr, 0};
 
-FrameData frameData1a8d28 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8d28 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8d44 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8d28, Size(sizeof(frameData1a8d28)), nullptr, 0};
@@ -574,7 +575,7 @@ TextData textData1a8dc4 = {0x7db, &font1a7a90};
 ControlDescription d1a8dcc = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8dc4, Size(sizeof(textData1a8dc4)), nullptr, 0};
 
-FrameData frameData1a8dfc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8dfc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8e18 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8dfc, Size(sizeof(frameData1a8dfc)), nullptr, 0};
@@ -591,7 +592,7 @@ TextData textData1a8e98 = {0x7dc, &font1a7a90};
 ControlDescription d1a8ea0 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8e98, Size(sizeof(textData1a8e98)), nullptr, 0};
 
-FrameData frameData1a8ed0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8ed0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8eec = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8ed0, Size(sizeof(frameData1a8ed0)), nullptr, 0};
@@ -608,7 +609,7 @@ TextData textData1a8f6c = {0x7dd, &font1a7a90};
 ControlDescription d1a8f74 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a8f6c, Size(sizeof(textData1a8f6c)), nullptr, 0};
 
-FrameData frameData1a8fa4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a8fa4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a8fc0 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a8fa4, Size(sizeof(frameData1a8fa4)), nullptr, 0};
@@ -625,7 +626,7 @@ TextData textData1a9040 = {0x7de, &font1a7a90};
 ControlDescription d1a9048 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9040, Size(sizeof(textData1a9040)), nullptr, 0};
 
-FrameData frameData1a9078 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9078 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9094 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9078, Size(sizeof(frameData1a9078)), nullptr, 0};
@@ -642,7 +643,7 @@ TextData textData1a9114 = {0x7df, &font1a7a90};
 ControlDescription d1a911c = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9114, Size(sizeof(textData1a9114)), nullptr, 0};
 
-FrameData frameData1a914c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a914c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9168 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a914c, Size(sizeof(frameData1a914c)), nullptr, 0};
@@ -659,7 +660,7 @@ TextData textData1a91e8 = {0x7e0, &font1a7a90};
 ControlDescription d1a91f0 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a91e8, Size(sizeof(textData1a91e8)), nullptr, 0};
 
-FrameData frameData1a9220 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9220 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a923c = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9220, Size(sizeof(frameData1a9220)), nullptr, 0};
@@ -676,7 +677,7 @@ TextData textData1a92bc = {0x7e1, &font1a7a90};
 ControlDescription d1a92c4 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a92bc, Size(sizeof(textData1a92bc)), nullptr, 0};
 
-FrameData frameData1a92f4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a92f4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9310 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a92f4, Size(sizeof(frameData1a92f4)), nullptr, 0};
@@ -693,7 +694,7 @@ TextData textData1a9390 = {0x7e2, &font1a7a90};
 ControlDescription d1a9398 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9390, Size(sizeof(textData1a9390)), nullptr, 0};
 
-FrameData frameData1a93c8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a93c8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a93e4 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a93c8, Size(sizeof(frameData1a93c8)), nullptr, 0};
@@ -710,7 +711,7 @@ TextData textData1a9464 = {0x7e3, &font1a7a90};
 ControlDescription d1a946c = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9464, Size(sizeof(textData1a9464)), nullptr, 0};
 
-FrameData frameData1a949c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a949c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a94b8 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a949c, Size(sizeof(frameData1a949c)), nullptr, 0};
@@ -727,7 +728,7 @@ TextData textData1a9538 = {0x7e4, &font1a7a90};
 ControlDescription d1a9540 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9538, Size(sizeof(textData1a9538)), nullptr, 0};
 
-FrameData frameData1a9570 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9570 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a958c = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9570, Size(sizeof(frameData1a9570)), nullptr, 0};
@@ -744,7 +745,7 @@ TextData textData1a960c = {0x7e5, &font1a7a90};
 ControlDescription d1a9614 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a960c, Size(sizeof(textData1a960c)), nullptr, 0};
 
-FrameData frameData1a9644 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9644 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9660 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9644, Size(sizeof(frameData1a9644)), nullptr, 0};
@@ -761,7 +762,7 @@ TextData textData1a96e0 = {0x7e6, &font1a7a90};
 ControlDescription d1a96e8 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a96e0, Size(sizeof(textData1a96e0)), nullptr, 0};
 
-FrameData frameData1a9718 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9718 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9734 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9718, Size(sizeof(frameData1a9718)), nullptr, 0};
@@ -778,7 +779,7 @@ TextData textData1a97b4 = {0x7e7, &font1a7a90};
 ControlDescription d1a97bc = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a97b4, Size(sizeof(textData1a97b4)), nullptr, 0};
 
-FrameData frameData1a97ec = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a97ec = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9808 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a97ec, Size(sizeof(frameData1a97ec)), nullptr, 0};
@@ -795,7 +796,7 @@ TextData textData1a9888 = {0x7e8, &font1a7a90};
 ControlDescription d1a9890 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9888, Size(sizeof(textData1a9888)), nullptr, 0};
 
-FrameData frameData1a98c0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a98c0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a98dc = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a98c0, Size(sizeof(frameData1a98c0)), nullptr, 0};
@@ -812,7 +813,7 @@ TextData textData1a995c = {0x7e9, &font1a7a90};
 ControlDescription d1a9964 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a995c, Size(sizeof(textData1a995c)), nullptr, 0};
 
-FrameData frameData1a9994 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9994 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a99b0 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9994, Size(sizeof(frameData1a9994)), nullptr, 0};
@@ -829,7 +830,7 @@ TextData textData1a9a30 = {0x7ea, &font1a7a90};
 ControlDescription d1a9a38 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9a30, Size(sizeof(textData1a9a30)), nullptr, 0};
 
-FrameData frameData1a9a68 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9a68 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9a84 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9a68, Size(sizeof(frameData1a9a68)), nullptr, 0};
@@ -846,7 +847,7 @@ TextData textData1a9b04 = {0x7eb, &font1a7a90};
 ControlDescription d1a9b0c = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9b04, Size(sizeof(textData1a9b04)), nullptr, 0};
 
-FrameData frameData1a9b3c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9b3c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9b58 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9b3c, Size(sizeof(frameData1a9b3c)), nullptr, 0};
@@ -863,7 +864,7 @@ TextData textData1a9bd8 = {0x7ec, &font1a7a90};
 ControlDescription d1a9be0 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9bd8, Size(sizeof(textData1a9bd8)), nullptr, 0};
 
-FrameData frameData1a9c10 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9c10 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9c2c = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9c10, Size(sizeof(frameData1a9c10)), nullptr, 0};
@@ -880,7 +881,7 @@ TextData textData1a9cac = {0x7f3, &font1a7a90};
 ControlDescription d1a9cb4 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9cac, Size(sizeof(textData1a9cac)), nullptr, 0};
 
-FrameData frameData1a9ce4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9ce4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9d00 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9ce4, Size(sizeof(frameData1a9ce4)), nullptr, 0};
@@ -897,7 +898,7 @@ TextData textData1a9d80 = {0x7f4, &font1a7a90};
 ControlDescription d1a9d88 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9d80, Size(sizeof(textData1a9d80)), nullptr, 0};
 
-FrameData frameData1a9db8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9db8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9dd4 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9db8, Size(sizeof(frameData1a9db8)), nullptr, 0};
@@ -914,7 +915,7 @@ TextData textData1a9e54 = {0x7f5, &font1a7a90};
 ControlDescription d1a9e5c = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9e54, Size(sizeof(textData1a9e54)), nullptr, 0};
 
-FrameData frameData1a9e8c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9e8c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9ea8 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9e8c, Size(sizeof(frameData1a9e8c)), nullptr, 0};
@@ -931,7 +932,7 @@ TextData textData1a9f28 = {0x7f0, &font1a7a90};
 ControlDescription d1a9f30 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9f28, Size(sizeof(textData1a9f28)), nullptr, 0};
 
-FrameData frameData1a9f60 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1a9f60 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1a9f7c = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1a9f60, Size(sizeof(frameData1a9f60)), nullptr, 0};
@@ -948,7 +949,7 @@ TextData textData1a9ffc = {0x7f1, &font1a7a90};
 ControlDescription d1aa004 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1a9ffc, Size(sizeof(textData1a9ffc)), nullptr, 0};
 
-FrameData frameData1aa034 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa034 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa050 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1aa034, Size(sizeof(frameData1aa034)), nullptr, 0};
@@ -965,7 +966,7 @@ TextData textData1aa0d0 = {0x7f2, &font1a7a90};
 ControlDescription d1aa0d8 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1aa0d0, Size(sizeof(textData1aa0d0)), nullptr, 0};
 
-FrameData frameData1aa108 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa108 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa124 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1aa108, Size(sizeof(frameData1aa108)), nullptr, 0};
@@ -982,7 +983,7 @@ TextData textData1aa1a4 = {0x7ed, &font1a7a90};
 ControlDescription d1aa1ac = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1aa1a4, Size(sizeof(textData1aa1a4)), nullptr, 0};
 
-FrameData frameData1aa1dc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa1dc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa1f8 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1aa1dc, Size(sizeof(frameData1aa1dc)), nullptr, 0};
@@ -999,7 +1000,7 @@ TextData textData1aa278 = {0x7ee, &font1a7a90};
 ControlDescription d1aa280 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1aa278, Size(sizeof(textData1aa278)), nullptr, 0};
 
-FrameData frameData1aa2b0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa2b0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa2cc = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1aa2b0, Size(sizeof(frameData1aa2b0)), nullptr, 0};
@@ -1016,7 +1017,7 @@ TextData textData1aa34c = {0x7ef, &font1a7a90};
 ControlDescription d1aa354 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1aa34c, Size(sizeof(textData1aa34c)), nullptr, 0};
 
-FrameData frameData1aa384 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa384 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa3a0 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1aa384, Size(sizeof(frameData1aa384)), nullptr, 0};
@@ -1033,7 +1034,7 @@ TextData textData1aa420 = {0x7f6, &font1a7a90};
 ControlDescription d1aa428 = {{1, 1, 0, 0, 4, 54, 20, 0},
     &textData1aa420, Size(sizeof(textData1aa420)), nullptr, 0};
 
-FrameData frameData1aa458 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa458 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa474 = {{6, 3, 0, 0, 0, 54, 24, 0},
     &frameData1aa458, Size(sizeof(frameData1aa458)), nullptr, 0};
@@ -1050,7 +1051,7 @@ TextData textData1aa4fc = {0x7f7, &font1a7a90};
 ControlDescription d1aa504 = {{1, 1, 0, 0, 4, 24, 20, 0},
     &textData1aa4fc, Size(sizeof(textData1aa4fc)), nullptr, 0};
 
-FrameData frameData1aa534 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa534 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa550 = {{6, 3, 0, 0, 0, 24, 24, 0},
     &frameData1aa534, Size(sizeof(frameData1aa534)), nullptr, 0};
@@ -1062,14 +1063,14 @@ ControlList controlList1aa588 = {2, items1aa580_2};
 ControlDescription d1aa590 = {{0, 0x2e, 0, 280, 90, 24, 24, 0},
     &controlList1aa588, Size(sizeof(controlList1aa588)), nullptr, 0};
 
-FontDescription font1a7ab4 = {0xe, 1, 0x4e29, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7ab4 = {0xe, 1, 0x4e29, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1aa5d0 = {0x7f8, &font1a7ab4};
 
 ControlDescription d1aa5d8 = {{1, 1, 0, 0, 4, 84, 20, 0},
     &textData1aa5d0, Size(sizeof(textData1aa5d0)), nullptr, 0};
 
-FrameData frameData1aa608 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa608 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa624 = {{6, 3, 0, 0, 0, 84, 24, 0},
     &frameData1aa608, Size(sizeof(frameData1aa608)), nullptr, 0};
@@ -1086,7 +1087,7 @@ TextData textData1aa6b4 = {0x7f9, &font1a7ab4};
 ControlDescription d1aa6bc = {{1, 1, 0, 0, 4, 114, 20, 0},
     &textData1aa6b4, Size(sizeof(textData1aa6b4)), nullptr, 0};
 
-FrameData frameData1aa6ec = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa6ec = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa708 = {{6, 3, 0, 0, 0, 114, 24, 0},
     &frameData1aa6ec, Size(sizeof(frameData1aa6ec)), nullptr, 0};
@@ -1103,7 +1104,7 @@ TextData textData1aa7a0 = {0x7fc, &font1a7ab4};
 ControlDescription d1aa7a8 = {{1, 1, 0, 0, 4, 54, 20, 0},
     &textData1aa7a0, Size(sizeof(textData1aa7a0)), nullptr, 0};
 
-FrameData frameData1aa7d8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa7d8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa7f4 = {{6, 3, 0, 0, 0, 54, 24, 0},
     &frameData1aa7d8, Size(sizeof(frameData1aa7d8)), nullptr, 0};
@@ -1120,7 +1121,7 @@ TextData textData1aa87c = {0x7fa, &font1a7ab4};
 ControlDescription d1aa884 = {{1, 1, 0, 0, 4, 86, 20, 0},
     &textData1aa87c, Size(sizeof(textData1aa87c)), nullptr, 0};
 
-FrameData frameData1aa8b4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa8b4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa8d0 = {{6, 3, 0, 0, 0, 86, 24, 0},
     &frameData1aa8b4, Size(sizeof(frameData1aa8b4)), nullptr, 0};
@@ -1137,7 +1138,7 @@ TextData textData1aa950 = {0x7fb, &font1a7ab4};
 ControlDescription d1aa958 = {{1, 1, 0, 0, 4, 86, 20, 0},
     &textData1aa950, Size(sizeof(textData1aa950)), nullptr, 0};
 
-FrameData frameData1aa988 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aa988 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aa9a4 = {{6, 3, 0, 0, 0, 86, 24, 0},
     &frameData1aa988, Size(sizeof(frameData1aa988)), nullptr, 0};
@@ -1154,7 +1155,7 @@ TextData textData1aaa24 = {0x7fd, &font1a7ab4};
 ControlDescription d1aaa2c = {{1, 1, 0, 0, 4, 86, 20, 0},
     &textData1aaa24, Size(sizeof(textData1aaa24)), nullptr, 0};
 
-FrameData frameData1aaa5c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aaa5c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aaa78 = {{6, 3, 0, 0, 0, 86, 24, 0},
     &frameData1aaa5c, Size(sizeof(frameData1aaa5c)), nullptr, 0};
@@ -1171,7 +1172,7 @@ TextData textData1aaaf8 = {0x7fe, &font1a7ab4};
 ControlDescription d1aab00 = {{1, 1, 0, 0, 4, 86, 20, 0},
     &textData1aaaf8, Size(sizeof(textData1aaaf8)), nullptr, 0};
 
-FrameData frameData1aab30 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aab30 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aab4c = {{6, 3, 0, 0, 0, 86, 24, 0},
     &frameData1aab30, Size(sizeof(frameData1aab30)), nullptr, 0};
@@ -1371,7 +1372,7 @@ const GridChildCells covers1aabc4 = {1, cells1aabbc_1};
 
 const GridChildCells* const childCells1aabd0_46[] = {&covers1a8648, &covers1a871c, &covers1a87f0, &covers1a88c4, &covers1a8998, &covers1a8a6c, &covers1a8b40, &covers1a8c14, &covers1a8ce8, &covers1a8dbc, &covers1a8e90, &covers1a8f64, &covers1a9038, &covers1a910c, &covers1a91e0, &covers1a92b4, &covers1a9388, &covers1a945c, &covers1a9530, &covers1a9604, &covers1a96d8, &covers1a97ac, &covers1a9880, &covers1a9954, &covers1a9a28, &covers1a9afc, &covers1a9bd0, &covers1a9ca4, &covers1a9d78, &covers1a9e4c, &covers1a9f20, &covers1a9ff4, &covers1aa0c8, &covers1aa19c, &covers1aa270, &covers1aa344, &covers1aa418, &covers1aa4f4, &covers1aa5c8, &covers1aa6ac, &covers1aa798, &covers1aa874, &covers1aa948, &covers1aaa1c, &covers1aaaf0, &covers1aabc4};
 
-FrameData frameData1a84f4 = {0x10002000, 0xff10a010u, 0x21, 0, 0, 0, 0};
+FrameData frameData1a84f4 = {colour::kHighlightEnd, colour::kHighlightStart, 0x21, 0, 0, 0, 0};
 
 ControlDescription d1a8510 = {{6, 0x44e, 0, 0, 0, 0, 0, 0x100},
     &frameData1a84f4, Size(sizeof(frameData1a84f4)), nullptr, 0};
@@ -1381,21 +1382,21 @@ GridData gridData1aad40 = {{46, items1aac88_46}, 11, 5, childCells1aabd0_46, &d1
 ControlDescription d1aad5c = {{7, 0x64, 0, 10, 70, 440, 152, 0},
     &gridData1aad40, Size(sizeof(gridData1aad40)), nullptr, 0};
 
-FontDescription font1a7970 = {0xe, 1, 0x4e27, 0xffccccb0u, 0, 1, 1, 2, 0};
+FontDescription font1a7970 = {0xe, 1, 0x4e27, colour::kText, 0, 1, 1, 2, 0};
 
 TextData textData1aad8c = {0x4b, &font1a7970};
 
 ControlDescription d1aad94 = {{1, 0x66, 0, 0, 30, 153, 25, 0},
     &textData1aad8c, Size(sizeof(textData1aad8c)), nullptr, 0};
 
-FontDescription font1a7994 = {0xb, 1, 0x4e27, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a7994 = {0xb, 1, 0x4e27, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1aadc4 = {0, &font1a7994};
 
 ControlDescription d1aadcc = {{1, 0x65, 0, 168, 32, 246, 25, 0},
     &textData1aadc4, Size(sizeof(textData1aadc4)), nullptr, 0};
 
-FrameData frameData1aadfc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aadfc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aae18 = {{6, 0, 0, 164, 28, 252, 25, 0},
     &frameData1aadfc, Size(sizeof(frameData1aadfc)), nullptr, 0};
@@ -1412,14 +1413,14 @@ extern "C" ControlDescription g_keyboardDescription[1] = {
 
 namespace {
 
-FontDescription font1a7a00 = {0xe, 1, 0x4e26, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7a00 = {0xe, 1, 0x4e26, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1aaec8 = {0x7fa, &font1a7a00};
 
 ControlDescription d1aaed0 = {{1, 1, 0, 0, 4, 85, 20, 0},
     &textData1aaec8, Size(sizeof(textData1aaec8)), nullptr, 0};
 
-FrameData frameData1aaf00 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aaf00 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aaf1c = {{6, 3, 0, 0, 0, 85, 24, 0},
     &frameData1aaf00, Size(sizeof(frameData1aaf00)), nullptr, 0};
@@ -1444,7 +1445,7 @@ GridData gridData1ab070 = {{1, items1ab06c_1}, 1, 1, childCells1ab068_1, &d1a851
 ControlDescription d1ab08c = {{7, 0x3e9, 0, 177, 180, 110, 80, 0},
     &gridData1ab070, Size(sizeof(gridData1ab070)), nullptr, 0};
 
-FontDescription font1a79b8 = {0xe, 1, 0x4e25, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a79b8 = {0xe, 1, 0x4e25, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1aae90 = {0x52, &font1a79b8};
 
@@ -1468,7 +1469,7 @@ TextData textData1aaf94 = {0x7fb, &font1a7a00};
 ControlDescription d1aaf9c = {{1, 1, 0, 0, 4, 85, 20, 0},
     &textData1aaf94, Size(sizeof(textData1aaf94)), nullptr, 0};
 
-FrameData frameData1aafcc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aafcc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aafe8 = {{6, 3, 0, 0, 0, 85, 24, 0},
     &frameData1aafcc, Size(sizeof(frameData1aafcc)), nullptr, 0};
@@ -1520,7 +1521,7 @@ TextData textData1ab338 = {0x11b5, &font1a7a00};
 ControlDescription d1ab340 = {{1, 1, 0, 0, 4, 90, 20, 0},
     &textData1ab338, Size(sizeof(textData1ab338)), nullptr, 0};
 
-FrameData frameData1ab370 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab370 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab38c = {{6, 3, 0, 0, 0, 90, 24, 0},
     &frameData1ab370, Size(sizeof(frameData1ab370)), nullptr, 0};
@@ -1537,7 +1538,7 @@ TextData textData1ab264 = {0x11b6, &font1a7a00};
 ControlDescription d1ab26c = {{1, 1, 0, 0, 4, 90, 20, 0},
     &textData1ab264, Size(sizeof(textData1ab264)), nullptr, 0};
 
-FrameData frameData1ab29c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab29c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab2b8 = {{6, 3, 0, 0, 0, 90, 24, 0},
     &frameData1ab29c, Size(sizeof(frameData1ab29c)), nullptr, 0};
@@ -1554,7 +1555,7 @@ TextData textData1ab198 = {0x11b7, &font1a7a00};
 ControlDescription d1ab1a0 = {{1, 1, 0, 0, 4, 90, 20, 0},
     &textData1ab198, Size(sizeof(textData1ab198)), nullptr, 0};
 
-FrameData frameData1ab1d0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab1d0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab1ec = {{6, 3, 0, 0, 0, 90, 24, 0},
     &frameData1ab1d0, Size(sizeof(frameData1ab1d0)), nullptr, 0};
@@ -1604,14 +1605,14 @@ TextData textData1abbbc = {0x52, &font1a79b8};
 ControlDescription d1abbc4 = {{1, 0x3e8, 0, 20, 15, 400, 60, 0},
     &textData1abbbc, Size(sizeof(textData1abbbc)), nullptr, 0};
 
-FontDescription font1a7a48 = {0xe, 1, 0x4e27, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7a48 = {0xe, 1, 0x4e27, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1ab524 = {0x11c6, &font1a7a48};
 
 ControlDescription d1ab52c = {{1, 1, 0, 0, 3, 400, 19, 0},
     &textData1ab524, Size(sizeof(textData1ab524)), nullptr, 0};
 
-FrameData frameData1ab55c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab55c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab578 = {{6, 3, 0, 0, 0, 400, 22, 0},
     &frameData1ab55c, Size(sizeof(frameData1ab55c)), nullptr, 0};
@@ -1623,21 +1624,21 @@ ControlList controlList1ab5b0 = {2, items1ab5a8_2};
 ControlDescription d1ab5b8 = {{0, 0x11c6, 0, 0, 0, 400, 22, 0},
     &controlList1ab5b0, Size(sizeof(controlList1ab5b0)), nullptr, 0};
 
-FontDescription font1a7a24 = {0xe, 1, 0x4e27, 0xffccccb0u, 0, 1, 1, 2, 0};
+FontDescription font1a7a24 = {0xe, 1, 0x4e27, colour::kText, 0, 1, 1, 2, 0};
 
 TextData textData1ab5f0 = {0x11c7, &font1a7a24};
 
 ControlDescription d1ab5f8 = {{1, 1, 0, 0, 3, 160, 19, 0},
     &textData1ab5f0, Size(sizeof(textData1ab5f0)), nullptr, 0};
 
-FontDescription font1a7a6c = {0xe, 1, 0x4e27, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a7a6c = {0xe, 1, 0x4e27, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1ab628 = {3, &font1a7a6c};
 
 ControlDescription d1ab630 = {{1, 2, 0, 165, 3, 235, 19, 0},
     &textData1ab628, Size(sizeof(textData1ab628)), nullptr, 0};
 
-FrameData frameData1ab660 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab660 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab67c = {{6, 3, 0, 0, 0, 400, 22, 0},
     &frameData1ab660, Size(sizeof(frameData1ab660)), nullptr, 0};
@@ -1659,7 +1660,7 @@ TextData textData1ab738 = {3, &font1a7a6c};
 ControlDescription d1ab740 = {{1, 2, 0, 165, 3, 235, 19, 0},
     &textData1ab738, Size(sizeof(textData1ab738)), nullptr, 0};
 
-FrameData frameData1ab770 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab770 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab78c = {{6, 3, 0, 0, 0, 400, 22, 0},
     &frameData1ab770, Size(sizeof(frameData1ab770)), nullptr, 0};
@@ -1681,7 +1682,7 @@ TextData textData1ab848 = {3, &font1a7a6c};
 ControlDescription d1ab850 = {{1, 2, 0, 165, 3, 235, 19, 0},
     &textData1ab848, Size(sizeof(textData1ab848)), nullptr, 0};
 
-FrameData frameData1ab880 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab880 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab89c = {{6, 3, 0, 0, 0, 400, 22, 0},
     &frameData1ab880, Size(sizeof(frameData1ab880)), nullptr, 0};
@@ -1703,7 +1704,7 @@ TextData textData1ab958 = {3, &font1a7a6c};
 ControlDescription d1ab960 = {{1, 2, 0, 165, 3, 235, 19, 0},
     &textData1ab958, Size(sizeof(textData1ab958)), nullptr, 0};
 
-FrameData frameData1ab990 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ab990 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ab9ac = {{6, 3, 0, 0, 0, 400, 22, 0},
     &frameData1ab990, Size(sizeof(frameData1ab990)), nullptr, 0};
@@ -1725,7 +1726,7 @@ TextData textData1aba68 = {3, &font1a7a6c};
 ControlDescription d1aba70 = {{1, 2, 0, 165, 3, 235, 19, 0},
     &textData1aba68, Size(sizeof(textData1aba68)), nullptr, 0};
 
-FrameData frameData1abaa0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1abaa0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ababc = {{6, 3, 0, 0, 0, 400, 22, 0},
     &frameData1abaa0, Size(sizeof(frameData1abaa0)), nullptr, 0};
@@ -1787,7 +1788,7 @@ TextData textData1abc34 = {0x32c8, &font1a7a48};
 ControlDescription d1abc3c = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1abc34, Size(sizeof(textData1abc34)), nullptr, 0};
 
-FrameData frameData1abc6c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1abc6c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1abc88 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1abc6c, Size(sizeof(frameData1abc6c)), nullptr, 0};
@@ -1804,7 +1805,7 @@ TextData textData1abd00 = {0x32c9, &font1a7a48};
 ControlDescription d1abd08 = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1abd00, Size(sizeof(textData1abd00)), nullptr, 0};
 
-FrameData frameData1abd38 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1abd38 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1abd54 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1abd38, Size(sizeof(frameData1abd38)), nullptr, 0};
@@ -1850,7 +1851,7 @@ TextData textData1abe70 = {0x32ca, &font1a7a48};
 ControlDescription d1abe78 = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1abe70, Size(sizeof(textData1abe70)), nullptr, 0};
 
-FrameData frameData1abea8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1abea8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1abec4 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1abea8, Size(sizeof(frameData1abea8)), nullptr, 0};
@@ -1867,7 +1868,7 @@ TextData textData1abf3c = {0x32cb, &font1a7a48};
 ControlDescription d1abf44 = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1abf3c, Size(sizeof(textData1abf3c)), nullptr, 0};
 
-FrameData frameData1abf74 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1abf74 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1abf90 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1abf74, Size(sizeof(frameData1abf74)), nullptr, 0};
@@ -1913,7 +1914,7 @@ TextData textData1ac0ac = {0x32cc, &font1a7a48};
 ControlDescription d1ac0b4 = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1ac0ac, Size(sizeof(textData1ac0ac)), nullptr, 0};
 
-FrameData frameData1ac0e4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac0e4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac100 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1ac0e4, Size(sizeof(frameData1ac0e4)), nullptr, 0};
@@ -1930,7 +1931,7 @@ TextData textData1ac178 = {0x32cd, &font1a7a48};
 ControlDescription d1ac180 = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1ac178, Size(sizeof(textData1ac178)), nullptr, 0};
 
-FrameData frameData1ac1b0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac1b0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac1cc = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1ac1b0, Size(sizeof(frameData1ac1b0)), nullptr, 0};
@@ -1947,7 +1948,7 @@ TextData textData1ac24c = {0x32ce, &font1a7a48};
 ControlDescription d1ac254 = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1ac24c, Size(sizeof(textData1ac24c)), nullptr, 0};
 
-FrameData frameData1ac284 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac284 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac2a0 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1ac284, Size(sizeof(frameData1ac284)), nullptr, 0};
@@ -1964,7 +1965,7 @@ TextData textData1ac320 = {0x32cf, &font1a7a48};
 ControlDescription d1ac328 = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1ac320, Size(sizeof(textData1ac320)), nullptr, 0};
 
-FrameData frameData1ac358 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac358 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac374 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1ac358, Size(sizeof(frameData1ac358)), nullptr, 0};
@@ -1981,7 +1982,7 @@ TextData textData1ac3f4 = {0x32d0, &font1a7a48};
 ControlDescription d1ac3fc = {{1, 1, 0, 0, 3, 120, 24, 0},
     &textData1ac3f4, Size(sizeof(textData1ac3f4)), nullptr, 0};
 
-FrameData frameData1ac42c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac42c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac448 = {{6, 3, 0, 0, 0, 120, 28, 0},
     &frameData1ac42c, Size(sizeof(frameData1ac42c)), nullptr, 0};
@@ -2044,7 +2045,7 @@ TextData textData1ac57c = {0x125d, &font1a7a00};
 ControlDescription d1ac584 = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1ac57c, Size(sizeof(textData1ac57c)), nullptr, 0};
 
-FrameData frameData1ac5b4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac5b4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac5d0 = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1ac5b4, Size(sizeof(frameData1ac5b4)), nullptr, 0};
@@ -2061,7 +2062,7 @@ TextData textData1ac648 = {0x125e, &font1a7a00};
 ControlDescription d1ac650 = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1ac648, Size(sizeof(textData1ac648)), nullptr, 0};
 
-FrameData frameData1ac680 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac680 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac69c = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1ac680, Size(sizeof(frameData1ac680)), nullptr, 0};
@@ -2078,7 +2079,7 @@ TextData textData1ac71c = {0x125f, &font1a7a00};
 ControlDescription d1ac724 = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1ac71c, Size(sizeof(textData1ac71c)), nullptr, 0};
 
-FrameData frameData1ac754 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac754 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac770 = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1ac754, Size(sizeof(frameData1ac754)), nullptr, 0};
@@ -2095,7 +2096,7 @@ TextData textData1ac7f0 = {0x1260, &font1a7a00};
 ControlDescription d1ac7f8 = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1ac7f0, Size(sizeof(textData1ac7f0)), nullptr, 0};
 
-FrameData frameData1ac828 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac828 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac844 = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1ac828, Size(sizeof(frameData1ac828)), nullptr, 0};
@@ -2112,7 +2113,7 @@ TextData textData1ac8c4 = {0x1261, &font1a7a00};
 ControlDescription d1ac8cc = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1ac8c4, Size(sizeof(textData1ac8c4)), nullptr, 0};
 
-FrameData frameData1ac8fc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac8fc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac918 = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1ac8fc, Size(sizeof(frameData1ac8fc)), nullptr, 0};
@@ -2129,7 +2130,7 @@ TextData textData1ac998 = {0x1262, &font1a7a00};
 ControlDescription d1ac9a0 = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1ac998, Size(sizeof(textData1ac998)), nullptr, 0};
 
-FrameData frameData1ac9d0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ac9d0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ac9ec = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1ac9d0, Size(sizeof(frameData1ac9d0)), nullptr, 0};
@@ -2146,7 +2147,7 @@ TextData textData1aca6c = {0x1263, &font1a7a00};
 ControlDescription d1aca74 = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1aca6c, Size(sizeof(textData1aca6c)), nullptr, 0};
 
-FrameData frameData1acaa4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1acaa4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1acac0 = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1acaa4, Size(sizeof(frameData1acaa4)), nullptr, 0};
@@ -2163,7 +2164,7 @@ TextData textData1acb40 = {0x1264, &font1a7a00};
 ControlDescription d1acb48 = {{1, 1, 0, 0, 4, 180, 22, 0},
     &textData1acb40, Size(sizeof(textData1acb40)), nullptr, 0};
 
-FrameData frameData1acb78 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1acb78 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1acb94 = {{6, 3, 0, 0, 0, 180, 26, 0},
     &frameData1acb78, Size(sizeof(frameData1acb78)), nullptr, 0};
@@ -2180,7 +2181,7 @@ TextData textData1acc14 = {0x1265, &font1a7a90};
 ControlDescription d1acc1c = {{1, 1, 0, 0, 4, 390, 22, 0},
     &textData1acc14, Size(sizeof(textData1acc14)), nullptr, 0};
 
-FrameData frameData1acc4c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1acc4c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1acc68 = {{6, 3, 0, 0, 0, 390, 26, 0},
     &frameData1acc4c, Size(sizeof(frameData1acc4c)), nullptr, 0};
@@ -2259,7 +2260,7 @@ TextData textData1acdfc = {0x1270, &font1a7a00};
 ControlDescription d1ace04 = {{1, 1, 0, 0, 4, 140, 24, 0},
     &textData1acdfc, Size(sizeof(textData1acdfc)), nullptr, 0};
 
-FrameData frameData1ace34 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ace34 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ace50 = {{6, 3, 0, 0, 0, 140, 28, 0},
     &frameData1ace34, Size(sizeof(frameData1ace34)), nullptr, 0};
@@ -2276,7 +2277,7 @@ TextData textData1acec8 = {0x1271, &font1a7a00};
 ControlDescription d1aced0 = {{1, 1, 0, 0, 4, 140, 24, 0},
     &textData1acec8, Size(sizeof(textData1acec8)), nullptr, 0};
 
-FrameData frameData1acf00 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1acf00 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1acf1c = {{6, 3, 0, 0, 0, 140, 28, 0},
     &frameData1acf00, Size(sizeof(frameData1acf00)), nullptr, 0};
@@ -2293,7 +2294,7 @@ TextData textData1acf9c = {0x1272, &font1a7a00};
 ControlDescription d1acfa4 = {{1, 1, 0, 0, 4, 140, 24, 0},
     &textData1acf9c, Size(sizeof(textData1acf9c)), nullptr, 0};
 
-FrameData frameData1acfd4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1acfd4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1acff0 = {{6, 3, 0, 0, 0, 140, 28, 0},
     &frameData1acfd4, Size(sizeof(frameData1acfd4)), nullptr, 0};
@@ -2310,7 +2311,7 @@ TextData textData1ad070 = {0x1273, &font1a7a00};
 ControlDescription d1ad078 = {{1, 1, 0, 0, 4, 140, 24, 0},
     &textData1ad070, Size(sizeof(textData1ad070)), nullptr, 0};
 
-FrameData frameData1ad0a8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad0a8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad0c4 = {{6, 3, 0, 0, 0, 140, 28, 0},
     &frameData1ad0a8, Size(sizeof(frameData1ad0a8)), nullptr, 0};
@@ -2369,7 +2370,7 @@ TextData textData1ad228 = {0x2864, &font1a79b8};
 ControlDescription d1ad230 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad228, Size(sizeof(textData1ad228)), nullptr, 0};
 
-FrameData frameData1ad260 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad260 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad27c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad260, Size(sizeof(frameData1ad260)), nullptr, 0};
@@ -2386,7 +2387,7 @@ TextData textData1ad2ec = {0x27d8, &font1a79b8};
 ControlDescription d1ad2f4 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad2ec, Size(sizeof(textData1ad2ec)), nullptr, 0};
 
-FrameData frameData1ad324 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad324 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad340 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad324, Size(sizeof(frameData1ad324)), nullptr, 0};
@@ -2403,7 +2404,7 @@ TextData textData1ad3b0 = {0x27e2, &font1a79b8};
 ControlDescription d1ad3b8 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad3b0, Size(sizeof(textData1ad3b0)), nullptr, 0};
 
-FrameData frameData1ad3e8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad3e8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad404 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad3e8, Size(sizeof(frameData1ad3e8)), nullptr, 0};
@@ -2420,7 +2421,7 @@ TextData textData1ad474 = {0x27ec, &font1a79b8};
 ControlDescription d1ad47c = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad474, Size(sizeof(textData1ad474)), nullptr, 0};
 
-FrameData frameData1ad4ac = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad4ac = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad4c8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad4ac, Size(sizeof(frameData1ad4ac)), nullptr, 0};
@@ -2437,7 +2438,7 @@ TextData textData1ad538 = {0x27f6, &font1a79b8};
 ControlDescription d1ad540 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad538, Size(sizeof(textData1ad538)), nullptr, 0};
 
-FrameData frameData1ad570 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad570 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad58c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad570, Size(sizeof(frameData1ad570)), nullptr, 0};
@@ -2454,7 +2455,7 @@ TextData textData1ad5fc = {0x2800, &font1a79b8};
 ControlDescription d1ad604 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad5fc, Size(sizeof(textData1ad5fc)), nullptr, 0};
 
-FrameData frameData1ad634 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad634 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad650 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad634, Size(sizeof(frameData1ad634)), nullptr, 0};
@@ -2471,7 +2472,7 @@ TextData textData1ad6c0 = {0x280a, &font1a79b8};
 ControlDescription d1ad6c8 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad6c0, Size(sizeof(textData1ad6c0)), nullptr, 0};
 
-FrameData frameData1ad6f8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad6f8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad714 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad6f8, Size(sizeof(frameData1ad6f8)), nullptr, 0};
@@ -2488,7 +2489,7 @@ TextData textData1ad784 = {0x2814, &font1a79b8};
 ControlDescription d1ad78c = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad784, Size(sizeof(textData1ad784)), nullptr, 0};
 
-FrameData frameData1ad7bc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad7bc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad7d8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad7bc, Size(sizeof(frameData1ad7bc)), nullptr, 0};
@@ -2505,7 +2506,7 @@ TextData textData1ad848 = {0x2896, &font1a79b8};
 ControlDescription d1ad850 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad848, Size(sizeof(textData1ad848)), nullptr, 0};
 
-FrameData frameData1ad880 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad880 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad89c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad880, Size(sizeof(frameData1ad880)), nullptr, 0};
@@ -2522,7 +2523,7 @@ TextData textData1ad90c = {0x286e, &font1a79b8};
 ControlDescription d1ad914 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad90c, Size(sizeof(textData1ad90c)), nullptr, 0};
 
-FrameData frameData1ad944 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ad944 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ad960 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ad944, Size(sizeof(frameData1ad944)), nullptr, 0};
@@ -2539,7 +2540,7 @@ TextData textData1ad9d0 = {0x281e, &font1a79b8};
 ControlDescription d1ad9d8 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ad9d0, Size(sizeof(textData1ad9d0)), nullptr, 0};
 
-FrameData frameData1ada08 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ada08 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ada24 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ada08, Size(sizeof(frameData1ada08)), nullptr, 0};
@@ -2556,7 +2557,7 @@ TextData textData1ada94 = {0x2828, &font1a79b8};
 ControlDescription d1ada9c = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ada94, Size(sizeof(textData1ada94)), nullptr, 0};
 
-FrameData frameData1adacc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1adacc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1adae8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1adacc, Size(sizeof(frameData1adacc)), nullptr, 0};
@@ -2573,7 +2574,7 @@ TextData textData1adb58 = {0x2878, &font1a79b8};
 ControlDescription d1adb60 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1adb58, Size(sizeof(textData1adb58)), nullptr, 0};
 
-FrameData frameData1adb90 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1adb90 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1adbac = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1adb90, Size(sizeof(frameData1adb90)), nullptr, 0};
@@ -2590,7 +2591,7 @@ TextData textData1adc1c = {0x28a0, &font1a79b8};
 ControlDescription d1adc24 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1adc1c, Size(sizeof(textData1adc1c)), nullptr, 0};
 
-FrameData frameData1adc54 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1adc54 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1adc70 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1adc54, Size(sizeof(frameData1adc54)), nullptr, 0};
@@ -2607,7 +2608,7 @@ TextData textData1adce0 = {0x2832, &font1a79b8};
 ControlDescription d1adce8 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1adce0, Size(sizeof(textData1adce0)), nullptr, 0};
 
-FrameData frameData1add18 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1add18 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1add34 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1add18, Size(sizeof(frameData1add18)), nullptr, 0};
@@ -2624,7 +2625,7 @@ TextData textData1adda4 = {0x28aa, &font1a79b8};
 ControlDescription d1addac = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1adda4, Size(sizeof(textData1adda4)), nullptr, 0};
 
-FrameData frameData1adddc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1adddc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1addf8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1adddc, Size(sizeof(frameData1adddc)), nullptr, 0};
@@ -2641,7 +2642,7 @@ TextData textData1ade68 = {0x2882, &font1a79b8};
 ControlDescription d1ade70 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ade68, Size(sizeof(textData1ade68)), nullptr, 0};
 
-FrameData frameData1adea0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1adea0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1adebc = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1adea0, Size(sizeof(frameData1adea0)), nullptr, 0};
@@ -2658,7 +2659,7 @@ TextData textData1adf2c = {0x28b4, &font1a79b8};
 ControlDescription d1adf34 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1adf2c, Size(sizeof(textData1adf2c)), nullptr, 0};
 
-FrameData frameData1adf64 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1adf64 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1adf80 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1adf64, Size(sizeof(frameData1adf64)), nullptr, 0};
@@ -2675,7 +2676,7 @@ TextData textData1adff0 = {0x283c, &font1a79b8};
 ControlDescription d1adff8 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1adff0, Size(sizeof(textData1adff0)), nullptr, 0};
 
-FrameData frameData1ae028 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae028 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae044 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ae028, Size(sizeof(frameData1ae028)), nullptr, 0};
@@ -2692,7 +2693,7 @@ TextData textData1ae0b4 = {0x2846, &font1a79b8};
 ControlDescription d1ae0bc = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ae0b4, Size(sizeof(textData1ae0b4)), nullptr, 0};
 
-FrameData frameData1ae0ec = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae0ec = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae108 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ae0ec, Size(sizeof(frameData1ae0ec)), nullptr, 0};
@@ -2709,7 +2710,7 @@ TextData textData1ae178 = {0x288c, &font1a79b8};
 ControlDescription d1ae180 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ae178, Size(sizeof(textData1ae178)), nullptr, 0};
 
-FrameData frameData1ae1b0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae1b0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae1cc = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ae1b0, Size(sizeof(frameData1ae1b0)), nullptr, 0};
@@ -2726,7 +2727,7 @@ TextData textData1ae23c = {0x28be, &font1a79b8};
 ControlDescription d1ae244 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ae23c, Size(sizeof(textData1ae23c)), nullptr, 0};
 
-FrameData frameData1ae274 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae274 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae290 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ae274, Size(sizeof(frameData1ae274)), nullptr, 0};
@@ -2743,7 +2744,7 @@ TextData textData1ae300 = {0x2850, &font1a79b8};
 ControlDescription d1ae308 = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ae300, Size(sizeof(textData1ae300)), nullptr, 0};
 
-FrameData frameData1ae338 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae338 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae354 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ae338, Size(sizeof(frameData1ae338)), nullptr, 0};
@@ -2760,7 +2761,7 @@ TextData textData1ae3c4 = {0x285a, &font1a79b8};
 ControlDescription d1ae3cc = {{1, 1, 0, 2, 3, 298, 24, 0},
     &textData1ae3c4, Size(sizeof(textData1ae3c4)), nullptr, 0};
 
-FrameData frameData1ae3fc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae3fc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae418 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1ae3fc, Size(sizeof(frameData1ae3fc)), nullptr, 0};
@@ -2774,7 +2775,7 @@ ControlDescription d1ae458 = {{0, 0x285a, 0, 0, 0, 300, 26, 0},
 
 const void* items1ae4c0_24[] = {&d1ad2bc, &d1ad380, &d1ad444, &d1ad508, &d1ad5cc, &d1ad690, &d1ad754, &d1ad818, &d1ad8dc, &d1ad9a0, &d1ada64, &d1adb28, &d1adbec, &d1adcb0, &d1add74, &d1ade38, &d1adefc, &d1adfc0, &d1ae084, &d1ae148, &d1ae20c, &d1ae2d0, &d1ae394, &d1ae458};
 
-FrameData frameData1a84a8 = {0x10002000, 0xff10a010u, 0x31, 0, 0, 0, 0};
+FrameData frameData1a84a8 = {colour::kHighlightEnd, colour::kHighlightStart, 0x31, 0, 0, 0, 0};
 
 ControlDescription d1a84c4 = {{6, 0x44e, 0, 0, 0, 0, 0, 0x100},
     &frameData1a84a8, Size(sizeof(frameData1a84a8)), nullptr, 0};
@@ -2874,7 +2875,7 @@ extern "C" ControlDescription g_titleListDescription[1] = {
 
 namespace {
 
-FontDescription font1a7b20 = {0xe, 1, 0x4e25, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7b20 = {0xe, 1, 0x4e25, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1ae7ec = {0, &font1a7b20};
 
@@ -2903,14 +2904,14 @@ extern "C" ControlDescription g_progressDescription[1] = {
 
 namespace {
 
-FontDescription font1a7b44 = {0xc, 1, 0x4e2b, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7b44 = {0xc, 1, 0x4e2b, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1ae8d8 = {3, &font1a7b44};
 
 ControlDescription d1ae8e0 = {{1, 0x6c, 0, 0, 4, 48, 44, 0},
     &textData1ae8d8, Size(sizeof(textData1ae8d8)), nullptr, 0};
 
-FrameData frameData1ae910 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae910 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae92c = {{6, 3, 0, 0, 0, 48, 48, 0},
     &frameData1ae910, Size(sizeof(frameData1ae910)), nullptr, 0};
@@ -2927,7 +2928,7 @@ TextData textData1ae9a4 = {3, &font1a7b44};
 ControlDescription d1ae9ac = {{1, 0x6c, 0, 0, 4, 48, 44, 0},
     &textData1ae9a4, Size(sizeof(textData1ae9a4)), nullptr, 0};
 
-FrameData frameData1ae9dc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1ae9dc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1ae9f8 = {{6, 3, 0, 0, 0, 48, 48, 0},
     &frameData1ae9dc, Size(sizeof(frameData1ae9dc)), nullptr, 0};
@@ -2944,7 +2945,7 @@ TextData textData1aea78 = {3, &font1a7b44};
 ControlDescription d1aea80 = {{1, 0x6c, 0, 0, 4, 48, 44, 0},
     &textData1aea78, Size(sizeof(textData1aea78)), nullptr, 0};
 
-FrameData frameData1aeab0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aeab0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aeacc = {{6, 3, 0, 0, 0, 48, 48, 0},
     &frameData1aeab0, Size(sizeof(frameData1aeab0)), nullptr, 0};
@@ -2961,7 +2962,7 @@ TextData textData1aeb4c = {3, &font1a7b44};
 ControlDescription d1aeb54 = {{1, 0x6c, 0, 0, 4, 48, 44, 0},
     &textData1aeb4c, Size(sizeof(textData1aeb4c)), nullptr, 0};
 
-FrameData frameData1aeb84 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aeb84 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aeba0 = {{6, 3, 0, 0, 0, 48, 48, 0},
     &frameData1aeb84, Size(sizeof(frameData1aeb84)), nullptr, 0};
@@ -3020,14 +3021,14 @@ extern "C" ControlDescription g_passcodeControlDescription[1] = {
 
 namespace {
 
-FontDescription font1a7ad8 = {0xb, 1, 0x4e2a, 0xffccccb0u, 0, 1, 1, 2, 0};
+FontDescription font1a7ad8 = {0xb, 1, 0x4e2a, colour::kText, 0, 1, 1, 2, 0};
 
 TextData textData1aee04 = {0xc1e, &font1a7ad8};
 
 ControlDescription d1aee0c = {{1, 1, 0, 0, 4, 42, 32, 0},
     &textData1aee04, Size(sizeof(textData1aee04)), nullptr, 0};
 
-FrameData frameData1aee3c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aee3c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aee58 = {{6, 2, 0, 0, 0, 42, 36, 0},
     &frameData1aee3c, Size(sizeof(frameData1aee3c)), nullptr, 0};
@@ -3044,7 +3045,7 @@ TextData textData1aed40 = {0xc1f, &font1a7ad8};
 ControlDescription d1aed48 = {{1, 1, 0, 0, 4, 42, 32, 0},
     &textData1aed40, Size(sizeof(textData1aed40)), nullptr, 0};
 
-FrameData frameData1aed78 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aed78 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aed94 = {{6, 2, 0, 0, 0, 42, 36, 0},
     &frameData1aed78, Size(sizeof(frameData1aed78)), nullptr, 0};
@@ -3061,7 +3062,7 @@ TextData textData1aeec8 = {0xc20, &font1a7ad8};
 ControlDescription d1aeed0 = {{1, 1, 0, 0, 4, 70, 32, 0},
     &textData1aeec8, Size(sizeof(textData1aeec8)), nullptr, 0};
 
-FrameData frameData1aef00 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aef00 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aef1c = {{6, 2, 0, 0, 0, 70, 36, 0},
     &frameData1aef00, Size(sizeof(frameData1aef00)), nullptr, 0};
@@ -3078,7 +3079,7 @@ TextData textData1af1d8 = {0xc1c, &font1a7ad8};
 ControlDescription d1af1e0 = {{1, 1, 0, 0, 4, 38, 32, 0},
     &textData1af1d8, Size(sizeof(textData1af1d8)), nullptr, 0};
 
-FrameData frameData1af210 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af210 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af22c = {{6, 2, 0, 0, 0, 38, 36, 0},
     &frameData1af210, Size(sizeof(frameData1af210)), nullptr, 0};
@@ -3095,7 +3096,7 @@ TextData textData1af29c = {0xc1d, &font1a7ad8};
 ControlDescription d1af2a4 = {{1, 1, 0, 0, 4, 42, 30, 0},
     &textData1af29c, Size(sizeof(textData1af29c)), nullptr, 0};
 
-FrameData frameData1af2d4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af2d4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af2f0 = {{6, 2, 0, 0, 0, 42, 34, 0},
     &frameData1af2d4, Size(sizeof(frameData1af2d4)), nullptr, 0};
@@ -3112,7 +3113,7 @@ TextData textData1af360 = {0xc26, &font1a7ad8};
 ControlDescription d1af368 = {{1, 1, 0, 0, 4, 50, 30, 0},
     &textData1af360, Size(sizeof(textData1af360)), nullptr, 0};
 
-FrameData frameData1af398 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af398 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af3b4 = {{6, 2, 0, 0, 0, 50, 34, 0},
     &frameData1af398, Size(sizeof(frameData1af398)), nullptr, 0};
@@ -3172,7 +3173,7 @@ TextData textData1af45c = {0xc82, &font1a7ad8};
 ControlDescription d1af464 = {{1, 0, 0, 129, 100, 10, 38, 0},
     &textData1af45c, Size(sizeof(textData1af45c)), nullptr, 0};
 
-FontDescription font1a7afc = {0xb, 1, 0x4e25, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7afc = {0xb, 1, 0x4e25, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1af6b4 = {0xc21, &font1a7afc};
 
@@ -3196,7 +3197,7 @@ TextData textData1aef8c = {0xc20, &font1a7ad8};
 ControlDescription d1aef94 = {{1, 1, 0, 0, 4, 70, 32, 0},
     &textData1aef8c, Size(sizeof(textData1aef8c)), nullptr, 0};
 
-FrameData frameData1aefc4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aefc4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1aefe0 = {{6, 2, 0, 0, 0, 70, 36, 0},
     &frameData1aefc4, Size(sizeof(frameData1aefc4)), nullptr, 0};
@@ -3213,7 +3214,7 @@ TextData textData1af114 = {0xc1e, &font1a7ad8};
 ControlDescription d1af11c = {{1, 1, 0, 0, 4, 42, 32, 0},
     &textData1af114, Size(sizeof(textData1af114)), nullptr, 0};
 
-FrameData frameData1af14c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af14c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af168 = {{6, 2, 0, 0, 0, 42, 36, 0},
     &frameData1af14c, Size(sizeof(frameData1af14c)), nullptr, 0};
@@ -3230,7 +3231,7 @@ TextData textData1af050 = {0xc1f, &font1a7ad8};
 ControlDescription d1af058 = {{1, 1, 0, 0, 4, 42, 32, 0},
     &textData1af050, Size(sizeof(textData1af050)), nullptr, 0};
 
-FrameData frameData1af088 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af088 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af0a4 = {{6, 2, 0, 0, 0, 42, 36, 0},
     &frameData1af088, Size(sizeof(frameData1af088)), nullptr, 0};
@@ -3285,7 +3286,7 @@ extern "C" ControlDescription g_yearFirstControlDescription[1] = {
 
 namespace {
 
-FontDescription font1a7928 = {0xe, 1, 0x4e23, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a7928 = {0xe, 1, 0x4e23, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1af784 = {3, &font1a7928};
 
@@ -3297,7 +3298,7 @@ extern "C" ControlDescription g_entryDescription[1] = {
 
 namespace {
 
-FontDescription font1a79dc = {0xe, 1, 0x4e25, 0xffccccb0u, 0, 1, 1, 2, 0};
+FontDescription font1a79dc = {0xe, 1, 0x4e25, colour::kText, 0, 1, 1, 2, 0};
 
 TextData textData1b3128 = {0x2328, &font1a79dc};
 
@@ -3314,7 +3315,7 @@ TextData textData1af7bc = {0x2710, &font1a7928};
 ControlDescription d1af7c4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1af7bc, Size(sizeof(textData1af7bc)), nullptr, 0};
 
-FrameData frameData1af7f4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af7f4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af810 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1af7f4, Size(sizeof(frameData1af7f4)), nullptr, 0};
@@ -3331,7 +3332,7 @@ TextData textData1af880 = {0x2711, &font1a7928};
 ControlDescription d1af888 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1af880, Size(sizeof(textData1af880)), nullptr, 0};
 
-FrameData frameData1af8b8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af8b8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af8d4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1af8b8, Size(sizeof(frameData1af8b8)), nullptr, 0};
@@ -3348,7 +3349,7 @@ TextData textData1af944 = {0x2712, &font1a7928};
 ControlDescription d1af94c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1af944, Size(sizeof(textData1af944)), nullptr, 0};
 
-FrameData frameData1af97c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1af97c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1af998 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1af97c, Size(sizeof(frameData1af97c)), nullptr, 0};
@@ -3365,7 +3366,7 @@ TextData textData1afa08 = {0x2713, &font1a7928};
 ControlDescription d1afa10 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1afa08, Size(sizeof(textData1afa08)), nullptr, 0};
 
-FrameData frameData1afa40 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1afa40 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1afa5c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1afa40, Size(sizeof(frameData1afa40)), nullptr, 0};
@@ -3382,7 +3383,7 @@ TextData textData1afacc = {0x2714, &font1a7928};
 ControlDescription d1afad4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1afacc, Size(sizeof(textData1afacc)), nullptr, 0};
 
-FrameData frameData1afb04 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1afb04 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1afb20 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1afb04, Size(sizeof(frameData1afb04)), nullptr, 0};
@@ -3399,7 +3400,7 @@ TextData textData1afb90 = {0x2715, &font1a7928};
 ControlDescription d1afb98 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1afb90, Size(sizeof(textData1afb90)), nullptr, 0};
 
-FrameData frameData1afbc8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1afbc8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1afbe4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1afbc8, Size(sizeof(frameData1afbc8)), nullptr, 0};
@@ -3416,7 +3417,7 @@ TextData textData1afc54 = {0x2716, &font1a7928};
 ControlDescription d1afc5c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1afc54, Size(sizeof(textData1afc54)), nullptr, 0};
 
-FrameData frameData1afc8c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1afc8c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1afca8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1afc8c, Size(sizeof(frameData1afc8c)), nullptr, 0};
@@ -3433,7 +3434,7 @@ TextData textData1afd18 = {0x2717, &font1a7928};
 ControlDescription d1afd20 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1afd18, Size(sizeof(textData1afd18)), nullptr, 0};
 
-FrameData frameData1afd50 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1afd50 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1afd6c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1afd50, Size(sizeof(frameData1afd50)), nullptr, 0};
@@ -3450,7 +3451,7 @@ TextData textData1afddc = {0x2718, &font1a7928};
 ControlDescription d1afde4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1afddc, Size(sizeof(textData1afddc)), nullptr, 0};
 
-FrameData frameData1afe14 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1afe14 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1afe30 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1afe14, Size(sizeof(frameData1afe14)), nullptr, 0};
@@ -3467,7 +3468,7 @@ TextData textData1afea0 = {0x2719, &font1a7928};
 ControlDescription d1afea8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1afea0, Size(sizeof(textData1afea0)), nullptr, 0};
 
-FrameData frameData1afed8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1afed8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1afef4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1afed8, Size(sizeof(frameData1afed8)), nullptr, 0};
@@ -3484,7 +3485,7 @@ TextData textData1aff64 = {0x271a, &font1a7928};
 ControlDescription d1aff6c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1aff64, Size(sizeof(textData1aff64)), nullptr, 0};
 
-FrameData frameData1aff9c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1aff9c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1affb8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1aff9c, Size(sizeof(frameData1aff9c)), nullptr, 0};
@@ -3501,7 +3502,7 @@ TextData textData1b0028 = {0x271b, &font1a7928};
 ControlDescription d1b0030 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0028, Size(sizeof(textData1b0028)), nullptr, 0};
 
-FrameData frameData1b0060 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0060 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b007c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0060, Size(sizeof(frameData1b0060)), nullptr, 0};
@@ -3518,7 +3519,7 @@ TextData textData1b00ec = {0x271c, &font1a7928};
 ControlDescription d1b00f4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b00ec, Size(sizeof(textData1b00ec)), nullptr, 0};
 
-FrameData frameData1b0124 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0124 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0140 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0124, Size(sizeof(frameData1b0124)), nullptr, 0};
@@ -3535,7 +3536,7 @@ TextData textData1b01b0 = {0x271d, &font1a7928};
 ControlDescription d1b01b8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b01b0, Size(sizeof(textData1b01b0)), nullptr, 0};
 
-FrameData frameData1b01e8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b01e8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0204 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b01e8, Size(sizeof(frameData1b01e8)), nullptr, 0};
@@ -3552,7 +3553,7 @@ TextData textData1b0274 = {0x271e, &font1a7928};
 ControlDescription d1b027c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0274, Size(sizeof(textData1b0274)), nullptr, 0};
 
-FrameData frameData1b02ac = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b02ac = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b02c8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b02ac, Size(sizeof(frameData1b02ac)), nullptr, 0};
@@ -3569,7 +3570,7 @@ TextData textData1b0338 = {0x271f, &font1a7928};
 ControlDescription d1b0340 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0338, Size(sizeof(textData1b0338)), nullptr, 0};
 
-FrameData frameData1b0370 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0370 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b038c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0370, Size(sizeof(frameData1b0370)), nullptr, 0};
@@ -3586,7 +3587,7 @@ TextData textData1b03fc = {0x2720, &font1a7928};
 ControlDescription d1b0404 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b03fc, Size(sizeof(textData1b03fc)), nullptr, 0};
 
-FrameData frameData1b0434 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0434 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0450 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0434, Size(sizeof(frameData1b0434)), nullptr, 0};
@@ -3603,7 +3604,7 @@ TextData textData1b04c0 = {0x2721, &font1a7928};
 ControlDescription d1b04c8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b04c0, Size(sizeof(textData1b04c0)), nullptr, 0};
 
-FrameData frameData1b04f8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b04f8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0514 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b04f8, Size(sizeof(frameData1b04f8)), nullptr, 0};
@@ -3620,7 +3621,7 @@ TextData textData1b0584 = {0x2722, &font1a7928};
 ControlDescription d1b058c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0584, Size(sizeof(textData1b0584)), nullptr, 0};
 
-FrameData frameData1b05bc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b05bc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b05d8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b05bc, Size(sizeof(frameData1b05bc)), nullptr, 0};
@@ -3637,7 +3638,7 @@ TextData textData1b0648 = {0x2723, &font1a7928};
 ControlDescription d1b0650 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0648, Size(sizeof(textData1b0648)), nullptr, 0};
 
-FrameData frameData1b0680 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0680 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b069c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0680, Size(sizeof(frameData1b0680)), nullptr, 0};
@@ -3654,7 +3655,7 @@ TextData textData1b070c = {0x2724, &font1a7928};
 ControlDescription d1b0714 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b070c, Size(sizeof(textData1b070c)), nullptr, 0};
 
-FrameData frameData1b0744 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0744 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0760 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0744, Size(sizeof(frameData1b0744)), nullptr, 0};
@@ -3671,7 +3672,7 @@ TextData textData1b07d0 = {0x2725, &font1a7928};
 ControlDescription d1b07d8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b07d0, Size(sizeof(textData1b07d0)), nullptr, 0};
 
-FrameData frameData1b0808 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0808 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0824 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0808, Size(sizeof(frameData1b0808)), nullptr, 0};
@@ -3688,7 +3689,7 @@ TextData textData1b0894 = {0x2726, &font1a7928};
 ControlDescription d1b089c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0894, Size(sizeof(textData1b0894)), nullptr, 0};
 
-FrameData frameData1b08cc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b08cc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b08e8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b08cc, Size(sizeof(frameData1b08cc)), nullptr, 0};
@@ -3705,7 +3706,7 @@ TextData textData1b0958 = {0x2727, &font1a7928};
 ControlDescription d1b0960 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0958, Size(sizeof(textData1b0958)), nullptr, 0};
 
-FrameData frameData1b0990 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0990 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b09ac = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0990, Size(sizeof(frameData1b0990)), nullptr, 0};
@@ -3722,7 +3723,7 @@ TextData textData1b0a1c = {0x2728, &font1a7928};
 ControlDescription d1b0a24 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0a1c, Size(sizeof(textData1b0a1c)), nullptr, 0};
 
-FrameData frameData1b0a54 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0a54 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0a70 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0a54, Size(sizeof(frameData1b0a54)), nullptr, 0};
@@ -3739,7 +3740,7 @@ TextData textData1b0ae0 = {0x2729, &font1a7928};
 ControlDescription d1b0ae8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0ae0, Size(sizeof(textData1b0ae0)), nullptr, 0};
 
-FrameData frameData1b0b18 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0b18 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0b34 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0b18, Size(sizeof(frameData1b0b18)), nullptr, 0};
@@ -3756,7 +3757,7 @@ TextData textData1b0ba4 = {0x272a, &font1a7928};
 ControlDescription d1b0bac = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0ba4, Size(sizeof(textData1b0ba4)), nullptr, 0};
 
-FrameData frameData1b0bdc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0bdc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0bf8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0bdc, Size(sizeof(frameData1b0bdc)), nullptr, 0};
@@ -3773,7 +3774,7 @@ TextData textData1b0c68 = {0x272b, &font1a7928};
 ControlDescription d1b0c70 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0c68, Size(sizeof(textData1b0c68)), nullptr, 0};
 
-FrameData frameData1b0ca0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0ca0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0cbc = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0ca0, Size(sizeof(frameData1b0ca0)), nullptr, 0};
@@ -3790,7 +3791,7 @@ TextData textData1b0d2c = {0x272c, &font1a7928};
 ControlDescription d1b0d34 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0d2c, Size(sizeof(textData1b0d2c)), nullptr, 0};
 
-FrameData frameData1b0d64 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0d64 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0d80 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0d64, Size(sizeof(frameData1b0d64)), nullptr, 0};
@@ -3807,7 +3808,7 @@ TextData textData1b0df0 = {0x272d, &font1a7928};
 ControlDescription d1b0df8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0df0, Size(sizeof(textData1b0df0)), nullptr, 0};
 
-FrameData frameData1b0e28 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0e28 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0e44 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0e28, Size(sizeof(frameData1b0e28)), nullptr, 0};
@@ -3824,7 +3825,7 @@ TextData textData1b0eb4 = {0x272e, &font1a7928};
 ControlDescription d1b0ebc = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0eb4, Size(sizeof(textData1b0eb4)), nullptr, 0};
 
-FrameData frameData1b0eec = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0eec = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0f08 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0eec, Size(sizeof(frameData1b0eec)), nullptr, 0};
@@ -3841,7 +3842,7 @@ TextData textData1b0f78 = {0x272f, &font1a7928};
 ControlDescription d1b0f80 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b0f78, Size(sizeof(textData1b0f78)), nullptr, 0};
 
-FrameData frameData1b0fb0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b0fb0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b0fcc = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b0fb0, Size(sizeof(frameData1b0fb0)), nullptr, 0};
@@ -3858,7 +3859,7 @@ TextData textData1b103c = {0x2730, &font1a7928};
 ControlDescription d1b1044 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b103c, Size(sizeof(textData1b103c)), nullptr, 0};
 
-FrameData frameData1b1074 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1074 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1090 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1074, Size(sizeof(frameData1b1074)), nullptr, 0};
@@ -3875,7 +3876,7 @@ TextData textData1b1100 = {0x2731, &font1a7928};
 ControlDescription d1b1108 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1100, Size(sizeof(textData1b1100)), nullptr, 0};
 
-FrameData frameData1b1138 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1138 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1154 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1138, Size(sizeof(frameData1b1138)), nullptr, 0};
@@ -3892,7 +3893,7 @@ TextData textData1b11c4 = {0x2732, &font1a7928};
 ControlDescription d1b11cc = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b11c4, Size(sizeof(textData1b11c4)), nullptr, 0};
 
-FrameData frameData1b11fc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b11fc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1218 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b11fc, Size(sizeof(frameData1b11fc)), nullptr, 0};
@@ -3909,7 +3910,7 @@ TextData textData1b1288 = {0x2733, &font1a7928};
 ControlDescription d1b1290 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1288, Size(sizeof(textData1b1288)), nullptr, 0};
 
-FrameData frameData1b12c0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b12c0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b12dc = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b12c0, Size(sizeof(frameData1b12c0)), nullptr, 0};
@@ -3926,7 +3927,7 @@ TextData textData1b134c = {0x2734, &font1a7928};
 ControlDescription d1b1354 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b134c, Size(sizeof(textData1b134c)), nullptr, 0};
 
-FrameData frameData1b1384 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1384 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b13a0 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1384, Size(sizeof(frameData1b1384)), nullptr, 0};
@@ -3943,7 +3944,7 @@ TextData textData1b1410 = {0x2735, &font1a7928};
 ControlDescription d1b1418 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1410, Size(sizeof(textData1b1410)), nullptr, 0};
 
-FrameData frameData1b1448 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1448 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1464 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1448, Size(sizeof(frameData1b1448)), nullptr, 0};
@@ -3960,7 +3961,7 @@ TextData textData1b14d4 = {0x2736, &font1a7928};
 ControlDescription d1b14dc = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b14d4, Size(sizeof(textData1b14d4)), nullptr, 0};
 
-FrameData frameData1b150c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b150c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1528 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b150c, Size(sizeof(frameData1b150c)), nullptr, 0};
@@ -3977,7 +3978,7 @@ TextData textData1b1598 = {0x2737, &font1a7928};
 ControlDescription d1b15a0 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1598, Size(sizeof(textData1b1598)), nullptr, 0};
 
-FrameData frameData1b15d0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b15d0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b15ec = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b15d0, Size(sizeof(frameData1b15d0)), nullptr, 0};
@@ -3994,7 +3995,7 @@ TextData textData1b165c = {0x2738, &font1a7928};
 ControlDescription d1b1664 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b165c, Size(sizeof(textData1b165c)), nullptr, 0};
 
-FrameData frameData1b1694 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1694 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b16b0 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1694, Size(sizeof(frameData1b1694)), nullptr, 0};
@@ -4011,7 +4012,7 @@ TextData textData1b1720 = {0x2739, &font1a7928};
 ControlDescription d1b1728 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1720, Size(sizeof(textData1b1720)), nullptr, 0};
 
-FrameData frameData1b1758 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1758 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1774 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1758, Size(sizeof(frameData1b1758)), nullptr, 0};
@@ -4028,7 +4029,7 @@ TextData textData1b17e4 = {0x273a, &font1a7928};
 ControlDescription d1b17ec = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b17e4, Size(sizeof(textData1b17e4)), nullptr, 0};
 
-FrameData frameData1b181c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b181c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1838 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b181c, Size(sizeof(frameData1b181c)), nullptr, 0};
@@ -4045,7 +4046,7 @@ TextData textData1b18a8 = {0x273b, &font1a7928};
 ControlDescription d1b18b0 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b18a8, Size(sizeof(textData1b18a8)), nullptr, 0};
 
-FrameData frameData1b18e0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b18e0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b18fc = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b18e0, Size(sizeof(frameData1b18e0)), nullptr, 0};
@@ -4062,7 +4063,7 @@ TextData textData1b196c = {0x273c, &font1a7928};
 ControlDescription d1b1974 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b196c, Size(sizeof(textData1b196c)), nullptr, 0};
 
-FrameData frameData1b19a4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b19a4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b19c0 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b19a4, Size(sizeof(frameData1b19a4)), nullptr, 0};
@@ -4079,7 +4080,7 @@ TextData textData1b1a30 = {0x273d, &font1a7928};
 ControlDescription d1b1a38 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1a30, Size(sizeof(textData1b1a30)), nullptr, 0};
 
-FrameData frameData1b1a68 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1a68 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1a84 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1a68, Size(sizeof(frameData1b1a68)), nullptr, 0};
@@ -4096,7 +4097,7 @@ TextData textData1b1af4 = {0x273e, &font1a7928};
 ControlDescription d1b1afc = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1af4, Size(sizeof(textData1b1af4)), nullptr, 0};
 
-FrameData frameData1b1b2c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1b2c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1b48 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1b2c, Size(sizeof(frameData1b1b2c)), nullptr, 0};
@@ -4113,7 +4114,7 @@ TextData textData1b1bb8 = {0x273f, &font1a7928};
 ControlDescription d1b1bc0 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1bb8, Size(sizeof(textData1b1bb8)), nullptr, 0};
 
-FrameData frameData1b1bf0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1bf0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1c0c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1bf0, Size(sizeof(frameData1b1bf0)), nullptr, 0};
@@ -4130,7 +4131,7 @@ TextData textData1b1c7c = {0x2740, &font1a7928};
 ControlDescription d1b1c84 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1c7c, Size(sizeof(textData1b1c7c)), nullptr, 0};
 
-FrameData frameData1b1cb4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1cb4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1cd0 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1cb4, Size(sizeof(frameData1b1cb4)), nullptr, 0};
@@ -4147,7 +4148,7 @@ TextData textData1b1d40 = {0x2741, &font1a7928};
 ControlDescription d1b1d48 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1d40, Size(sizeof(textData1b1d40)), nullptr, 0};
 
-FrameData frameData1b1d78 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1d78 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1d94 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1d78, Size(sizeof(frameData1b1d78)), nullptr, 0};
@@ -4164,7 +4165,7 @@ TextData textData1b1e04 = {0x2742, &font1a7928};
 ControlDescription d1b1e0c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1e04, Size(sizeof(textData1b1e04)), nullptr, 0};
 
-FrameData frameData1b1e3c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1e3c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1e58 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1e3c, Size(sizeof(frameData1b1e3c)), nullptr, 0};
@@ -4181,7 +4182,7 @@ TextData textData1b1ec8 = {0x2743, &font1a7928};
 ControlDescription d1b1ed0 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1ec8, Size(sizeof(textData1b1ec8)), nullptr, 0};
 
-FrameData frameData1b1f00 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1f00 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1f1c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1f00, Size(sizeof(frameData1b1f00)), nullptr, 0};
@@ -4198,7 +4199,7 @@ TextData textData1b1f8c = {0x2744, &font1a7928};
 ControlDescription d1b1f94 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b1f8c, Size(sizeof(textData1b1f8c)), nullptr, 0};
 
-FrameData frameData1b1fc4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b1fc4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b1fe0 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b1fc4, Size(sizeof(frameData1b1fc4)), nullptr, 0};
@@ -4215,7 +4216,7 @@ TextData textData1b2050 = {0x2745, &font1a7928};
 ControlDescription d1b2058 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2050, Size(sizeof(textData1b2050)), nullptr, 0};
 
-FrameData frameData1b2088 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2088 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b20a4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2088, Size(sizeof(frameData1b2088)), nullptr, 0};
@@ -4232,7 +4233,7 @@ TextData textData1b2114 = {0x2746, &font1a7928};
 ControlDescription d1b211c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2114, Size(sizeof(textData1b2114)), nullptr, 0};
 
-FrameData frameData1b214c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b214c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2168 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b214c, Size(sizeof(frameData1b214c)), nullptr, 0};
@@ -4249,7 +4250,7 @@ TextData textData1b21d8 = {0x2747, &font1a7928};
 ControlDescription d1b21e0 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b21d8, Size(sizeof(textData1b21d8)), nullptr, 0};
 
-FrameData frameData1b2210 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2210 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b222c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2210, Size(sizeof(frameData1b2210)), nullptr, 0};
@@ -4266,7 +4267,7 @@ TextData textData1b229c = {0x2748, &font1a7928};
 ControlDescription d1b22a4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b229c, Size(sizeof(textData1b229c)), nullptr, 0};
 
-FrameData frameData1b22d4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b22d4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b22f0 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b22d4, Size(sizeof(frameData1b22d4)), nullptr, 0};
@@ -4283,7 +4284,7 @@ TextData textData1b2360 = {0x2749, &font1a7928};
 ControlDescription d1b2368 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2360, Size(sizeof(textData1b2360)), nullptr, 0};
 
-FrameData frameData1b2398 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2398 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b23b4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2398, Size(sizeof(frameData1b2398)), nullptr, 0};
@@ -4300,7 +4301,7 @@ TextData textData1b2424 = {0x274a, &font1a7928};
 ControlDescription d1b242c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2424, Size(sizeof(textData1b2424)), nullptr, 0};
 
-FrameData frameData1b245c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b245c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2478 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b245c, Size(sizeof(frameData1b245c)), nullptr, 0};
@@ -4317,7 +4318,7 @@ TextData textData1b24e8 = {0x274b, &font1a7928};
 ControlDescription d1b24f0 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b24e8, Size(sizeof(textData1b24e8)), nullptr, 0};
 
-FrameData frameData1b2520 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2520 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b253c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2520, Size(sizeof(frameData1b2520)), nullptr, 0};
@@ -4334,7 +4335,7 @@ TextData textData1b25ac = {0x274c, &font1a7928};
 ControlDescription d1b25b4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b25ac, Size(sizeof(textData1b25ac)), nullptr, 0};
 
-FrameData frameData1b25e4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b25e4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2600 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b25e4, Size(sizeof(frameData1b25e4)), nullptr, 0};
@@ -4351,7 +4352,7 @@ TextData textData1b2670 = {0x274d, &font1a7928};
 ControlDescription d1b2678 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2670, Size(sizeof(textData1b2670)), nullptr, 0};
 
-FrameData frameData1b26a8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b26a8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b26c4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b26a8, Size(sizeof(frameData1b26a8)), nullptr, 0};
@@ -4368,7 +4369,7 @@ TextData textData1b2734 = {0x274e, &font1a7928};
 ControlDescription d1b273c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2734, Size(sizeof(textData1b2734)), nullptr, 0};
 
-FrameData frameData1b276c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b276c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2788 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b276c, Size(sizeof(frameData1b276c)), nullptr, 0};
@@ -4385,7 +4386,7 @@ TextData textData1b27f8 = {0x274f, &font1a7928};
 ControlDescription d1b2800 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b27f8, Size(sizeof(textData1b27f8)), nullptr, 0};
 
-FrameData frameData1b2830 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2830 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b284c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2830, Size(sizeof(frameData1b2830)), nullptr, 0};
@@ -4402,7 +4403,7 @@ TextData textData1b28bc = {0x2750, &font1a7928};
 ControlDescription d1b28c4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b28bc, Size(sizeof(textData1b28bc)), nullptr, 0};
 
-FrameData frameData1b28f4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b28f4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2910 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b28f4, Size(sizeof(frameData1b28f4)), nullptr, 0};
@@ -4419,7 +4420,7 @@ TextData textData1b2980 = {0x2751, &font1a7928};
 ControlDescription d1b2988 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2980, Size(sizeof(textData1b2980)), nullptr, 0};
 
-FrameData frameData1b29b8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b29b8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b29d4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b29b8, Size(sizeof(frameData1b29b8)), nullptr, 0};
@@ -4436,7 +4437,7 @@ TextData textData1b2a44 = {0x2752, &font1a7928};
 ControlDescription d1b2a4c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2a44, Size(sizeof(textData1b2a44)), nullptr, 0};
 
-FrameData frameData1b2a7c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2a7c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2a98 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2a7c, Size(sizeof(frameData1b2a7c)), nullptr, 0};
@@ -4453,7 +4454,7 @@ TextData textData1b2b08 = {0x2753, &font1a7928};
 ControlDescription d1b2b10 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2b08, Size(sizeof(textData1b2b08)), nullptr, 0};
 
-FrameData frameData1b2b40 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2b40 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2b5c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2b40, Size(sizeof(frameData1b2b40)), nullptr, 0};
@@ -4470,7 +4471,7 @@ TextData textData1b2bcc = {0x2754, &font1a7928};
 ControlDescription d1b2bd4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2bcc, Size(sizeof(textData1b2bcc)), nullptr, 0};
 
-FrameData frameData1b2c04 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2c04 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2c20 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2c04, Size(sizeof(frameData1b2c04)), nullptr, 0};
@@ -4487,7 +4488,7 @@ TextData textData1b2c90 = {0x2755, &font1a7928};
 ControlDescription d1b2c98 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2c90, Size(sizeof(textData1b2c90)), nullptr, 0};
 
-FrameData frameData1b2cc8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2cc8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2ce4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2cc8, Size(sizeof(frameData1b2cc8)), nullptr, 0};
@@ -4504,7 +4505,7 @@ TextData textData1b2d54 = {0x2756, &font1a7928};
 ControlDescription d1b2d5c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2d54, Size(sizeof(textData1b2d54)), nullptr, 0};
 
-FrameData frameData1b2d8c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2d8c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2da8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2d8c, Size(sizeof(frameData1b2d8c)), nullptr, 0};
@@ -4521,7 +4522,7 @@ TextData textData1b2e18 = {0x2757, &font1a7928};
 ControlDescription d1b2e20 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2e18, Size(sizeof(textData1b2e18)), nullptr, 0};
 
-FrameData frameData1b2e50 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2e50 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2e6c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2e50, Size(sizeof(frameData1b2e50)), nullptr, 0};
@@ -4538,7 +4539,7 @@ TextData textData1b2edc = {0x2758, &font1a7928};
 ControlDescription d1b2ee4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2edc, Size(sizeof(textData1b2edc)), nullptr, 0};
 
-FrameData frameData1b2f14 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2f14 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2f30 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2f14, Size(sizeof(frameData1b2f14)), nullptr, 0};
@@ -4555,7 +4556,7 @@ TextData textData1b2fa0 = {0x2759, &font1a7928};
 ControlDescription d1b2fa8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b2fa0, Size(sizeof(textData1b2fa0)), nullptr, 0};
 
-FrameData frameData1b2fd8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b2fd8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b2ff4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b2fd8, Size(sizeof(frameData1b2fd8)), nullptr, 0};
@@ -4572,7 +4573,7 @@ TextData textData1b3064 = {0x275a, &font1a7928};
 ControlDescription d1b306c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3064, Size(sizeof(textData1b3064)), nullptr, 0};
 
-FrameData frameData1b309c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b309c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b30b8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b309c, Size(sizeof(frameData1b309c)), nullptr, 0};
@@ -4613,14 +4614,14 @@ TextData textData1b3504 = {0x1004, &font1a79b8};
 ControlDescription d1b350c = {{1, 2, 0, 255, 40, 115, 35, 0},
     &textData1b3504, Size(sizeof(textData1b3504)), nullptr, 0};
 
-FontDescription font1a7b68 = {0xe, 1, 0x4e2c, 0xffccccb0u, 0, 1, 1, 6, 0};
+FontDescription font1a7b68 = {0xe, 1, 0x4e2c, colour::kText, 0, 1, 1, 6, 0};
 
 TextData textData1b3344 = {0x1005, &font1a7b68};
 
 ControlDescription d1b334c = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b3344, Size(sizeof(textData1b3344)), nullptr, 0};
 
-FrameData frameData1b337c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b337c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3398 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b337c, Size(sizeof(frameData1b337c)), nullptr, 0};
@@ -4637,7 +4638,7 @@ TextData textData1b3408 = {0x1006, &font1a7b68};
 ControlDescription d1b3410 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b3408, Size(sizeof(textData1b3408)), nullptr, 0};
 
-FrameData frameData1b3440 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3440 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b345c = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b3440, Size(sizeof(frameData1b3440)), nullptr, 0};
@@ -4683,7 +4684,7 @@ TextData textData1b35c4 = {0x1037, &font1a7b68};
 ControlDescription d1b35cc = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b35c4, Size(sizeof(textData1b35c4)), nullptr, 0};
 
-FrameData frameData1b35fc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b35fc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3618 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b35fc, Size(sizeof(frameData1b35fc)), nullptr, 0};
@@ -4700,7 +4701,7 @@ TextData textData1b3688 = {0x1038, &font1a7b68};
 ControlDescription d1b3690 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b3688, Size(sizeof(textData1b3688)), nullptr, 0};
 
-FrameData frameData1b36c0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b36c0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b36dc = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b36c0, Size(sizeof(frameData1b36c0)), nullptr, 0};
@@ -4746,7 +4747,7 @@ TextData textData1b3844 = {0x1071, &font1a7928};
 ControlDescription d1b384c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3844, Size(sizeof(textData1b3844)), nullptr, 0};
 
-FrameData frameData1b387c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b387c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3898 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b387c, Size(sizeof(frameData1b387c)), nullptr, 0};
@@ -4763,7 +4764,7 @@ TextData textData1b3908 = {0x1068, &font1a7928};
 ControlDescription d1b3910 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3908, Size(sizeof(textData1b3908)), nullptr, 0};
 
-FrameData frameData1b3940 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3940 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b395c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3940, Size(sizeof(frameData1b3940)), nullptr, 0};
@@ -4780,7 +4781,7 @@ TextData textData1b39cc = {0x1069, &font1a7928};
 ControlDescription d1b39d4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b39cc, Size(sizeof(textData1b39cc)), nullptr, 0};
 
-FrameData frameData1b3a04 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3a04 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3a20 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3a04, Size(sizeof(frameData1b3a04)), nullptr, 0};
@@ -4797,7 +4798,7 @@ TextData textData1b3a90 = {0x106a, &font1a7928};
 ControlDescription d1b3a98 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3a90, Size(sizeof(textData1b3a90)), nullptr, 0};
 
-FrameData frameData1b3ac8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3ac8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3ae4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3ac8, Size(sizeof(frameData1b3ac8)), nullptr, 0};
@@ -4814,7 +4815,7 @@ TextData textData1b3b54 = {0x106b, &font1a7928};
 ControlDescription d1b3b5c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3b54, Size(sizeof(textData1b3b54)), nullptr, 0};
 
-FrameData frameData1b3b8c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3b8c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3ba8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3b8c, Size(sizeof(frameData1b3b8c)), nullptr, 0};
@@ -4831,7 +4832,7 @@ TextData textData1b3c18 = {0x106c, &font1a7928};
 ControlDescription d1b3c20 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3c18, Size(sizeof(textData1b3c18)), nullptr, 0};
 
-FrameData frameData1b3c50 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3c50 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3c6c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3c50, Size(sizeof(frameData1b3c50)), nullptr, 0};
@@ -4848,7 +4849,7 @@ TextData textData1b3cdc = {0x106d, &font1a7928};
 ControlDescription d1b3ce4 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3cdc, Size(sizeof(textData1b3cdc)), nullptr, 0};
 
-FrameData frameData1b3d14 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3d14 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3d30 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3d14, Size(sizeof(frameData1b3d14)), nullptr, 0};
@@ -4865,7 +4866,7 @@ TextData textData1b3da0 = {0x106e, &font1a7928};
 ControlDescription d1b3da8 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3da0, Size(sizeof(textData1b3da0)), nullptr, 0};
 
-FrameData frameData1b3dd8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3dd8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3df4 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3dd8, Size(sizeof(frameData1b3dd8)), nullptr, 0};
@@ -4882,7 +4883,7 @@ TextData textData1b3e64 = {0x106f, &font1a7928};
 ControlDescription d1b3e6c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3e64, Size(sizeof(textData1b3e64)), nullptr, 0};
 
-FrameData frameData1b3e9c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3e9c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3eb8 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3e9c, Size(sizeof(frameData1b3e9c)), nullptr, 0};
@@ -4899,7 +4900,7 @@ TextData textData1b3f28 = {0x1070, &font1a7928};
 ControlDescription d1b3f30 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b3f28, Size(sizeof(textData1b3f28)), nullptr, 0};
 
-FrameData frameData1b3f60 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b3f60 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b3f7c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b3f60, Size(sizeof(frameData1b3f60)), nullptr, 0};
@@ -4945,7 +4946,7 @@ TextData textData1b4104 = {0x1086, &font1a7928};
 ControlDescription d1b410c = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b4104, Size(sizeof(textData1b4104)), nullptr, 0};
 
-FrameData frameData1b413c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b413c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b4158 = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b413c, Size(sizeof(frameData1b413c)), nullptr, 0};
@@ -4962,7 +4963,7 @@ TextData textData1b41c8 = {0x1087, &font1a7928};
 ControlDescription d1b41d0 = {{1, 1, 0, 2, 3, 298, 23, 0},
     &textData1b41c8, Size(sizeof(textData1b41c8)), nullptr, 0};
 
-FrameData frameData1b4200 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4200 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b421c = {{6, 3, 0, 0, 0, 300, 26, 0},
     &frameData1b4200, Size(sizeof(frameData1b4200)), nullptr, 0};
@@ -5008,7 +5009,7 @@ TextData textData1b4384 = {0x1092, &font1a7b68};
 ControlDescription d1b438c = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b4384, Size(sizeof(textData1b4384)), nullptr, 0};
 
-FrameData frameData1b43bc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b43bc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b43d8 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b43bc, Size(sizeof(frameData1b43bc)), nullptr, 0};
@@ -5025,7 +5026,7 @@ TextData textData1b4448 = {0x1093, &font1a7b68};
 ControlDescription d1b4450 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b4448, Size(sizeof(textData1b4448)), nullptr, 0};
 
-FrameData frameData1b4480 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4480 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b449c = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b4480, Size(sizeof(frameData1b4480)), nullptr, 0};
@@ -5071,7 +5072,7 @@ TextData textData1b4604 = {0x10ce, &font1a7b68};
 ControlDescription d1b460c = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b4604, Size(sizeof(textData1b4604)), nullptr, 0};
 
-FrameData frameData1b463c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b463c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b4658 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b463c, Size(sizeof(frameData1b463c)), nullptr, 0};
@@ -5088,7 +5089,7 @@ TextData textData1b46c8 = {0x10d0, &font1a7b68};
 ControlDescription d1b46d0 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b46c8, Size(sizeof(textData1b46c8)), nullptr, 0};
 
-FrameData frameData1b4700 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4700 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b471c = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b4700, Size(sizeof(frameData1b4700)), nullptr, 0};
@@ -5105,7 +5106,7 @@ TextData textData1b478c = {0x10d1, &font1a7b68};
 ControlDescription d1b4794 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b478c, Size(sizeof(textData1b478c)), nullptr, 0};
 
-FrameData frameData1b47c4 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b47c4 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b47e0 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b47c4, Size(sizeof(frameData1b47c4)), nullptr, 0};
@@ -5151,7 +5152,7 @@ TextData textData1b494c = {0x1100, &font1a7b68};
 ControlDescription d1b4954 = {{1, 1, 0, 2, 5, 148, 30, 0},
     &textData1b494c, Size(sizeof(textData1b494c)), nullptr, 0};
 
-FrameData frameData1b4984 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4984 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b49a0 = {{6, 3, 0, 0, 0, 150, 35, 0},
     &frameData1b4984, Size(sizeof(frameData1b4984)), nullptr, 0};
@@ -5168,7 +5169,7 @@ TextData textData1b4a10 = {0x1101, &font1a7b68};
 ControlDescription d1b4a18 = {{1, 1, 0, 2, 5, 148, 30, 0},
     &textData1b4a10, Size(sizeof(textData1b4a10)), nullptr, 0};
 
-FrameData frameData1b4a48 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4a48 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b4a64 = {{6, 3, 0, 0, 0, 150, 35, 0},
     &frameData1b4a48, Size(sizeof(frameData1b4a48)), nullptr, 0};
@@ -5185,7 +5186,7 @@ TextData textData1b4ad4 = {0x1102, &font1a7b68};
 ControlDescription d1b4adc = {{1, 1, 0, 2, 5, 148, 30, 0},
     &textData1b4ad4, Size(sizeof(textData1b4ad4)), nullptr, 0};
 
-FrameData frameData1b4b0c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4b0c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b4b28 = {{6, 3, 0, 0, 0, 150, 35, 0},
     &frameData1b4b0c, Size(sizeof(frameData1b4b0c)), nullptr, 0};
@@ -5231,7 +5232,7 @@ TextData textData1b4c94 = {0x1110, &font1a7b68};
 ControlDescription d1b4c9c = {{1, 1, 0, 2, 5, 148, 30, 0},
     &textData1b4c94, Size(sizeof(textData1b4c94)), nullptr, 0};
 
-FrameData frameData1b4ccc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4ccc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b4ce8 = {{6, 3, 0, 0, 0, 150, 35, 0},
     &frameData1b4ccc, Size(sizeof(frameData1b4ccc)), nullptr, 0};
@@ -5248,7 +5249,7 @@ TextData textData1b4d58 = {0x1111, &font1a7b68};
 ControlDescription d1b4d60 = {{1, 1, 0, 2, 5, 148, 30, 0},
     &textData1b4d58, Size(sizeof(textData1b4d58)), nullptr, 0};
 
-FrameData frameData1b4d90 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4d90 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b4dac = {{6, 3, 0, 0, 0, 150, 35, 0},
     &frameData1b4d90, Size(sizeof(frameData1b4d90)), nullptr, 0};
@@ -5265,7 +5266,7 @@ TextData textData1b4e1c = {0x1112, &font1a7b68};
 ControlDescription d1b4e24 = {{1, 1, 0, 2, 5, 148, 30, 0},
     &textData1b4e1c, Size(sizeof(textData1b4e1c)), nullptr, 0};
 
-FrameData frameData1b4e54 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b4e54 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b4e70 = {{6, 3, 0, 0, 0, 150, 35, 0},
     &frameData1b4e54, Size(sizeof(frameData1b4e54)), nullptr, 0};
@@ -5311,7 +5312,7 @@ TextData textData1b4fdc = {0x1114, &font1a7b68};
 ControlDescription d1b4fe4 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b4fdc, Size(sizeof(textData1b4fdc)), nullptr, 0};
 
-FrameData frameData1b5014 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5014 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5030 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5014, Size(sizeof(frameData1b5014)), nullptr, 0};
@@ -5328,7 +5329,7 @@ TextData textData1b50a0 = {0x1115, &font1a7b68};
 ControlDescription d1b50a8 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b50a0, Size(sizeof(textData1b50a0)), nullptr, 0};
 
-FrameData frameData1b50d8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b50d8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b50f4 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b50d8, Size(sizeof(frameData1b50d8)), nullptr, 0};
@@ -5374,7 +5375,7 @@ TextData textData1b525c = {0x1114, &font1a7b68};
 ControlDescription d1b5264 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b525c, Size(sizeof(textData1b525c)), nullptr, 0};
 
-FrameData frameData1b5294 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5294 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b52b0 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5294, Size(sizeof(frameData1b5294)), nullptr, 0};
@@ -5391,7 +5392,7 @@ TextData textData1b5320 = {0x1115, &font1a7b68};
 ControlDescription d1b5328 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b5320, Size(sizeof(textData1b5320)), nullptr, 0};
 
-FrameData frameData1b5358 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5358 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5374 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5358, Size(sizeof(frameData1b5358)), nullptr, 0};
@@ -5437,7 +5438,7 @@ TextData textData1b54dc = {0x1114, &font1a7b68};
 ControlDescription d1b54e4 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b54dc, Size(sizeof(textData1b54dc)), nullptr, 0};
 
-FrameData frameData1b5514 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5514 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5530 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5514, Size(sizeof(frameData1b5514)), nullptr, 0};
@@ -5454,7 +5455,7 @@ TextData textData1b55a0 = {0x1115, &font1a7b68};
 ControlDescription d1b55a8 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b55a0, Size(sizeof(textData1b55a0)), nullptr, 0};
 
-FrameData frameData1b55d8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b55d8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b55f4 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b55d8, Size(sizeof(frameData1b55d8)), nullptr, 0};
@@ -5500,7 +5501,7 @@ TextData textData1b575c = {0x1116, &font1a7b68};
 ControlDescription d1b5764 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b575c, Size(sizeof(textData1b575c)), nullptr, 0};
 
-FrameData frameData1b5794 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5794 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b57b0 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5794, Size(sizeof(frameData1b5794)), nullptr, 0};
@@ -5517,7 +5518,7 @@ TextData textData1b5820 = {0x1117, &font1a7b68};
 ControlDescription d1b5828 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b5820, Size(sizeof(textData1b5820)), nullptr, 0};
 
-FrameData frameData1b5858 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5858 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5874 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5858, Size(sizeof(frameData1b5858)), nullptr, 0};
@@ -5563,7 +5564,7 @@ TextData textData1b59dc = {0x111e, &font1a7b68};
 ControlDescription d1b59e4 = {{1, 1, 0, 2, 5, 318, 30, 0},
     &textData1b59dc, Size(sizeof(textData1b59dc)), nullptr, 0};
 
-FrameData frameData1b5a14 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5a14 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5a30 = {{6, 3, 0, 0, 0, 320, 35, 0},
     &frameData1b5a14, Size(sizeof(frameData1b5a14)), nullptr, 0};
@@ -5580,7 +5581,7 @@ TextData textData1b5aa0 = {0x111f, &font1a7b68};
 ControlDescription d1b5aa8 = {{1, 1, 0, 2, 5, 318, 30, 0},
     &textData1b5aa0, Size(sizeof(textData1b5aa0)), nullptr, 0};
 
-FrameData frameData1b5ad8 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5ad8 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5af4 = {{6, 3, 0, 0, 0, 320, 35, 0},
     &frameData1b5ad8, Size(sizeof(frameData1b5ad8)), nullptr, 0};
@@ -5597,7 +5598,7 @@ TextData textData1b5b64 = {0x1120, &font1a7b68};
 ControlDescription d1b5b6c = {{1, 1, 0, 2, 5, 318, 30, 0},
     &textData1b5b64, Size(sizeof(textData1b5b64)), nullptr, 0};
 
-FrameData frameData1b5b9c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5b9c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5bb8 = {{6, 3, 0, 0, 0, 320, 35, 0},
     &frameData1b5b9c, Size(sizeof(frameData1b5b9c)), nullptr, 0};
@@ -5643,7 +5644,7 @@ TextData textData1b5d24 = {0x1114, &font1a7b68};
 ControlDescription d1b5d2c = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b5d24, Size(sizeof(textData1b5d24)), nullptr, 0};
 
-FrameData frameData1b5d5c = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5d5c = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5d78 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5d5c, Size(sizeof(frameData1b5d5c)), nullptr, 0};
@@ -5660,7 +5661,7 @@ TextData textData1b5de8 = {0x1115, &font1a7b68};
 ControlDescription d1b5df0 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b5de8, Size(sizeof(textData1b5de8)), nullptr, 0};
 
-FrameData frameData1b5e20 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5e20 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5e3c = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5e20, Size(sizeof(frameData1b5e20)), nullptr, 0};
@@ -5706,7 +5707,7 @@ TextData textData1b5fa4 = {0x1114, &font1a7b68};
 ControlDescription d1b5fac = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b5fa4, Size(sizeof(textData1b5fa4)), nullptr, 0};
 
-FrameData frameData1b5fdc = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b5fdc = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b5ff8 = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b5fdc, Size(sizeof(frameData1b5fdc)), nullptr, 0};
@@ -5723,7 +5724,7 @@ TextData textData1b6068 = {0x1115, &font1a7b68};
 ControlDescription d1b6070 = {{1, 1, 0, 2, 5, 298, 30, 0},
     &textData1b6068, Size(sizeof(textData1b6068)), nullptr, 0};
 
-FrameData frameData1b60a0 = {0xff006000u, 0, 2, 0, 0, 0, 0};
+FrameData frameData1b60a0 = {colour::kOutline, 0, 2, 0, 0, 0, 0};
 
 ControlDescription d1b60bc = {{6, 3, 0, 0, 0, 300, 35, 0},
     &frameData1b60a0, Size(sizeof(frameData1b60a0)), nullptr, 0};
@@ -5804,7 +5805,7 @@ const void* items1b7d64_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7d6c = {2, items1b7d64_2};
 
-ValueItemData valueItem1b8a94 = {0x6c, 0xfd2, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x6c)};
+ValueItemData valueItem1b8a94 = {0x6c, 0xfd2, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x6c)};
 
 ControlDescription d1b7d74 = {{0, 2, 0x68, 0, 0, 450, 27, 0},
     &controlList1b7d6c, Size(sizeof(controlList1b7d6c)), &valueItem1b8a94, sizeof(valueItem1b8a94)};
@@ -5813,7 +5814,7 @@ const void* items1b7da4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7dac = {2, items1b7da4_2};
 
-ValueItemData valueItem1b8ab4 = {0x6d, 0xfd3, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x6d)};
+ValueItemData valueItem1b8ab4 = {0x6d, 0xfd3, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x6d)};
 
 ControlDescription d1b7db4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7dac, Size(sizeof(controlList1b7dac)), &valueItem1b8ab4, sizeof(valueItem1b8ab4)};
@@ -5822,7 +5823,7 @@ const void* items1b7de4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7dec = {2, items1b7de4_2};
 
-ValueItemData valueItem1b8ad4 = {0x6e, 0xfd4, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x6e)};
+ValueItemData valueItem1b8ad4 = {0x6e, 0xfd4, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x6e)};
 
 ControlDescription d1b7df4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7dec, Size(sizeof(controlList1b7dec)), &valueItem1b8ad4, sizeof(valueItem1b8ad4)};
@@ -5831,7 +5832,7 @@ const void* items1b7e24_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7e2c = {2, items1b7e24_2};
 
-ValueItemData valueItem1b8af4 = {0x6f, 0xfd5, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x6f)};
+ValueItemData valueItem1b8af4 = {0x6f, 0xfd5, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x6f)};
 
 ControlDescription d1b7e34 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7e2c, Size(sizeof(controlList1b7e2c)), &valueItem1b8af4, sizeof(valueItem1b8af4)};
@@ -5840,7 +5841,7 @@ const void* items1b7e64_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7e6c = {2, items1b7e64_2};
 
-ValueItemData valueItem1b8b14 = {0x79, 0xfd6, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x79)};
+ValueItemData valueItem1b8b14 = {0x79, 0xfd6, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x79)};
 
 ControlDescription d1b7e74 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7e6c, Size(sizeof(controlList1b7e6c)), &valueItem1b8b14, sizeof(valueItem1b8b14)};
@@ -5870,7 +5871,7 @@ const void* items1b7ea4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7eac = {2, items1b7ea4_2};
 
-ValueItemData valueItem1b8b34 = {0x70, 0xfdc, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x70)};
+ValueItemData valueItem1b8b34 = {0x70, 0xfdc, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x70)};
 
 ControlDescription d1b7eb4 = {{0, 2, 0x68, 0, 0, 450, 27, 0},
     &controlList1b7eac, Size(sizeof(controlList1b7eac)), &valueItem1b8b34, sizeof(valueItem1b8b34)};
@@ -5879,7 +5880,7 @@ const void* items1b7ee4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7eec = {2, items1b7ee4_2};
 
-ValueItemData valueItem1b8b54 = {0x71, 0xfdd, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x71)};
+ValueItemData valueItem1b8b54 = {0x71, 0xfdd, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x71)};
 
 ControlDescription d1b7ef4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7eec, Size(sizeof(controlList1b7eec)), &valueItem1b8b54, sizeof(valueItem1b8b54)};
@@ -5888,7 +5889,7 @@ const void* items1b7f24_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7f2c = {2, items1b7f24_2};
 
-ValueItemData valueItem1b8b74 = {0x72, 0xfde, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x72)};
+ValueItemData valueItem1b8b74 = {0x72, 0xfde, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x72)};
 
 ControlDescription d1b7f34 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7f2c, Size(sizeof(controlList1b7f2c)), &valueItem1b8b74, sizeof(valueItem1b8b74)};
@@ -5918,7 +5919,7 @@ const void* items1b7f64_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7f6c = {2, items1b7f64_2};
 
-ValueItemData valueItem1b8b94 = {0x73, 0xfe6, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x73)};
+ValueItemData valueItem1b8b94 = {0x73, 0xfe6, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x73)};
 
 ControlDescription d1b7f74 = {{0, 2, 0x68, 0, 0, 450, 27, 0},
     &controlList1b7f6c, Size(sizeof(controlList1b7f6c)), &valueItem1b8b94, sizeof(valueItem1b8b94)};
@@ -5927,7 +5928,7 @@ const void* items1b7fa4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7fac = {2, items1b7fa4_2};
 
-ValueItemData valueItem1b8bb4 = {0x74, 0xfe7, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x74)};
+ValueItemData valueItem1b8bb4 = {0x74, 0xfe7, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x74)};
 
 ControlDescription d1b7fb4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7fac, Size(sizeof(controlList1b7fac)), &valueItem1b8bb4, sizeof(valueItem1b8bb4)};
@@ -5936,7 +5937,7 @@ const void* items1b7fe4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7fec = {2, items1b7fe4_2};
 
-ValueItemData valueItem1b8bd4 = {0x75, 0xfe8, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x75)};
+ValueItemData valueItem1b8bd4 = {0x75, 0xfe8, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x75)};
 
 ControlDescription d1b7ff4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7fec, Size(sizeof(controlList1b7fec)), &valueItem1b8bd4, sizeof(valueItem1b8bd4)};
@@ -5945,7 +5946,7 @@ const void* items1b8024_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b802c = {2, items1b8024_2};
 
-ValueItemData valueItem1b8bf4 = {0x76, 0xfe9, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x76)};
+ValueItemData valueItem1b8bf4 = {0x76, 0xfe9, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x76)};
 
 ControlDescription d1b8034 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b802c, Size(sizeof(controlList1b802c)), &valueItem1b8bf4, sizeof(valueItem1b8bf4)};
@@ -5975,7 +5976,7 @@ const void* items1b8064_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b806c = {2, items1b8064_2};
 
-ValueItemData valueItem1b8c14 = {0x77, 0xff0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x77)};
+ValueItemData valueItem1b8c14 = {0x77, 0xff0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x77)};
 
 ControlDescription d1b8074 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b806c, Size(sizeof(controlList1b806c)), &valueItem1b8c14, sizeof(valueItem1b8c14)};
@@ -5984,7 +5985,7 @@ const void* items1b80a4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b80ac = {2, items1b80a4_2};
 
-ValueItemData valueItem1b8c34 = {0x78, 0xff1, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x78)};
+ValueItemData valueItem1b8c34 = {0x78, 0xff1, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x78)};
 
 ControlDescription d1b80b4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b80ac, Size(sizeof(controlList1b80ac)), &valueItem1b8c34, sizeof(valueItem1b8c34)};
@@ -6026,7 +6027,7 @@ const void* items1b7be4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7bec = {2, items1b7be4_2};
 
-ValueItemData valueItem1b89d4 = {0x65, 0xfa1, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x65)};
+ValueItemData valueItem1b89d4 = {0x65, 0xfa1, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x65)};
 
 ControlDescription d1b7bf4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7bec, Size(sizeof(controlList1b7bec)), &valueItem1b89d4, sizeof(valueItem1b89d4)};
@@ -6035,7 +6036,7 @@ const void* items1b7c24_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7c2c = {2, items1b7c24_2};
 
-ValueItemData valueItem1b89f4 = {0x66, 0xfd2, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x66)};
+ValueItemData valueItem1b89f4 = {0x66, 0xfd2, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x66)};
 
 ControlDescription d1b7c34 = {{0, 2, 0x68, 0, 0, 450, 27, 0},
     &controlList1b7c2c, Size(sizeof(controlList1b7c2c)), &valueItem1b89f4, sizeof(valueItem1b89f4)};
@@ -6044,7 +6045,7 @@ const void* items1b7c64_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7c6c = {2, items1b7c64_2};
 
-ValueItemData valueItem1b8a14 = {0x67, 0xfa3, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x67)};
+ValueItemData valueItem1b8a14 = {0x67, 0xfa3, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x67)};
 
 ControlDescription d1b7c74 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7c6c, Size(sizeof(controlList1b7c6c)), &valueItem1b8a14, sizeof(valueItem1b8a14)};
@@ -6053,7 +6054,7 @@ const void* items1b7ca4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7cac = {2, items1b7ca4_2};
 
-ValueItemData valueItem1b8a34 = {0x68, 0xfa4, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x68)};
+ValueItemData valueItem1b8a34 = {0x68, 0xfa4, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x68)};
 
 ControlDescription d1b7cb4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7cac, Size(sizeof(controlList1b7cac)), &valueItem1b8a34, sizeof(valueItem1b8a34)};
@@ -6062,7 +6063,7 @@ const void* items1b7ce4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7cec = {2, items1b7ce4_2};
 
-ValueItemData valueItem1b8a54 = {0x69, 0xfa5, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x69)};
+ValueItemData valueItem1b8a54 = {0x69, 0xfa5, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x69)};
 
 ControlDescription d1b7cf4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7cec, Size(sizeof(controlList1b7cec)), &valueItem1b8a54, sizeof(valueItem1b8a54)};
@@ -6071,7 +6072,7 @@ const void* items1b7d24_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b7d2c = {2, items1b7d24_2};
 
-ValueItemData valueItem1b8a74 = {0x6a, 0xfa6, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x6a)};
+ValueItemData valueItem1b8a74 = {0x6a, 0xfa6, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x6a)};
 
 ControlDescription d1b7d34 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b7d2c, Size(sizeof(controlList1b7d2c)), &valueItem1b8a74, sizeof(valueItem1b8a74)};
@@ -6124,12 +6125,12 @@ const void* ftpPasswordParts[] = {&ftpName, &ftpPasswordValue};
 
 ControlList ftpPasswordList = {2, ftpPasswordParts};
 
-ValueItemData ftpUserItem = {0xf1, 0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xf1)};
+ValueItemData ftpUserItem = {0xf1, 0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xf1)};
 
 ControlDescription ftpUserEntry = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &ftpUserList, Size(sizeof(ftpUserList)), &ftpUserItem, sizeof(ftpUserItem)};
 
-ValueItemData ftpPasswordItem = {0xf2, 0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xf2)};
+ValueItemData ftpPasswordItem = {0xf2, 0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xf2)};
 
 ControlDescription ftpPasswordEntry = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &ftpPasswordList, Size(sizeof(ftpPasswordList)), &ftpPasswordItem, sizeof(ftpPasswordItem)};
@@ -6159,7 +6160,7 @@ const void* items1b6a00_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6a08 = {2, items1b6a00_2};
 
-ValueItemData valueItem1b8774 = {0x82, 0xbe, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x82)};
+ValueItemData valueItem1b8774 = {0x82, 0xbe, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x82)};
 
 ControlDescription d1b6a10 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6a08, Size(sizeof(controlList1b6a08)), &valueItem1b8774, sizeof(valueItem1b8774)};
@@ -6168,7 +6169,7 @@ const void* items1b6a40_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6a48 = {2, items1b6a40_2};
 
-ValueItemData valueItem1b8794 = {0x83, 0xbf, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x83)};
+ValueItemData valueItem1b8794 = {0x83, 0xbf, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x83)};
 
 ControlDescription d1b6a50 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6a48, Size(sizeof(controlList1b6a48)), &valueItem1b8794, sizeof(valueItem1b8794)};
@@ -6177,7 +6178,7 @@ const void* items1b6a80_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6a88 = {2, items1b6a80_2};
 
-ValueItemData valueItem1b87b4 = {0x84, 0x1004, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x84)};
+ValueItemData valueItem1b87b4 = {0x84, 0x1004, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x84)};
 
 ControlDescription d1b6a90 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6a88, Size(sizeof(controlList1b6a88)), &valueItem1b87b4, sizeof(valueItem1b87b4)};
@@ -6186,7 +6187,7 @@ const void* items1b6ac0_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6ac8 = {2, items1b6ac0_2};
 
-ValueItemData valueItem1b87d4 = {0x85, 0x1036, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x85)};
+ValueItemData valueItem1b87d4 = {0x85, 0x1036, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x85)};
 
 ControlDescription d1b6ad0 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6ac8, Size(sizeof(controlList1b6ac8)), &valueItem1b87d4, sizeof(valueItem1b87d4)};
@@ -6195,7 +6196,7 @@ const void* items1b6b00_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6b08 = {2, items1b6b00_2};
 
-ValueItemData valueItem1b87f4 = {0x86, 0xc0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x86)};
+ValueItemData valueItem1b87f4 = {0x86, 0xc0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x86)};
 
 ControlDescription d1b6b10 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6b08, Size(sizeof(controlList1b6b08)), &valueItem1b87f4, sizeof(valueItem1b87f4)};
@@ -6204,7 +6205,7 @@ const void* items1b6b40_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6b48 = {2, items1b6b40_2};
 
-ValueItemData valueItem1b8814 = {0x87, 0xc1, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x87)};
+ValueItemData valueItem1b8814 = {0x87, 0xc1, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x87)};
 
 ControlDescription d1b6b50 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6b48, Size(sizeof(controlList1b6b48)), &valueItem1b8814, sizeof(valueItem1b8814)};
@@ -6213,7 +6214,7 @@ const void* items1b6b80_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6b88 = {2, items1b6b80_2};
 
-ValueItemData valueItem1b8834 = {0x88, 0x1091, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x88)};
+ValueItemData valueItem1b8834 = {0x88, 0x1091, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x88)};
 
 ControlDescription d1b6b90 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6b88, Size(sizeof(controlList1b6b88)), &valueItem1b8834, sizeof(valueItem1b8834)};
@@ -6222,7 +6223,7 @@ const void* items1b6bc0_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6bc8 = {2, items1b6bc0_2};
 
-ValueItemData valueItem1b8854 = {0x89, 0xc2, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x89)};
+ValueItemData valueItem1b8854 = {0x89, 0xc2, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x89)};
 
 ControlDescription d1b6bd0 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6bc8, Size(sizeof(controlList1b6bc8)), &valueItem1b8854, sizeof(valueItem1b8854)};
@@ -6231,7 +6232,7 @@ const void* items1b6c00_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b6c08 = {2, items1b6c00_2};
 
-ValueItemData valueItem1b8874 = {0x8a, 0xc3, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x8a)};
+ValueItemData valueItem1b8874 = {0x8a, 0xc3, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x8a)};
 
 ControlDescription d1b6c10 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6c08, Size(sizeof(controlList1b6c08)), &valueItem1b8874, sizeof(valueItem1b8874)};
@@ -6259,7 +6260,7 @@ const void* items1b6cb4_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6cbc = {2, items1b6cb4_2};
 
-ValueItemData valueItem1b88a4 = {0x96, 0x110b, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x96)};
+ValueItemData valueItem1b88a4 = {0x96, 0x110b, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x96)};
 
 ControlDescription d1b6cc4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6cbc, Size(sizeof(controlList1b6cbc)), &valueItem1b88a4, sizeof(valueItem1b88a4)};
@@ -6268,7 +6269,7 @@ const void* items1b6cf4_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6cfc = {2, items1b6cf4_2};
 
-ValueItemData valueItem1b88c4 = {0x97, 0x110c, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x97)};
+ValueItemData valueItem1b88c4 = {0x97, 0x110c, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x97)};
 
 ControlDescription d1b6d04 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6cfc, Size(sizeof(controlList1b6cfc)), &valueItem1b88c4, sizeof(valueItem1b88c4)};
@@ -6277,7 +6278,7 @@ const void* items1b6d34_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6d3c = {2, items1b6d34_2};
 
-ValueItemData valueItem1b88e4 = {0x98, 0x110d, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x98)};
+ValueItemData valueItem1b88e4 = {0x98, 0x110d, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x98)};
 
 ControlDescription d1b6d44 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6d3c, Size(sizeof(controlList1b6d3c)), &valueItem1b88e4, sizeof(valueItem1b88e4)};
@@ -6286,7 +6287,7 @@ const void* items1b6d74_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6d7c = {2, items1b6d74_2};
 
-ValueItemData valueItem1b8904 = {0x99, 0x110e, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x99)};
+ValueItemData valueItem1b8904 = {0x99, 0x110e, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x99)};
 
 ControlDescription d1b6d84 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6d7c, Size(sizeof(controlList1b6d7c)), &valueItem1b8904, sizeof(valueItem1b8904)};
@@ -6295,7 +6296,7 @@ const void* items1b6db4_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6dbc = {2, items1b6db4_2};
 
-ValueItemData valueItem1b8924 = {0x9a, 0x110f, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x9a)};
+ValueItemData valueItem1b8924 = {0x9a, 0x110f, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x9a)};
 
 ControlDescription d1b6dc4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6dbc, Size(sizeof(controlList1b6dbc)), &valueItem1b8924, sizeof(valueItem1b8924)};
@@ -6304,7 +6305,7 @@ const void* items1b6df4_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6dfc = {2, items1b6df4_2};
 
-ValueItemData valueItem1b8944 = {0x8c, 0x111c, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x8c)};
+ValueItemData valueItem1b8944 = {0x8c, 0x111c, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x8c)};
 
 ControlDescription d1b6e04 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6dfc, Size(sizeof(controlList1b6dfc)), &valueItem1b8944, sizeof(valueItem1b8944)};
@@ -6313,7 +6314,7 @@ const void* items1b6e34_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6e3c = {2, items1b6e34_2};
 
-ValueItemData valueItem1b8964 = {0x8d, 0x1121, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x8d)};
+ValueItemData valueItem1b8964 = {0x8d, 0x1121, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x8d)};
 
 ControlDescription d1b6e44 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6e3c, Size(sizeof(controlList1b6e3c)), &valueItem1b8964, sizeof(valueItem1b8964)};
@@ -6322,7 +6323,7 @@ const void* items1b6e74_2[] = {&d1b629c, &d1b62d4};
 
 ControlList controlList1b6e7c = {2, items1b6e74_2};
 
-ValueItemData valueItem1b8984 = {0x8e, 0x1122, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0x8e)};
+ValueItemData valueItem1b8984 = {0x8e, 0x1122, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0x8e)};
 
 ControlDescription d1b6e84 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6e7c, Size(sizeof(controlList1b6e7c)), &valueItem1b8984, sizeof(valueItem1b8984)};
@@ -6340,16 +6341,22 @@ ControlDescription d1b6c84 = {{0, 2, 0x66, 0, 0, 429, 27, 0},
     &controlList1b6c7c, Size(sizeof(controlList1b6c7c)), &subMenu1b8894, sizeof(subMenu1b8894)};
 
 // "Synchronise Clock", after the clock: XShell's own addition (clock_setting.cpp).
-ValueItemData syncClockItem = {0xf0, 0, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xf0)};
+ValueItemData syncClockItem = {0xf0, 0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xf0)};
 
 ControlList syncClockList = {2, items1b6b00_2};
 
 ControlDescription syncClockEntry = {{0, 2, 0x68, 0, 0, 450, 27, 0},
     &syncClockList, Size(sizeof(syncClockList)), &syncClockItem, sizeof(syncClockItem)};
 
-const void* items1b8284_10[] = {&d1b6a10, &d1b6a50, &d1b6a90, &d1b6ad0, &d1b6b10, &syncClockEntry, &d1b6b50, &d1b6b90, &d1b6bd0, &d1b6c10, &d1b6c84};
+// "Theme", after XShell's language: XShell's own addition (theme.cpp).
+ValueItemData themeItem = {0xf3, 0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xf3)};
 
-ListData listData1b82ac = {{11, items1b8284_10}, &d1a84c4};
+ControlDescription themeEntry = {{0, 2, 0x67, 0, 0, 450, 27, 0},
+    &controlList1b6b48, Size(sizeof(controlList1b6b48)), &themeItem, sizeof(themeItem)};
+
+const void* items1b8284_10[] = {&d1b6a10, &d1b6a50, &d1b6a90, &d1b6ad0, &d1b6b10, &syncClockEntry, &d1b6b50, &themeEntry, &d1b6b90, &d1b6bd0, &d1b6c10, &d1b6c84};
+
+ListData listData1b82ac = {{12, items1b8284_10}, &d1a84c4};
 
 ControlDescription d1b82b8 = {{2, 0, 0, 75, 139, 429, 225, 0},
     &listData1b82ac, Size(sizeof(listData1b82ac)), nullptr, 0};
@@ -6368,7 +6375,7 @@ const void* items1b6498_1[] = {&d1b6468};
 
 ControlList controlList1b649c = {1, items1b6498_1};
 
-FontDescription font1a794c = {0xe, 1, 0x4e23, 0xffccccb0u, 0, 1, 1, 0, 0};
+FontDescription font1a794c = {0xe, 1, 0x4e23, colour::kText, 0, 1, 1, 0, 0};
 
 TextData textData1b6eb4 = {0xfa, &font1a794c};
 
@@ -6623,7 +6630,7 @@ const void* items1b80e4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b80ec = {2, items1b80e4_2};
 
-ValueItemData valueItem1b8c54 = {0xa0, 0x1777, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xa0)};
+ValueItemData valueItem1b8c54 = {0xa0, 0x1777, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xa0)};
 
 ControlDescription d1b80f4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b80ec, Size(sizeof(controlList1b80ec)), &valueItem1b8c54, sizeof(valueItem1b8c54)};
@@ -6632,7 +6639,7 @@ const void* items1b8124_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b812c = {2, items1b8124_2};
 
-ValueItemData valueItem1b8c74 = {0xa1, 0x1779, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xa1)};
+ValueItemData valueItem1b8c74 = {0xa1, 0x1779, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xa1)};
 
 ControlDescription d1b8134 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b812c, Size(sizeof(controlList1b812c)), &valueItem1b8c74, sizeof(valueItem1b8c74)};
@@ -6641,7 +6648,7 @@ const void* items1b8164_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b816c = {2, items1b8164_2};
 
-ValueItemData valueItem1b8c94 = {0xa2, 0x177b, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xa2)};
+ValueItemData valueItem1b8c94 = {0xa2, 0x177b, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xa2)};
 
 ControlDescription d1b8174 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b816c, Size(sizeof(controlList1b816c)), &valueItem1b8c94, sizeof(valueItem1b8c94)};
@@ -6650,7 +6657,7 @@ const void* items1b81a4_2[] = {&d1b622c, &d1b6264};
 
 ControlList controlList1b81ac = {2, items1b81a4_2};
 
-ValueItemData valueItem1b8cb4 = {0xa3, 0x177d, {0xffccccb0u, 0xffff8080u, 0xff008000u, 0xff008000u}, 1, Number(0xa3)};
+ValueItemData valueItem1b8cb4 = {0xa3, 0x177d, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xa3)};
 
 ControlDescription d1b81b4 = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b81ac, Size(sizeof(controlList1b81ac)), &valueItem1b8cb4, sizeof(valueItem1b8cb4)};

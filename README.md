@@ -27,9 +27,9 @@ Things the console's own XDK Launcher doesn't have:
   disc drive (`D`, read again each time it is listed, so a swapped disc shows) can
   be browsed, and all but the disc written to. Only machines on your own network
   are answered, but anyone on it can sign in.
-- **Assets in one folder.** Everything XShell loads is in `C:\XShell\Default`
-  instead of loose in the root of `C:`, ready for other skins to sit beside it,
-  and its pictures are PNG files.
+- **Themes.** Everything XShell loads is in `C:\XShell\Default` instead of loose
+  in the root of `C:`, and its pictures are PNG files. A folder beside `Default`
+  is a theme, picked in **System Settings > Theme**; see [Themes](#themes).
   When updating, copy the `XShell` folder over too: this build does not read the
   old folders.
 - **Clock sync.** The clock is set from an internet time server when XShell
@@ -49,7 +49,7 @@ holds `xshell.xbe` and the assets, as they go in the root of the console's `C:`:
 ```
 C:\
   xshell.xbe
-  xlaunch.ini            settings, shared by every skin
+  xlaunch.ini            settings, shared by every theme
   XShell\
     Default\
       data\  images\  media\  sounds\
@@ -78,8 +78,8 @@ GitHub Actions, which uploads `xshell.xbe` and the assets as an artifact.
 
 ## Test
 
-`python tools/test_assets.py` checks that every file XShell opens is in the skin
-folder; the build on GitHub runs it too.
+`python tools/test_assets.py` checks that every file XShell opens is in
+`Default`, and that themes only replace files of it; the build on GitHub runs it too.
 
 `python tools/test_ftp.py` boots the build in xemu and tests the FTP server and clock
 sync; `--unplugged` does it with the cable put in late, and `--host <console-ip>`
@@ -87,8 +87,8 @@ runs it against a console. The emulator paths are at the top of `tools/xemu_test
 
 ## Run on a console
 
-XShell reads its assets from `C:\XShell\Default`, or from `XShell\Default` on the
-disc when it is started from one. To copy the build and the assets over FTP:
+XShell reads its assets from `C:\XShell`, or from `XShell` on the disc when it is
+started from one. To copy the build and the assets over FTP:
 
 ```powershell
 python push_xshell.py <console-ip>
@@ -98,23 +98,71 @@ This writes `C:\XShell` and `C:\xshell.xbe`, keeping the console's own XBE as
 `xshell_original.xbe`. The settings, restore and format screens change the console for real, so
 keep a backup of its EEPROM.
 
-## Skins
+## Themes
 
-A skin is a folder in `XShell`, holding a whole set of the assets. Its pictures
-are all PNG; the `.xbx` files in `data` are not the skin's pictures but the icons
-copied into saved games, in the format the console expects. `Default` is
-the only one, and XShell maps it as drive `B:` in `Initialise`
-(`src/startup.cpp`). Every asset is named on `B:`, by `src/` and by the paths in
-`media\xlaunch.strings`, so a skin needs no paths of its own.
+A theme is a folder in `XShell`, beside `Default`, holding only the files it
+changes. They keep the names and subfolders they have in `Default`, so
+`XShell\Team Resurgent\images\logo.png` replaces the logo. Any file a theme does
+not have, XShell takes from `Default`: images, sounds, fonts and
+`media\xlaunch.strings` alike.
 
-Choosing a skin is not built yet. The plan:
+Pick one in **System Settings > Theme**, which lists the folders. XShell restarts
+to load it, as it does for a change of language, and remembers it as
+`Theme="..."` in `xlaunch.ini`. If that folder is gone, it shows `Default`.
 
-- A `Skin="Name"` line in `xlaunch.ini`, which stays outside the skins and is
-  read before `B:` is mapped.
-- `B:` is mapped to `XShell\Name`, or to `XShell\Default` when that folder has
-  no `media\xlaunch.strings`.
-- A skin is complete: there is no falling back to `Default` file by file.
-- A change takes effect when XShell restarts, as a change of language does.
+The `Team Resurgent` theme, which replaces the backgrounds, buttons and colours:
+
+<p>
+  <img src="docs/theme-team-resurgent-programs.png" width="49%" alt="The program list in the Team Resurgent theme: neon panels over a sunset grid">
+  <img src="docs/theme-team-resurgent-keyboard.png" width="49%" alt="The on-screen keyboard in the Team Resurgent theme">
+</p>
+
+### Colours
+
+A theme's `theme.json` sets the colours of what XShell draws itself: text, the
+lines round rows and keys, and the highlight. Panels and backgrounds are the
+pictures. List only what you change; the rest comes from `Default`'s
+`theme.json`, which holds every name with the console's colour.
+
+```json
+{
+  "heading": "#66F0FF",
+  "keyboard": { "outline": "#A020C0", "highlightStart": "#FF00D0" },
+  "highlight": { "start": "#FF00D0", "end": "#40300050" }
+}
+```
+
+A colour is `#RRGGBB`, or `#AARRGGBB` to set how see-through it is.
+
+| Name | Colours |
+|---|---|
+| `heading`, `subtitle` | the title at the top and the line under it |
+| `freeSpace`, `status` | the free space; the address and version |
+| `buttonHint` | what each button does |
+| `help.text`, `help.error` | the line of help, and when it refuses something |
+| `programList.name`, `.size` | the programs |
+| `menu.item` | menu entries and the names of settings |
+| `menu.value`, `.valueWarning`, `.valueLocked` | a setting's value |
+| `dialog.text`, `.choice`, `.button` | pop-ups |
+| `keyboard.label`, `.key`, `.button` | the on-screen keyboard's text |
+| `keyboard.input`, `.inputFull` | what is typed, and when no more fits |
+| `keyboard.outline`, `.highlightStart`, `.highlightEnd` | its keys and highlight |
+| `outline`, `highlight.start`, `highlight.end` | every other line and highlight |
+| `passcode.button`, `.x`, `.y` | the digits of a passcode |
+| `safeArea.hdtv`, `.standard` | the safe area guides |
+
+### Pictures
+
+Pictures are all PNG. Those in `data` are the icons of saved games, which the
+console reads as `.xbx` files: XShell makes those as it writes them, so keep
+their sides powers of two (128 by 128 for `titleimage`, 64 by 64 for
+`saveimage`).
+
+In the code, every asset is named on drive `B:`, which `Initialise`
+(`src/startup.cpp`) maps to the `XShell` folder. Open one through `AssetPath`
+(`src/theme.h`), which turns `b:\x` into the theme's `x` or `Default`'s. Name
+every colour in `src/theme_colours.h`; the asset test fails on one written
+anywhere else.
 
 ## Working on `src/`
 

@@ -4,6 +4,7 @@
 #include "tables.h"
 #include "vtables.h"
 #include "typeinfo.h"
+#include "theme_colours.h"
 
 
 CMenuSystem* CMenuSystem::Construct(LONG width, LONG height)
@@ -23,10 +24,10 @@ CMenuSystem* CMenuSystem::Construct(LONG width, LONG height)
     m_titleStale = true;
     m_helpFlag = 0;
     m_helpStale = true;
-    m_helpColour = 0xFFCCCCB0;
+    m_helpColour = colour::kText;
     for (int i = 0; i < kInputs; i++)
         m_held[i] = false;
-    SetHelpText(nullptr, 0, 0xFFCCCCB0);
+    SetHelpText(nullptr, 0, colour::kText);
     return this;
 }
 

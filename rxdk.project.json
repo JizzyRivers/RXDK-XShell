@@ -37,6 +37,8 @@
     "src/launch.cpp",
     "src/saved_settings.cpp",
     "src/sounds.cpp",
+    "src/theme.cpp",
+    "src/theme_colours.cpp",
     "src/registry.cpp",
     "src/wipe.cpp",
     "src/live_tools.cpp",

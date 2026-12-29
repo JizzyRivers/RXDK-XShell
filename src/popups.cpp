@@ -11,6 +11,7 @@
 #include "descriptions.h"
 #include "typeinfo.h"
 #include "creators.h"
+#include "theme_colours.h"
 
 extern "C" HRESULT __stdcall CreateControl(void* context, const void* description,
                                             CCommonControl** created);
@@ -223,7 +224,7 @@ int CDefaultPopupHandler::Slot5Body() { return 2; }
 
 void CDefaultPopupHandler::RefreshBody()
 {
-    g_menuSystem->SetHelpText(nullptr, 0, 0xFFCCCCB0);
+    g_menuSystem->SetHelpText(nullptr, 0, colour::kText);
 }
 
 void CDefaultPopupHandler::Slot7Body(void*, void*) {}
@@ -428,7 +429,7 @@ public:
 
 void CSavedTitleHandler::RefreshBody()
 {
-    g_menuSystem->SetHelpText(LocalisedString(0x13F), 0, 0xFFCCCCB0);
+    g_menuSystem->SetHelpText(LocalisedString(0x13F), 0, colour::kText);
 }
 
 // -- the progress bar

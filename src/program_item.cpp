@@ -13,6 +13,8 @@
 #include "saved_settings.h"
 #include "typeinfo.h"
 #include "vtables.h"
+#include "theme.h"
+#include "theme_colours.h"
 
 static CProgramItem* Owner(CProgramItemEntry* entry)
 {
@@ -214,7 +216,7 @@ int CProgramItemEntry::GetButtonHintBody(int kind)
 // The help line shows where the entry is, with drive names as players know them.
 void CProgramItemEntry::HighlightedBody()
 {
-    const DWORD colour = 0xFFCCCCB0;
+    const DWORD colour = colour::kText;
     if (m_special1) {
         g_menuSystem->SetHelpText(LocalisedString(0x1E), 0, colour);
         return;
@@ -257,9 +259,10 @@ void CProgramItemEntry::HighlightedBody()
 
 static HRESULT LoadIcon(DWORD nameId, D3DXIMAGE_INFO* info, IDirect3DTexture8** texture)
 {
-    char path[0x105];
-    _snprintf(path, sizeof(path) - 1, "%ls", LocalisedString(nameId));
-    path[sizeof(path) - 1] = 0;
+    char name[MAX_PATH], path[MAX_PATH];
+    _snprintf(name, sizeof(name) - 1, "%ls", LocalisedString(nameId));
+    name[sizeof(name) - 1] = 0;
+    AssetPath(name, path);
     return D3DXCreateTextureFromFileExA(
         g_device, path, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8,
         static_cast<D3DPOOL>(0), D3DX_FILTER_NONE, D3DX_FILTER_NONE, 0, info, nullptr, texture);

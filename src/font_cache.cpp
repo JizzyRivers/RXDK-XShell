@@ -5,6 +5,7 @@
 
 #include "font_cache.h"
 #include "menu.h"
+#include "theme.h"
 
 namespace {
 
@@ -94,9 +95,11 @@ extern "C" HRESULT __thiscall OpenCachedFont(void* at, void* context,
     if (cache->count >= cache->capacity && !Grow(cache))
         return E_OUTOFMEMORY;
 
-    const wchar_t* path = LookupString(context, key.nameId);
-    if (!path)
+    const wchar_t* name = LookupString(context, key.nameId);
+    if (!name)
         return E_INVALIDARG;
+    wchar_t path[MAX_PATH];
+    AssetPath(name, path);
     HRESULT hr = key.trueType ? XFONT_OpenTrueTypeFont(path, kGlyphCache, font)
                               : XFONT_OpenBitmapFont(path, kGlyphCache, font);
     if (hr >= 0 && key.trueType) {

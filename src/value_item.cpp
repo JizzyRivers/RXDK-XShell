@@ -2,6 +2,7 @@
 #include "strings.h"
 #include "settings.h"
 #include "vtables.h"
+#include "theme_colours.h"
 
 // Every setting that has registered itself: a list AppendSetting adds to.
 static struct {
@@ -58,7 +59,7 @@ const wchar_t* CValueItem::CaptionBody() { return LocalisedString(m_captionId); 
 void CValueItem::ShowHelpBody()
 {
     CMenuSystem* system = g_menuSystem;
-    system->SetHelpText(LocalisedString(m_helpId), 0, 0xffccccb0);
+    system->SetHelpText(LocalisedString(m_helpId), 0, colour::kText);
 }
 
 bool CValueItem::CheckTextBody(const wchar_t*, int) { return true; }

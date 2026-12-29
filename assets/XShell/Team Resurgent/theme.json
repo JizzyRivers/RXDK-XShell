@@ -1,0 +1,17 @@
+{
+  "heading": "#66F0FF",
+  "subtitle": "#FF6EC7",
+  "freeSpace": "#2A0A4A",
+  "status": "#66F0FF",
+  "buttonHint": "#FFFFFF",
+  "help": { "text": "#FFFFFF" },
+  "programList": { "name": "#FFFFFF", "size": "#C9A8FF" },
+  "menu": { "item": "#FFFFFF", "value": "#FFFFFF" },
+  "dialog": { "text": "#FFFFFF", "choice": "#FFFFFF", "button": "#FFFFFF" },
+  "keyboard": {
+    "label": "#FFFFFF", "key": "#FFFFFF", "button": "#FFFFFF",
+    "outline": "#A020C0", "highlightStart": "#FF00D0", "highlightEnd": "#FF400060"
+  },
+  "outline": "#A020C0",
+  "highlight": { "start": "#FF00D0", "end": "#40300050" }
+}

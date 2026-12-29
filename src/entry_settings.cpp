@@ -14,6 +14,7 @@
 #include "descriptions.h"
 #include "typeinfo.h"
 #include "variables.h"
+#include "theme_colours.h"
 
 static CPopupHandler* HandlerAt64(void* object)
 {
@@ -115,7 +116,7 @@ bool CIntegerValue::Parse(const wchar_t* text, DWORD* value, bool final)
             return true;
         }
         CMenuSystem* system = g_menuSystem;
-        system->SetHelpText(LocalisedString(0x176), 0, 0xff902020);
+        system->SetHelpText(LocalisedString(0x176), 0, colour::kErrorText);
         PlayErrorSound(g_sounds);
         return false;
     }
@@ -159,7 +160,7 @@ static void SayRange(CIntegerValue* setting, DWORD message, DWORD limit)
     wchar_t text[0x200];
     _snwprintf(text, 0x200, LocalisedString(message), setting->Title(), limit);
     text[0x1ff] = 0;
-    g_menuSystem->SetHelpText(text, 0, 0xff902020);
+    g_menuSystem->SetHelpText(text, 0, colour::kErrorText);
 }
 
 void CIntegerValue::SayTooLarge() { SayRange(this, m_signed ? 0x173 : 0x175, m_maximum); }

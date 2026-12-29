@@ -14,6 +14,7 @@
 #include "menu.h"
 #include "saved_settings.h"
 #include "settings.h"
+#include "theme.h"
 #include "variables.h"
 #include <xsystem.h>
 
@@ -82,6 +83,7 @@ void CSavedSettings::Clear()
     expandedView = false;
     noIconView = false;
     FtpAccountReset();
+    ThemeReset();
 }
 
 // One "name=value" line; ';' starts a comment and the value may be quoted.
@@ -115,7 +117,7 @@ void CSavedSettings::Read(wchar_t* line)
         Copy(selectedProgram, value, 0x104);
     else if (!_wcsicmp(name, L"LastGamertagCreated"))
         Copy(lastGamertag, value, 0x10);
-    else if (FtpAccountRead(name, value))
+    else if (FtpAccountRead(name, value) || ThemeRead(name, value))
         return;
     else if (!value)
         return;  // the console's version reads through the null pointer
@@ -199,6 +201,7 @@ void CSavedSettings::Save()
         WriteSwitch(file, L"NoIconView", noIconView);
         WriteText(file, L"FtpUser", FtpAccount(kFtpUser));
         WriteText(file, L"FtpPassword", FtpAccount(kFtpPassword));
+        WriteText(file, L"Theme", ThemeName());
     }
     CloseHandle(file);
 }

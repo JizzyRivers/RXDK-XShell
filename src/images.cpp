@@ -9,6 +9,7 @@
 #include "program_list.h"
 #include "xbe_file.h"
 #include "vtables.h"
+#include "theme.h"
 
 // Reads a named section of an executable into memory from new[].
 
@@ -341,10 +342,12 @@ void CBitmapControl::LoadTextureBody(void* context)
     m_load = false;
     if (!m_path)
         return;
+    char path[MAX_PATH];
+    AssetPath(m_path, path);
     D3DXIMAGE_INFO info;
     IDirect3DDevice8* device = *static_cast<IDirect3DDevice8**>(context);
     if (FAILED(D3DXCreateTextureFromFileExA(
-            device, m_path, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8,
+            device, path, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8,
             static_cast<D3DPOOL>(0), D3DX_FILTER_NONE, D3DX_FILTER_NONE, 0, &info, nullptr,
             reinterpret_cast<IDirect3DTexture8**>(&m_texture))))
         return;

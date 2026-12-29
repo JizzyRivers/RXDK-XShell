@@ -29,6 +29,7 @@
 #include "creators.h"
 #include "network.h"
 #include <xsystem.h>
+#include "theme_colours.h"
 
 // -- still original ----------------------------------------------------------
 
@@ -43,8 +44,6 @@ namespace {
 
 const int kChosenNothing = 0xBBA;
 const int kUnitGone = 0xBC2;
-const DWORD kHelpColour = 0xFFCCCCB0;
-const DWORD kRefusedColour = 0xFF902020;
 const HRESULT kCancelled = static_cast<HRESULT>(0x800704C7);
 const DWORD kDiskEntry = 0x1265;       // the hard disk in the unit chooser
 const DWORD kFirstUnitEntry = 0x125D;
@@ -360,7 +359,7 @@ bool __stdcall CheckGamertag(const wchar_t* text, int final)
         refusal = 0x11AF;
     if (!refusal)
         return true;
-    g_menuSystem->SetHelpText(LocalisedString(refusal), 0, kRefusedColour);
+    g_menuSystem->SetHelpText(LocalisedString(refusal), 0, colour::kErrorText);
     return false;
 }
 
@@ -763,7 +762,7 @@ void CSetUserAccountHandler::RefreshBody()
     const wchar_t* help = entry >= 0x11C6 && entry <= 0x11CB
                               ? LocalisedString(0x1202 + (entry - 0x11C6))
                               : nullptr;
-    g_menuSystem->SetHelpText(help, 0, kHelpColour);
+    g_menuSystem->SetHelpText(help, 0, colour::kText);
 }
 
 HRESULT __stdcall CChooseAccountOptionCtrl::Create(void* context,
@@ -778,7 +777,7 @@ void CChooseAccountOptionHandler::RefreshBody()
     const DWORD entry = Dialog()->CurrentEntry();
     const wchar_t* help =
         entry >= 1 && entry <= 3 ? LocalisedString(0x15E3 - entry) : nullptr;
-    g_menuSystem->SetHelpText(help, 0, kHelpColour);
+    g_menuSystem->SetHelpText(help, 0, colour::kText);
 }
 
 // The accounts on the hard disk and then on each memory unit, and what can be
@@ -976,7 +975,7 @@ void CLiveToolsManageAccounts::OnLeaveBody() { Clear(); }
 void CLiveToolsManageAccounts::RefreshBody()
 {
     if (!m_selected) {
-        g_menuSystem->SetHelpText(LocalisedString(0x11BC), 0, kRefusedColour);
+        g_menuSystem->SetHelpText(LocalisedString(0x11BC), 0, colour::kErrorText);
         return;
     }
     wchar_t text[0x100];
@@ -986,7 +985,7 @@ void CLiveToolsManageAccounts::RefreshBody()
         _snwprintf(text, 0x100, LocalisedString(0x11BE),
                   MemoryUnits()[m_selectedIndex].m_name);
     text[0xFF] = 0;
-    g_menuSystem->SetHelpText(text, 0, kHelpColour);
+    g_menuSystem->SetHelpText(text, 0, colour::kText);
 }
 
 void CLiveToolsManageAccounts::UpdateHighlightBody()

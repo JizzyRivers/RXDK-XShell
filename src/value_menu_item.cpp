@@ -7,6 +7,7 @@
 #include "vtables.h"
 #include "typeinfo.h"
 #include "creators.h"
+#include "theme_colours.h"
 
 // The description's data for either entry.
 struct ValueItemData {
@@ -223,7 +224,8 @@ HRESULT __stdcall CValueMenuItem::Create(void* context, const ControlDescription
 HRESULT CValueMenuItem::Load(void* context, const ValueItemData* data)
 {
     m_helpId = data->helpId;
-    memcpy(m_colour, data->colour, sizeof(m_colour));
+    for (int i = 0; i < 4; ++i)
+        m_colour[i] = ThemeValueColour(data->colour[i]);
     m_setting = FindSetting(reinterpret_cast<void*>(m_helpId));
     if (!m_setting)
         return E_INVALIDARG;
@@ -315,7 +317,8 @@ HRESULT __stdcall CToggleValueMenuItem::Create(void* context,
 HRESULT CToggleValueMenuItem::Load(void*, const ValueItemData* data)
 {
     m_helpId = data->helpId;
-    memcpy(m_colour, data->colour, sizeof(m_colour));
+    for (int i = 0; i < 4; ++i)
+        m_colour[i] = ThemeValueColour(data->colour[i]);
     m_setting = FindSetting(reinterpret_cast<void*>(m_helpId));
     if (!m_setting)
         return E_INVALIDARG;

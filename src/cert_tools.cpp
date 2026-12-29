@@ -13,6 +13,7 @@
 #include "descriptions.h"
 #include "typeinfo.h"
 #include "creators.h"
+#include "theme_colours.h"
 
 extern "C" void __thiscall SetNumberCaption(CIntegerValue*,
                                              const wchar_t*);
@@ -129,7 +130,7 @@ int CCertToolsMenuScreen::GetButtonHintBody(int kind)
 // An entry's help string follows its id by two.
 void CCertToolsMenuScreen::ShowHelp()
 {
-    const DWORD colour = 0xFFCCCCB0;
+    const DWORD colour = colour::kText;
     CCommonControl* current = static_cast<CCommonControl*>(ListCurrent(m_menu));
     if (!current) {
         g_menuSystem->SetHelpText(nullptr, 0, colour);

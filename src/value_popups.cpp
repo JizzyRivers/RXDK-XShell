@@ -6,6 +6,7 @@
 #include "vtables.h"
 #include "typeinfo.h"
 #include <xsystem.h>
+#include "theme_colours.h"
 
 // The symbols the passcode pad shows, one for each button.
 
@@ -15,8 +16,6 @@ namespace {
 
 const int kAccepted = 0xBB9;
 const int kCancelled = 0xBBA;
-const DWORD kHelpColour = 0xFFCCCCB0;
-const DWORD kGrey = 0xFF808080;
 
 // What all three Creates do before their own Finish.
 template <class Control>
@@ -46,7 +45,7 @@ HRESULT Finished(HRESULT hr, Control* control, Control** created)
 
 void ShowSettingHelp(CValueItem* setting)
 {
-    g_menuSystem->SetHelpText(setting ? setting->Caption() : nullptr, 0, kHelpColour);
+    g_menuSystem->SetHelpText(setting ? setting->Caption() : nullptr, 0, colour::kText);
 }
 
 bool IsLeapYear(WORD year)
@@ -540,7 +539,7 @@ bool CPasscodeCtrl::Press(BYTE value, const wchar_t* text, DWORD colour)
     CTextControl* digit = Digit(m_count);
     if (!digit)
         return false;
-    digit->SetColour(colour);
+    digit->SetColour(ThemePasscodeColour(colour));
     digit->SetText(text, 0);
     m_entered[m_count] = value;
     if (++m_count != 4)
@@ -568,24 +567,24 @@ bool CPasscodeHandler::HandleButtonBody(int button, int* result)
         *result = kCancelled;
         return true;
     case 2:
-        return control->Press(5, g_passX, 0xFF20209F);
+        return control->Press(5, g_passX, colour::kPasscodeX);
     case 3:
-        return control->Press(6, g_passY, 0xFFF0F02F);
+        return control->Press(6, g_passY, colour::kPasscodeY);
     case 6:
-        return control->Press(9, g_passRightTrigger, kGrey);
+        return control->Press(9, g_passRightTrigger, colour::kPasscodeButton);
     case 7:
-        return control->Press(10, g_passLeftTrigger, kGrey);
+        return control->Press(10, g_passLeftTrigger, colour::kPasscodeButton);
     case 9:
         control->Reset();
         return true;
     case 12:
-        return control->Press(1, g_passUp, kGrey);
+        return control->Press(1, g_passUp, colour::kPasscodeButton);
     case 13:
-        return control->Press(2, g_passDown, kGrey);
+        return control->Press(2, g_passDown, colour::kPasscodeButton);
     case 14:
-        return control->Press(4, g_passRight, kGrey);
+        return control->Press(4, g_passRight, colour::kPasscodeButton);
     case 15:
-        return control->Press(3, g_passLeft, kGrey);
+        return control->Press(3, g_passLeft, colour::kPasscodeButton);
     default:
         return true;
     }

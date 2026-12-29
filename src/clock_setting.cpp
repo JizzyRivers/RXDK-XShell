@@ -8,6 +8,7 @@
 #include "network.h"
 #include "settings.h"
 #include "vtables.h"
+#include "theme_colours.h"
 
 extern "C" const char SyncClockValue_tableDataType[];
 extern "C" const char SyncClockValue_toggleTableDataType[];
@@ -37,7 +38,7 @@ struct CSyncClockToggle {
 
 void CSyncClockValue::Help()
 {
-    g_menuSystem->SetHelpText(L"Set the clock from an internet time server", 0, 0xffccccb0);
+    g_menuSystem->SetHelpText(L"Set the clock from an internet time server", 0, colour::kText);
 }
 
 bool CSyncClockValue::FormatBody(wchar_t* text, DWORD* count)

@@ -25,6 +25,8 @@
 #include "tables.h"
 #include "descriptions.h"
 #include "typeinfo.h"
+#include "theme.h"
+#include "theme_colours.h"
 #include <xboxkrnl/xboxkrnl.h>
 #include <xsystem.h>
 
@@ -61,6 +63,7 @@ extern "C" void RegisterStrings();
 extern "C" void RegisterSettings();
 extern "C" void RegisterSyncClockSetting();
 extern "C" void RegisterFtpSettings();
+extern "C" void RegisterThemeSetting();
 extern "C" HRESULT RegisterTextures();
 extern "C" HRESULT RegisterSubMenuEntry();
 extern "C" HRESULT RegisterQosTestControl();
@@ -113,8 +116,8 @@ const char kPartition1[] = "\\Device\\Harddisk0\\Partition1";
 const char kPartition2[] = "\\Device\\Harddisk0\\Partition2";
 const char kDisc[] = "\\Device\\CdRom0";
 const char kStrings[] = "b:\\media\\xlaunch.strings";
-const char kDiskSkin[] = "\\Device\\Harddisk0\\Partition2\\XShell\\Default";
-const char kDiscSkin[] = "\\Device\\CdRom0\\XShell\\Default";
+const char kDiskThemes[] = "\\Device\\Harddisk0\\Partition2\\XShell";
+const char kDiscThemes[] = "\\Device\\CdRom0\\XShell";
 
 const DWORD kLaunchDataSize = 0xC00;
 const DWORD kDimAfter = 300000;  // five minutes
@@ -515,6 +518,7 @@ extern "C" void RegisterAll()
     RegisterSettings();
     RegisterSyncClockSetting();
     RegisterFtpSettings();
+    RegisterThemeSetting();
     HRESULT(*const first[])() = { RegisterTextures, RegisterSubMenuEntry, RegisterQosTestControl,
                                   RegisterValueEntry, RegisterToggleEntry };
     for (auto step : first) {
@@ -532,7 +536,10 @@ extern "C" void RegisterAll()
         if (step() < 0)
             return;
     }
-    if (CVirtualKeyboard::Create(g_controlContext, g_keyboardDescription) < 0)
+    ThemeColoursForKeyboard(true);
+    const HRESULT keyboard = CVirtualKeyboard::Create(g_controlContext, g_keyboardDescription);
+    ThemeColoursForKeyboard(false);
+    if (keyboard < 0)
         return;
     reinterpret_cast<CLaunchMenu*>(g_programList)
         ->InitBody(g_controlContext,
@@ -632,15 +639,19 @@ extern "C" HRESULT Initialise()
     HardDisk()->Map('A', kDisc);
     DWORD flags = StartupFlags();
 
-    // B: is the skin's folder, where every asset is: on the disc when started
-    // from one, else on the console's C:. See "Skins" in README.md.
-    HardDisk()->Map('B', LaunchedFromDisc() ? kDiscSkin : kDiskSkin);
+    // B: is the folder of themes, where every asset is: on the disc when started
+    // from one, else on the console's C:. AssetPath picks the theme's file or
+    // Default's. See "Themes" in README.md.
+    HardDisk()->Map('B', LaunchedFromDisc() ? kDiscThemes : kDiskThemes);
 
     AsSavedSettings(g_settings)->Load();
-    g_controlContext = LoadStrings(kStrings, g_settings);
+    ThemeColoursLoad();
+    char strings[MAX_PATH];
+    AssetPath(kStrings, strings);
+    g_controlContext = LoadStrings(strings, g_settings);
     if (g_controlContext == INVALID_HANDLE_VALUE) {
         flags |= kChooseLanguage;
-        g_controlContext = LoadStrings(kStrings, L"English");
+        g_controlContext = LoadStrings(strings, L"English");
         if (g_controlContext == INVALID_HANDLE_VALUE)
             return E_FAIL;
     }
@@ -732,7 +743,7 @@ int main()
             g_versionText->Draw(surface);
             g_freeSpaceText->Draw(surface);
             if (g_menuSystem->m_helpStale) {
-                g_helpText->SetColour(g_menuSystem->m_helpColour);
+                g_helpText->SetColour(ThemeHelpColour(g_menuSystem->m_helpColour));
                 g_menuSystem->m_helpStale = false;
                 g_helpText->SetText(g_menuSystem->m_help, g_menuSystem->m_helpFlag);
             }
@@ -741,9 +752,9 @@ int main()
         g_frame.End();
         SetAddressing(D3DTADDRESS_WRAP);
         if (SavedBlock()->hdtvSafeArea)
-            DrawSafeArea(g_device, 90.0f, 0xFFFFFF00);
+            DrawSafeArea(g_device, 90.0f, ThemeSafeAreaColour(colour::kSafeAreaHdtv));
         if (SavedBlock()->safeArea)
-            DrawSafeArea(g_device, 85.0f, 0xFFFFFFFF);
+            DrawSafeArea(g_device, 85.0f, ThemeSafeAreaColour(colour::kSafeArea));
         D3DDevice_Swap(0);
     }
 }

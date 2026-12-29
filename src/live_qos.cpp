@@ -7,6 +7,7 @@
 #include "vtables.h"
 #include "typeinfo.h"
 #include "creators.h"
+#include "theme_colours.h"
 
 // The control is 4 bytes into the object; the object itself answers to the
 // menu system for it.
@@ -105,7 +106,7 @@ int CQosTest::GetButtonHintBody(int kind) { return kind == 0 ? 0x44 : 0; }
 
 void CQosTest::RefreshBody()
 {
-    g_menuSystem->SetHelpText(LocalisedString(0x36C1), 0, 0xFFCCCCB0);
+    g_menuSystem->SetHelpText(LocalisedString(0x36C1), 0, colour::kText);
 }
 
 void CQosTest::ShowResult(HRESULT result)

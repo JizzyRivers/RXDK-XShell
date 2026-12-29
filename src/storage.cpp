@@ -10,6 +10,7 @@
 #include "vtables.h"
 #include "soundtrack_db.h"
 #include "variables.h"
+#include "theme.h"
 #include <xsystem.h>
 
 
@@ -41,6 +42,51 @@ void CopyWritable(const char* from, const char* to)
 {
     if (CopyFileA(from, to, FALSE))
         SetFileAttributesA(to, FILE_ATTRIBUTE_NORMAL);
+}
+
+// A saved game's icon as the console reads it, an .xbx file, made from the
+// skin's PNG: an XPR0 header and one DXT1 texture. The PNG's sides must be
+// powers of two.
+void WriteXbx(const char* from, const char* to)
+{
+    char path[MAX_PATH];
+    AssetPath(from, path);
+    IDirect3DTexture8* texture = nullptr;
+    if (FAILED(D3DXCreateTextureFromFileExA(
+            g_device, path, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_DXT1,
+            static_cast<D3DPOOL>(0), D3DX_FILTER_NONE, D3DX_FILTER_NONE, 0, nullptr, nullptr,
+            &texture)))
+        return;
+    D3DSURFACE_DESC level;
+    D3DLOCKED_RECT locked;
+    if (SUCCEEDED(texture->GetLevelDesc(0, &level)) &&
+        SUCCEEDED(texture->LockRect(0, &locked, nullptr, D3DLOCK_READONLY))) {
+        DWORD widthBits = 0, heightBits = 0;
+        while ((1u << widthBits) < level.Width)
+            ++widthBits;
+        while ((1u << heightBits) < level.Height)
+            ++heightBits;
+        const DWORD size = level.Width * level.Height / 2;
+        DWORD header[512];
+        memset(header, 0xAD, sizeof(header));
+        const DWORD start[] = {
+            0x30525058,  // "XPR0"
+            sizeof(header) + size, sizeof(header),
+            // The texture: common, data, lock, format and size.
+            0x00840001, 0, 0, 0x00010C2A | widthBits << 20 | heightBits << 24, 0,
+            0xFFFFFFFF};  // no more resources
+        memcpy(header, start, sizeof(start));
+        const HANDLE file = CreateFileA(to, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                        FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (file != INVALID_HANDLE_VALUE) {
+            DWORD written;
+            WriteFile(file, header, sizeof(header), &written, nullptr);
+            WriteFile(file, locked.pBits, size, &written, nullptr);
+            CloseHandle(file);
+        }
+        texture->UnlockRect(0);
+    }
+    texture->Release();
 }
 
 // One of the two characters that make each test title's name differ.
@@ -520,11 +566,11 @@ HRESULT CStorage::CopyImagesBody(const char* directory, BOOL title, BOOL save)
     char path[0x105] = {};
     if (title) {
         _snprintf(path, 0x104, "%s\\%s", directory, "titleimage.xbx");
-        CopyWritable("b:\\data\\titleimage.xbx", path);
+        WriteXbx("b:\\data\\titleimage.png", path);
     }
     if (save) {
         _snprintf(path, 0x104, "%s\\%s", directory, "saveimage.xbx");
-        CopyWritable("b:\\data\\defsave.xbx", path);
+        WriteXbx("b:\\data\\defsave.png", path);
     }
     return S_OK;
 }
@@ -620,7 +666,10 @@ HRESULT CStorage::CreateSaveBody(const wchar_t* name, char* path, UINT pathSize,
     if (image) {
         char file[0x105] = {};
         _snprintf(file, 0x104, "%s%s", path, "saveimage.xbx");
-        CopyWritable(*image ? image : "b:\\data\\saveimage.xbx", file);
+        if (*image)
+            CopyWritable(image, file);
+        else
+            WriteXbx("b:\\data\\saveimage.png", file);
     }
     if (time) {
         const size_t last = strlen(path) - 1;

@@ -14,12 +14,11 @@
 #include "typeinfo.h"
 #include "creators.h"
 #include "strings.h"
+#include "theme_colours.h"
 
 
 namespace {
 
-const DWORD kHelpColour = 0xFFCCCCB0;
-const DWORD kRefusedColour = 0xFF902020;
 
 // Entry ids. The hard disk's entry, which these tools hide, follows the units'.
 const DWORD kFirstUnitEntry = 0x125D;
@@ -50,7 +49,7 @@ bool __stdcall CheckUnitName(const wchar_t* text, int final)
 {
     if (wcslen(text) < 0x20)
         return true;
-    g_menuSystem->SetHelpText(LocalisedString(0x1278), 0, kRefusedColour);
+    g_menuSystem->SetHelpText(LocalisedString(0x1278), 0, colour::kErrorText);
     return false;
 }
 
@@ -268,7 +267,7 @@ bool CUnitChooserHandler::HandleButtonBody(int button, int* result)
         if (kind == 2) {
             if (const DWORD reason = Refusal()) {
                 PlayErrorSound(g_sounds);
-                g_menuSystem->SetHelpText(LocalisedString(reason), 0, kRefusedColour);
+                g_menuSystem->SetHelpText(LocalisedString(reason), 0, colour::kErrorText);
                 *result = 0;
                 return false;
             }
@@ -332,7 +331,7 @@ void CUnitChooserHandler::RefreshBody()
         }
     }
     text[0x1FF] = 0;
-    g_menuSystem->SetHelpText(text, 0, kHelpColour);
+    g_menuSystem->SetHelpText(text, 0, colour::kText);
 }
 
 // -- what to do with a unit
@@ -425,7 +424,7 @@ void CUnitActionsHandler::RefreshBody()
         text = LocalisedString(0x1288);
     else if (current == kCreateFile)
         text = LocalisedString(0x1287);
-    g_menuSystem->SetHelpText(text, 0, kHelpColour);
+    g_menuSystem->SetHelpText(text, 0, colour::kText);
 }
 
 // -- the screen

@@ -8,6 +8,7 @@
 #include "vtables.h"
 #include "typeinfo.h"
 #include "popups.h"
+#include "theme_colours.h"
 
 // Adds a control type to those a screen description may name.
 extern "C" bool __stdcall RegisterControlType(const void* type);
@@ -15,10 +16,6 @@ extern "C" void __thiscall PlaySortSound(void* sounds);
 
 namespace {
 
-const DWORD kHelpColour = 0xFFCCCCB0;
-const DWORD kRefusedColour = 0xFF902020;
-const DWORD kTextColour = 0xFFC0C0C0;
-const DWORD kLockedColour = 0xFFFF2020;
 
 const DWORD kControlType = 0x69;
 
@@ -56,7 +53,7 @@ void Refuse() { PlayErrorSound(g_sounds); }
 
 void SayProductKeyWrong()
 {
-    g_menuSystem->SetHelpText(LocalisedString(kProductKeyWrong), 0, kRefusedColour);
+    g_menuSystem->SetHelpText(LocalisedString(kProductKeyWrong), 0, colour::kErrorText);
 }
 
 }  // namespace
@@ -194,7 +191,7 @@ bool CVirtualKeyboard::SetSetting(CValueItem* setting)
     m_length = wcslen(m_text);
     if (m_textControl) {
         m_textControl->SetText(m_text, 0);
-        m_textControl->SetColour((state & 2) ? kLockedColour : kTextColour);
+        m_textControl->SetColour((state & 2) ? ThemeInputFullColour() : ThemeInputColour());
     }
     if (m_caption && m_setting) {
         const wchar_t* title = m_setting->Title();
@@ -543,7 +540,7 @@ int CKeyboardHandler::GetButtonHintBody(int kind)
 void CKeyboardHandler::RefreshBody()
 {
     CValueItem* setting = Keyboard()->m_setting;
-    g_menuSystem->SetHelpText(setting ? setting->Caption() : nullptr, 0, kHelpColour);
+    g_menuSystem->SetHelpText(setting ? setting->Caption() : nullptr, 0, colour::kText);
 }
 
 // -- virtual tables, slot for slot as the console's ------------------------------

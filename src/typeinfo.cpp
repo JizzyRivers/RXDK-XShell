@@ -1375,3 +1375,18 @@ const Hierarchy hierarchyFtpAccount = {0, 0, 2, basesFtpAccount};
 }  // namespace
 
 extern "C" const Locator FtpAccountValue_tableDataType = {0, 0, 0, &CFtpAccountValue_type, &hierarchyFtpAccount};
+
+// Not the console's: the theme setting (theme.cpp).
+extern "C" TypeDescriptor<18> CThemeValue_type = {nullptr, nullptr, ".?AVCThemeValue@@"};
+
+namespace {
+
+const BaseClass baseTheme = {&CThemeValue_type, 1, 0, -1, 0, 0};
+
+const BaseClass* const basesTheme[] = {&baseTheme, &base083148};
+
+const Hierarchy hierarchyTheme = {0, 0, 2, basesTheme};
+
+}  // namespace
+
+extern "C" const Locator ThemeValue_tableDataType = {0, 0, 0, &CThemeValue_type, &hierarchyTheme};
