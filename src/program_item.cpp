@@ -15,6 +15,7 @@
 #include "vtables.h"
 #include "theme.h"
 #include "theme_colours.h"
+#include "programs_drive.h"
 
 static CProgramItem* Owner(CProgramItemEntry* entry)
 {
@@ -249,6 +250,8 @@ void CProgramItemEntry::HighlightedBody()
     if (strncmp(text, "c:\\devkit", 9) == 0) {
         text += 9 - 3;
         memcpy(text, "xe:", 3);
+    } else if (ProgramsDevice(text[0])) {
+        text[0] = ProgramsDriveName(text[0]);  // F: or G:, as the console has it
     } else if (strncmp(text, "a:\\", 3) == 0) {
         text -= 2;
         memcpy(text, "dvd:", 4);

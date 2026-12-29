@@ -109,8 +109,11 @@ not have, XShell takes from `Default`: images, sounds, fonts and
 Pick one in **System Settings > Theme**, which lists the folders. XShell restarts
 to load it, as it does for a change of language, and remembers it as
 `Theme="..."` in `xlaunch.ini`. If that folder is gone, it shows `Default`.
+Beside the list is the highlighted theme's `preview.png` (256 by 192 works well);
+a theme without one shows nothing there.
 
-The `Team Resurgent` theme, which replaces the backgrounds, buttons and colours:
+The `Team Resurgent` theme, which replaces the backgrounds, buttons, colours and
+sounds, and has music:
 
 <p>
   <img src="docs/theme-team-resurgent-programs.png" width="49%" alt="The program list in the Team Resurgent theme: neon panels over a sunset grid">
@@ -182,6 +185,20 @@ To animate a background, put up to three more frames beside it:
 `background2`. `Team Resurgent` does this for its moving floor. Each frame takes
 2 MB of the console's memory.
 
+### Music
+
+A theme with `sounds\music.ogg` plays it over and over. It is OGG Vorbis, mono or
+stereo, up to 48000 Hz, and is decoded from the disk as it plays, so it can be
+any length. **System Settings > Theme Music** sets it to Off, Low, Medium or
+High. `Default` has none. To replace a track over FTP, pick another theme first:
+XShell holds the one it is playing open.
+
+### The selected game's picture
+
+`size.gameIcon` draws the selected game's icon large behind the program list, at
+`layout.gameIcon` (`.x`, `.y`). It is 0, off, in `Default`; `Team Resurgent`
+uses 112.
+
 ### Pictures
 
 Pictures are all PNG. Those in `data` are the icons of saved games, which the
@@ -194,6 +211,15 @@ In the code, every asset is named on drive `B:`, which `Initialise`
 (`src/theme.h`), which turns `b:\x` into the theme's `x` or `Default`'s. Name
 every colour in `src/theme_colours.h`; the asset test fails on one written
 anywhere else.
+
+## Programs folder
+
+XShell lists the programs in `E:\devkit`. **System Settings > Programs Folder**
+picks `F:\devkit` or `G:\devkit` instead, on a console whose disk has those
+partitions; XShell restarts to read it, and remembers it as `ProgramsDrive="F"`
+in `xlaunch.ini`. If the drive is gone, it reads `E:`. No other drive is offered.
+Only the list moves: settings and tools that keep files in `E:\devkit`, Clear
+Config among them, still use `E:`.
 
 ## Working on `src/`
 

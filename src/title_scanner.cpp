@@ -8,6 +8,7 @@
 #include "xbe_file.h"
 #include "descriptions.h"
 #include "typeinfo.h"
+#include "programs_drive.h"
 #include <xboxkrnl/xboxkrnl.h>
 #include <xbdm.h>
 #include <xsystem.h>
@@ -167,7 +168,7 @@ void CTitleScanner::Pass()
         m_depth = 0;
         m_diskParity = !m_diskParity;
         m_inSubdirectory = false;
-        strcpy(m_path, "c:\\devkit\\*");
+        strcpy(m_path, ProgramsPattern());
         Scan();
         AddDashboard();
     }
@@ -264,7 +265,7 @@ void CTitleScanner::Scan()
     directory->fileCount = 0;
 
     bool tools = false;
-    if (!_stricmp(m_path, "c:\\devkit\\tools\\*") || !_stricmp(m_path, "a:\\*")) {
+    if (!_stricmp(m_path, ToolsPattern()) || !_stricmp(m_path, "a:\\*")) {
         tools = true;
         m_tools = true;
     }

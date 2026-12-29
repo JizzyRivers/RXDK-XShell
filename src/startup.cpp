@@ -26,6 +26,9 @@
 #include "descriptions.h"
 #include "typeinfo.h"
 #include "theme.h"
+#include "music.h"
+#include "programs_drive.h"
+#include "pictures.h"
 #include "images.h"
 #include "theme_colours.h"
 #include <xboxkrnl/xboxkrnl.h>
@@ -65,6 +68,8 @@ extern "C" void RegisterSettings();
 extern "C" void RegisterSyncClockSetting();
 extern "C" void RegisterFtpSettings();
 extern "C" void RegisterThemeSetting();
+extern "C" void RegisterMusicSetting();
+extern "C" void RegisterProgramsSetting();
 extern "C" HRESULT RegisterTextures();
 extern "C" HRESULT RegisterSubMenuEntry();
 extern "C" HRESULT RegisterQosTestControl();
@@ -565,6 +570,8 @@ extern "C" void RegisterAll()
     RegisterSyncClockSetting();
     RegisterFtpSettings();
     RegisterThemeSetting();
+    RegisterMusicSetting();
+    RegisterProgramsSetting();
     HRESULT(*const first[])() = { RegisterTextures, RegisterSubMenuEntry, RegisterQosTestControl,
                                   RegisterValueEntry, RegisterToggleEntry };
     for (auto step : first) {
@@ -699,6 +706,7 @@ extern "C" HRESULT Initialise()
     HardDisk()->Map('B', LaunchedFromDisc() ? kDiscThemes : kDiskThemes);
 
     AsSavedSettings(g_settings)->Load();
+    ProgramsDriveStart();
     ThemeColoursLoad();
     char strings[MAX_PATH];
     AssetPath(kStrings, strings);
@@ -713,6 +721,7 @@ extern "C" HRESULT Initialise()
     ResetDisplay(640, 480, 0);
     CreateSoundDevice();
     reinterpret_cast<CSoundBank*>(g_sounds)->Load(g_directSound);
+    MusicStart(g_directSound);
     const wchar_t* unitName = LocalisedString(0x125C);
     for (int i = 0; i < kMemoryUnits; ++i)
         MemoryUnits()[i].SetPosition(unitName, i / 2, i % 2);
@@ -775,6 +784,7 @@ int main()
             const DWORD now = GetTickCount();
             const int which = g_menuSystem->Query5() == 1 ? 0 : 1;
             g_frames[which][now / ThemeFrameTime() % g_frameCount[which]]->Draw(surface);
+            DrawGamePicture(surface);
             if (static_cast<int>(now - measured) > static_cast<int>(kFreeSpaceEvery)) {
                 measured = now;
                 UpdateFreeSpace();
@@ -791,6 +801,7 @@ int main()
                 g_otherOverlay->Draw(surface);
             if (g_menuSystem->Query4())
                 g_overlay->Draw(surface);
+            DrawThemePreview(surface);
             DrawTasks(&g_buttonHints, surface);
             g_headingText->Draw(surface);
             if (g_menuSystem->m_titleStale)

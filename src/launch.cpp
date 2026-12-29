@@ -13,6 +13,7 @@
 #include "render_frame.h"
 #include "sounds.h"
 #include "descriptions.h"
+#include "programs_drive.h"
 
 extern "C" char g_programList[];
 // The picture left on screen while the program loads, plain and letterboxed.
@@ -129,6 +130,8 @@ extern "C" void __stdcall LaunchTitle(const char* directory, const char* file, i
         prefix = "\\Device\\CdRom0";
     else if (directory[0] == 'c')
         prefix = "\\Device\\Harddisk0\\Partition1";
+    else
+        prefix = ProgramsDevice(directory[0]);
     if (prefix)
         _snprintf(path, kPathSize - 1, "%s%s", prefix, directory[1] ? directory + 2 : "");
     else

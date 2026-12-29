@@ -1390,3 +1390,35 @@ const Hierarchy hierarchyTheme = {0, 0, 2, basesTheme};
 }  // namespace
 
 extern "C" const Locator ThemeValue_tableDataType = {0, 0, 0, &CThemeValue_type, &hierarchyTheme};
+
+// Not the console's: the "Theme Music" setting (music.cpp).
+extern "C" TypeDescriptor<18> CMusicValue_type = {nullptr, nullptr, ".?AVCMusicValue@@"};
+
+namespace {
+
+const BaseClass baseMusic = {&CMusicValue_type, 2, 0, -1, 0, 0};
+
+const BaseClass* const basesMusic[] = {&baseMusic, &base083148, &base083b80};
+
+const Hierarchy hierarchyMusic = {0, 1, 3, basesMusic};
+
+}  // namespace
+
+extern "C" const Locator MusicValue_toggleTableDataType = {0, 36, 0, &CMusicValue_type, &hierarchyMusic};
+
+extern "C" const Locator MusicValue_tableDataType = {0, 0, 0, &CMusicValue_type, &hierarchyMusic};
+
+// Not the console's: the "Programs Folder" setting (programs_drive.cpp).
+extern "C" TypeDescriptor<21> CProgramsValue_type = {nullptr, nullptr, ".?AVCProgramsValue@@"};
+
+namespace {
+
+const BaseClass basePrograms = {&CProgramsValue_type, 1, 0, -1, 0, 0};
+
+const BaseClass* const basesPrograms[] = {&basePrograms, &base083148};
+
+const Hierarchy hierarchyPrograms = {0, 0, 2, basesPrograms};
+
+}  // namespace
+
+extern "C" const Locator ProgramsValue_tableDataType = {0, 0, 0, &CProgramsValue_type, &hierarchyPrograms};

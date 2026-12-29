@@ -58,6 +58,9 @@ jobs:
       - name: Check the assets
         run: python tools/test_assets.py
 
+      - name: Check the drive letters
+        run: python tools/test_drives.py
+
       - name: Lay out the console files
         run: |
           set -euo pipefail

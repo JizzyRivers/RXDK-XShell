@@ -161,4 +161,11 @@ const VTable<17> CValueMenuScreen_table = {
     },
 };
 
+const CCommonControl* ValueScreenView(const CMenuScreen* screen)
+{
+    if (!screen || *reinterpret_cast<const void* const*>(screen) != CValueMenuScreen_table.slot)
+        return nullptr;
+    return static_cast<const CValueMenuScreen*>(screen)->m_view;
+}
+
 extern "C" const void* const kValueScreen = SLOT(CValueMenuScreen::Create);

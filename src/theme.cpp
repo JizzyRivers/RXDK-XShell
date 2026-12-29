@@ -6,25 +6,26 @@
 
 #include <xtl.h>
 
+#include "choice_popup.h"
 #include "controls.h"
-#include "descriptions.h"
 #include "dialogs.h"
 #include "launch.h"
 #include "list.h"
 #include "saved_settings.h"
 #include "settings.h"
 #include "theme.h"
-#include "value_popups.h"
 #include "vtables.h"
 #include "theme_colours.h"
 
 extern "C" const char ThemeValue_tableDataType[];
+// What a setting's screen is showing, or null for any other (value_menu_screen.cpp).
+const CCommonControl* ValueScreenView(const CMenuScreen* screen);
 
 namespace {
 
 const DWORD kThemeId = 0xf3;  // no setting of the console's has it
 const size_t kNameSize = 43;  // the longest name FATX has, with the end
-const DWORD kMostThemes = 32;
+const DWORD kMostThemes = kMostChoices;
 const wchar_t kDefault[] = L"Default";
 
 wchar_t s_theme[kNameSize];  // empty for Default
@@ -32,6 +33,7 @@ wchar_t s_theme[kNameSize];  // empty for Default
 // The folders in XShell, Default first. A theme's number in the list is one
 // more than its place here.
 wchar_t s_names[kMostThemes][kNameSize];
+const wchar_t* s_listed[kMostThemes];
 DWORD s_count;
 
 void FindThemes()
@@ -53,70 +55,10 @@ void FindThemes()
     FindClose(search);
 }
 
-// The pop-up is the launcher language's, with one row for each folder.
-ControlDescription s_popup, s_title, s_list;
-ControlDescription s_items[kMostThemes];
-const void* s_popupParts[3];
-const void* s_rows[kMostThemes];
-ControlList s_popupList;
-ListData s_listData;
+CChoicePopup s_popup;
 
-void DescribePopup()
-{
-    FindThemes();
-    s_popup = LauncherLanguageValue_description[0];
-    const ControlList* parts = static_cast<const ControlList*>(s_popup.childrenA);
-    // Its title, the current choice and the list.
-    s_title = *static_cast<const ControlDescription*>(parts->items[0]);
-    s_list = *static_cast<const ControlDescription*>(parts->items[2]);
-    const ListData* languages = static_cast<const ListData*>(s_list.childrenA);
-    const ControlDescription* row =
-        static_cast<const ControlDescription*>(languages->children.items[0]);
-    for (DWORD i = 0; i < s_count; ++i) {
-        s_items[i] = *row;
-        s_items[i].params.id = i + 1;
-        s_rows[i] = &s_items[i];
-    }
-    s_listData = {{s_count, s_rows}, languages->highlight};
-    s_list.childrenA = &s_listData;
-    s_popupParts[0] = &s_title;
-    s_popupParts[1] = parts->items[1];
-    s_popupParts[2] = &s_list;
-    s_popupList = {3, s_popupParts};
-    s_popup.childrenA = &s_popupList;
-}
-
-void SetRowText(CCompositeControl* at, DWORD id, const wchar_t* text)
-{
-    CCommonControl* child = at->FindChild(id, 0xFFFFFFFF);
-    if (CTextControl* control = ControlAs<CTextControl>(child, CTextControl_type))
-        control->SetText(text, FALSE);
-}
-
-CEnumEditControl* s_control;
-
-CEnumEditControl* MakePopup()
-{
-    DescribePopup();
-    CCommonControl* made;
-    if (CreateControl(g_controlContext, &s_popup, &made) < 0)
-        return nullptr;
-    CEnumEditControl* control = static_cast<CEnumEditControl*>(
-        DynamicCast(made, 0, CCommonControl_type, CEnumEditControl_type, FALSE));
-    if (!control)
-        return nullptr;
-    // The copied descriptions say "Language" and name a language; say ours.
-    SetRowText(control, s_title.params.id, L"Theme");
-    for (DWORD i = 0; i < s_count; ++i) {
-        CCommonControl* row = control->m_list->FindChild(i + 1, 0xFFFFFFFF);
-        CCompositeControl* parts =
-            static_cast<CCompositeControl*>(DynamicCast(row, 0, CCommonControl_type,
-                                                        CCompositeControl_type, FALSE));
-        if (parts)
-            SetRowText(parts, 1, s_names[i]);
-    }
-    return control;
-}
+// The rows are narrower than the language's, to leave room for the preview.
+const LONG kRowWidth = 240;
 
 class CThemeValue : public CValueItem {
 public:
@@ -139,12 +81,16 @@ public:
     bool ResetBody() { return Choose(L""); }
     CPopupHandler* HandlerBody()
     {
-        if (!s_control)
-            s_control = MakePopup();
-        if (!s_control)
+        if (!s_popup.control) {
+            FindThemes();
+            for (DWORD i = 0; i < s_count; ++i)
+                s_listed[i] = s_names[i];
+        }
+        CEnumEditControl* control = s_popup.Make(L"Theme", s_listed, s_count, kRowWidth);
+        if (!control)
             return nullptr;
-        s_control->Attach(reinterpret_cast<CChoiceValue*>(this));
-        return reinterpret_cast<CPopupHandler*>(reinterpret_cast<BYTE*>(s_control) + 0x64);
+        control->Attach(reinterpret_cast<CChoiceValue*>(this));
+        return reinterpret_cast<CPopupHandler*>(reinterpret_cast<BYTE*>(control) + 0x64);
     }
     void* Destroy(unsigned) { return this; }
     bool SetBody(DWORD id)
@@ -209,6 +155,20 @@ void AssetPath(const wchar_t* path, wchar_t (&found)[MAX_PATH])
 }
 
 const wchar_t* ThemeName() { return s_theme; }
+
+const wchar_t* ThemeHighlighted(LONG& x, LONG& y)
+{
+    // A setting's list is a screen of its own.
+    CEnumEditControl* control = s_popup.control;
+    if (!control || g_menuSystem->m_popup || ValueScreenView(g_menuSystem->m_screen) != control)
+        return nullptr;
+    const CCommonControl* row = static_cast<CCommonControl*>(ListCurrent(control->m_list));
+    if (!row || !row->m_id || row->m_id > s_count)
+        return nullptr;
+    x = control->m_x;
+    y = control->m_y;
+    return s_names[row->m_id - 1];
+}
 
 void ThemeReset() { s_theme[0] = 0; }
 

@@ -6348,15 +6348,27 @@ ControlList syncClockList = {2, items1b6b00_2};
 ControlDescription syncClockEntry = {{0, 2, 0x68, 0, 0, 450, 27, 0},
     &syncClockList, Size(sizeof(syncClockList)), &syncClockItem, sizeof(syncClockItem)};
 
+// "Theme Music", after the theme: XShell's own addition (music.cpp).
+ValueItemData musicItem = {0xf4, 0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xf4)};
+
+ControlDescription musicEntry = {{0, 2, 0x68, 0, 0, 450, 27, 0},
+    &syncClockList, Size(sizeof(syncClockList)), &musicItem, sizeof(musicItem)};
+
+// "Programs Folder": XShell's own addition (programs_drive.cpp).
+ValueItemData programsItem = {0xf5, 0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xf5)};
+
+ControlDescription programsEntry = {{0, 2, 0x67, 0, 0, 450, 27, 0},
+    &controlList1b6b48, Size(sizeof(controlList1b6b48)), &programsItem, sizeof(programsItem)};
+
 // "Theme", after XShell's language: XShell's own addition (theme.cpp).
 ValueItemData themeItem = {0xf3, 0, {colour::kText, colour::kWarningText, colour::kLockedText, colour::kLockedText}, 1, Number(0xf3)};
 
 ControlDescription themeEntry = {{0, 2, 0x67, 0, 0, 450, 27, 0},
     &controlList1b6b48, Size(sizeof(controlList1b6b48)), &themeItem, sizeof(themeItem)};
 
-const void* items1b8284_10[] = {&d1b6a10, &d1b6a50, &d1b6a90, &d1b6ad0, &d1b6b10, &syncClockEntry, &d1b6b50, &themeEntry, &d1b6b90, &d1b6bd0, &d1b6c10, &d1b6c84};
+const void* items1b8284_10[] = {&d1b6a10, &d1b6a50, &d1b6a90, &d1b6ad0, &d1b6b10, &syncClockEntry, &d1b6b50, &themeEntry, &musicEntry, &programsEntry, &d1b6b90, &d1b6bd0, &d1b6c10, &d1b6c84};
 
-ListData listData1b82ac = {{12, items1b8284_10}, &d1a84c4};
+ListData listData1b82ac = {{14, items1b8284_10}, &d1a84c4};
 
 ControlDescription d1b82b8 = {{2, 0, 0, 75, 139, 429, 225, 0},
     &listData1b82ac, Size(sizeof(listData1b82ac)), nullptr, 0};

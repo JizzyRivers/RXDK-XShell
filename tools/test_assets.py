@@ -19,12 +19,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKINS = ROOT / "assets" / "XShell"
 BUILT = ROOT / "out" / "Release" / "Build" / "XShell"
-ASSET = re.compile(r"\.(strings|ttf|xtf|bmp|dds|tga|png|jpg|wav|wma|xbx|xpr|xbg|json)$", re.I)
+ASSET = re.compile(r"\.(strings|ttf|xtf|bmp|dds|tga|png|jpg|wav|wma|ogg|xbx|xpr|xbg|json)$", re.I)
 NOT_PNG = re.compile(r"\.(bmp|dib|dds|tga|jpg|jpeg|gif|ppm|xbx|xpr)$", re.I)
 PATH = re.compile(r"^[a-z]:\\", re.I)
 # Named by the code, but never been among the assets: the image copied into a
 # new saved game by CopyImagesBody.
 NEVER_SHIPPED = {r"data\defsave.png"}
+# A theme's own to have or not: Default has no music.
+OPTIONAL = {r"sounds\music.ogg"}
 FAILED = []
 
 
@@ -149,6 +151,7 @@ def check_theme(theme):
     colours(theme)
     unknown = [str(p.relative_to(theme)) for p in theme.rglob("*")
                if p.is_file() and not (default / p.relative_to(theme)).is_file()
+               and str(p.relative_to(theme)).lower().replace("/", "\\") not in OPTIONAL
                # An animated background's later frames are its own.
                and not re.fullmatch(r"images[\\/]background[12]_[2-4]\.png",
                                     str(p.relative_to(theme)), re.I)]
@@ -156,6 +159,37 @@ def check_theme(theme):
     strings = theme / "media" / "xlaunch.strings"
     if strings.is_file():
         check_paths(name, named_paths(strings))
+
+
+def check_previews():
+    """The theme list shows each theme's preview.png (pictures.cpp)."""
+    without = [p.name for p in sorted(SKINS.glob("*"))
+               if p.is_dir() and not (p / "preview.png").is_file()]
+    check("every theme here has a preview.png", not without, ", ".join(without))
+
+
+def check_music():
+    """music.ogg is decoded by stb_vorbis as it plays: OGG Vorbis, not Opus,
+    mono or stereo, at no more than the 48000 Hz the console puts out."""
+    for music in sorted(SKINS.glob("*/sounds/music.*")):
+        name = f"{music.parent.parent.name}: {music.name}"
+        head = music.read_bytes()[:64]
+        # The first page holds Vorbis's identification header.
+        at = head.find(b"\x01vorbis")
+        ok = music.name == "music.ogg" and head[:4] == b"OggS" and at >= 0 and len(head) >= at + 16
+        check(name + " is OGG Vorbis", ok)
+        if ok:
+            channels, rate = struct.unpack_from("<BI", head, at + 11)
+            check(name + " is mono or stereo, up to 48000 Hz",
+                  channels in (1, 2) and 8000 <= rate <= 48000, f"{channels} channels, {rate} Hz")
+
+
+def check_decoder_memory():
+    """The decoder ran out of the C library's heap and no music played."""
+    code = (ROOT / "src" / "music.cpp").read_text("utf-8")
+    opens = re.findall(r"stb_vorbis_open_filename\(([^;]*)\)", code)
+    check("the music decoder is handed its memory",
+          opens and all(o.split(",")[-1].strip() not in ("nullptr", "NULL", "0") for o in opens))
 
 
 def check_default(skin):
@@ -189,7 +223,7 @@ def check_paths(name, named):
         count += 1
         # A path that says Default\\ is already in it.
         inside = re.sub(r"^default\\", "", path[3:], flags=re.I)
-        if inside.lower() not in NEVER_SHIPPED and not has(default, inside):
+        if inside.lower() not in NEVER_SHIPPED | OPTIONAL and not has(default, inside):
             missing.append(f"{path} in {where}")
     check(f"{name}: all {count} asset paths are in Default", count and not missing,
           "; ".join(missing))
@@ -199,6 +233,9 @@ def check_paths(name, named):
 def main():
     check("there is a Default theme", (SKINS / "Default").is_dir())
     check_default(SKINS / "Default")
+    check_previews()
+    check_music()
+    check_decoder_memory()
     stray = list(stray_colours())
     check("every colour in src/ is named in theme_colours.h", not stray, "; ".join(stray))
     for theme in sorted(p for p in SKINS.glob("*") if p.is_dir() and p.name != "Default"):

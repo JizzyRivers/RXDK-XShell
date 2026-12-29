@@ -13,5 +13,6 @@
     "outline": "#A020C0", "highlightStart": "#FF00D0", "highlightEnd": "#FF400060"
   },
   "outline": "#A020C0",
-  "highlight": { "start": "#FF00D0", "end": "#40300050" }
+  "highlight": { "start": "#FF00D0", "end": "#40300050" },
+  "size": { "gameIcon": 112 }
 }
