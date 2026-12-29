@@ -16,6 +16,12 @@ The XDK Launcher (XShell), written again in C++ from a console's `xshell.xbe` an
 built with the RXDK libraries. The build links `src/` and RXDK only: no code or
 data is taken from the console's binary. It runs on a real console.
 
+## Download
+
+`xshell.zip` in the
+[latest release](https://github.com/Team-Resurgent/RXDK-XShell/releases/latest)
+holds `xshell.xbe` and the assets, as they go in the root of the console's `C:`.
+
 ## Build
 
 You need an [RXDK](https://github.com/Team-Resurgent/RXDK-VSCode) install with SDK
