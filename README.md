@@ -132,7 +132,12 @@ pictures. List only what you change; the rest comes from `Default`'s
 }
 ```
 
-A colour is `#RRGGBB`, or `#AARRGGBB` to set how see-through it is.
+A colour is `#RRGGBB`, or `#AARRGGBB` to set how see-through it is. If
+`theme.json` has a mistake, the line of help says what it is for a few seconds
+when XShell starts.
+
+**Both triggers and Back** start XShell again, to see a theme you have just
+changed (upload the files over FTP first).
 
 | Name | Colours |
 |---|---|
@@ -150,6 +155,32 @@ A colour is `#RRGGBB`, or `#AARRGGBB` to set how see-through it is.
 | `outline`, `highlight.start`, `highlight.end` | every other line and highlight |
 | `passcode.button`, `.x`, `.y` | the digits of a passcode |
 | `safeArea.hdtv`, `.standard` | the safe area guides |
+
+### Positions, sizes and animation
+
+`theme.json` also takes whole numbers, so a theme's artwork need not fit the
+console's layout. Positions are on a 640 by 480 screen.
+
+```json
+{
+  "layout": { "heading": { "x": 120 }, "content": { "y": 6 } },
+  "size": { "menu": 24 },
+  "animation": { "frameTime": 100 }
+}
+```
+
+| Name | Sets |
+|---|---|
+| `layout.heading`, `.subtitle`, `.freeSpace`, `.help`, `.address`, `.version` (`.x`, `.y`) | where each line of text is |
+| `layout.content` (`.x`, `.y`) | moves every list and pop-up by this much |
+| `layout.buttons` (`.x`, `.y`) | moves the button hints and scroll arrows by this much |
+| `size.heading`, `.subtitle`, `.freeSpace`, `.help`, `.status`, `.buttonHint`, `.programName`, `.programSize`, `.menu`, `.dialog`, `.choice`, `.dialogButton`, `.key`, `.keyButton` | text height, 8 to 64; 0 keeps the language's |
+| `animation.frameTime` | milliseconds each background frame shows |
+
+To animate a background, put up to three more frames beside it:
+`images\background1_2.png` to `background1_4.png`, and the same for
+`background2`. `Team Resurgent` does this for its moving floor. Each frame takes
+2 MB of the console's memory.
 
 ### Pictures
 

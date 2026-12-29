@@ -6,6 +6,7 @@
 #include "font_cache.h"
 #include "menu.h"
 #include "theme.h"
+#include "theme_colours.h"
 
 namespace {
 
@@ -84,6 +85,7 @@ extern "C" HRESULT __thiscall OpenCachedFont(void* at, void* context,
     const wchar_t* height = LookupString(context, key.sizeId);
     wchar_t* end;
     key.size = height ? wcstoul(height, &end, 0) : kDefaultHeight;
+    key.size = ThemeTextSize(key.sizeId, key.size);
 
     for (DWORD i = 0; i < cache->count; ++i) {
         if (SameFont(cache->keys[i], key)) {

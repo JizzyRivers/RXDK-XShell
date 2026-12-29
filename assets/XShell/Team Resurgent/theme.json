@@ -4,7 +4,7 @@
   "freeSpace": "#2A0A4A",
   "status": "#66F0FF",
   "buttonHint": "#FFFFFF",
-  "help": { "text": "#FFFFFF" },
+  "help": { "text": "#FFFFFF", "error": "#FF6080" },
   "programList": { "name": "#FFFFFF", "size": "#C9A8FF" },
   "menu": { "item": "#FFFFFF", "value": "#FFFFFF" },
   "dialog": { "text": "#FFFFFF", "choice": "#FFFFFF", "button": "#FFFFFF" },

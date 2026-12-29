@@ -46,5 +46,58 @@
   "safeArea": {
     "hdtv": "#FFFF00",
     "standard": "#FFFFFF"
+  },
+  "layout": {
+    "heading": {
+      "x": 63,
+      "y": 64
+    },
+    "subtitle": {
+      "x": 63,
+      "y": 95
+    },
+    "freeSpace": {
+      "x": 415,
+      "y": 96
+    },
+    "help": {
+      "x": 80,
+      "y": 382
+    },
+    "address": {
+      "x": 169,
+      "y": 425
+    },
+    "version": {
+      "x": 400,
+      "y": 425
+    },
+    "buttons": {
+      "x": 0,
+      "y": 0
+    },
+    "content": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "size": {
+    "heading": 0,
+    "subtitle": 0,
+    "freeSpace": 0,
+    "help": 0,
+    "status": 0,
+    "buttonHint": 0,
+    "programName": 0,
+    "programSize": 0,
+    "menu": 0,
+    "dialog": 0,
+    "choice": 0,
+    "dialogButton": 0,
+    "key": 0,
+    "keyButton": 0
+  },
+  "animation": {
+    "frameTime": 100
   }
 }

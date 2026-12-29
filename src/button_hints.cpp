@@ -7,6 +7,7 @@
 #include "menu.h"
 #include "descriptions.h"
 #include "typeinfo.h"
+#include "theme_colours.h"
 
 extern "C" HRESULT __thiscall CreateTasks(void* hints, void* context);
 extern "C" void __thiscall RunTasks(void* hints, CMenuSystem* menu);
@@ -94,7 +95,9 @@ extern "C" void __thiscall RunTasks(void* at, CMenuSystem* menu)
         }
         CCommonControl* panel = hints->panel[picture[kind]];
         if (hints->shown[place] != panel) {
-            panel->Move(hints->x[place], hints->y[place], true);
+            LONG x = hints->x[place], y = hints->y[place];
+            ThemeButtonsOffset(x, y);
+            panel->Move(x, y, true);
             hints->shown[place] = panel;
         }
     }

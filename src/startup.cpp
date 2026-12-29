@@ -26,6 +26,7 @@
 #include "descriptions.h"
 #include "typeinfo.h"
 #include "theme.h"
+#include "images.h"
 #include "theme_colours.h"
 #include <xboxkrnl/xboxkrnl.h>
 #include <xsystem.h>
@@ -134,6 +135,15 @@ enum : DWORD {
 };
 
 bool g_timing;
+
+// An animated background's frames after its first: images\background1_2.png and on
+// beside background1.png, and the same for background2.
+const int kMostFrames = 4;
+CCommonControl* g_frames[2][kMostFrames];
+int g_frameCount[2] = {1, 1};
+
+// How long a mistake in theme.json is shown for.
+const DWORD kProblemShown = 15000;
 DWORD g_usedAt;
 
 wchar_t* Terminated(wchar_t* text, size_t count)
@@ -173,6 +183,40 @@ void SetRamp(float scale, D3DGAMMARAMP* ramp)
 }
 
 bool Failed(HRESULT hr) { return hr < 0; }
+
+void LoadFrames(int which, const ControlDescription* description, CCommonControl* first)
+{
+    g_frames[which][0] = first;
+    char name[MAX_PATH], still[MAX_PATH], frame[MAX_PATH];
+    _snprintf(name, sizeof(name) - 1, "b:\\images\\background%d.png", which + 1);
+    name[sizeof(name) - 1] = 0;
+    AssetPath(name, still);
+    const size_t folder = strlen(still) - strlen(name + 3);
+    for (int n = 1; n < kMostFrames; ++n) {
+        _snprintf(name, sizeof(name) - 1, "b:\\images\\background%d_%d.png", which + 1, n + 1);
+        AssetPath(name, frame);
+        // Only frames from the same theme as the first.
+        if (GetFileAttributesA(frame) == 0xFFFFFFFF || _strnicmp(frame, still, folder))
+            return;
+        CCommonControl* control;
+        if (CreateControl(g_controlContext, description, &control) < 0)
+            return;
+        CBitmapControl* picture = static_cast<CBitmapControl*>(control);
+        const size_t size = strlen(name) + 1;
+        char* path = static_cast<char*>(xs_new_array(size));
+        if (!path)
+            return;
+        memcpy(path, name, size);
+        if (picture->m_path)
+            xs_delete_array(picture->m_path);
+        picture->m_path = path;
+        const RECT screen = { 0, 0, 640, 480 };
+        control->SetBounds(&screen);
+        control->SetOrigin(640, 480);
+        g_frames[which][n] = control;
+        g_frameCount[which] = n + 1;
+    }
+}
 
 void SetAddressing(DWORD mode)
 {
@@ -484,6 +528,8 @@ extern "C" HRESULT CreateMainControls()
         control->SetBounds(&screen);
         control->SetOrigin(640, 480);
     }
+    LoadFrames(0, g_backgroundDescription, g_background);
+    LoadFrames(1, g_otherBackgroundDescription, g_otherBackground);
 
     hr = CreateTasks(&g_buttonHints, g_controlContext);
     if (hr >= 0) {
@@ -579,6 +625,14 @@ extern "C" void UpdateAddressText()
 extern "C" void CheckButtonCombinations()
 {
     CMenuSystem* menu = g_menuSystem;
+    // Both triggers and Back start XShell again, to see a changed theme. Only
+    // once they have been let go, or it would go round and round.
+    static bool s_let;
+    const bool reload = InputHeld(menu, 6) && InputHeld(menu, 7) && InputHeld(menu, 11);
+    if (!reload)
+        s_let = true;
+    else if (s_let)
+        RestartConsole();
     if (!InputHeld(menu, 6) || !InputHeld(menu, 7))
         return;
     DWORD region;
@@ -711,13 +765,16 @@ int main()
     if (Initialise() < 0)
         return 0;
     SetAddressing(D3DTADDRESS_CLAMP);
+    const DWORD started = GetTickCount();
+    bool wasProblem = false;
     for (;;) {
         PollPads();
         NetworkUpdate();
         void* surface = g_frame.Begin();
         if (surface) {
-            (g_menuSystem->Query5() == 1 ? g_background : g_otherBackground)->Draw(surface);
             const DWORD now = GetTickCount();
+            const int which = g_menuSystem->Query5() == 1 ? 0 : 1;
+            g_frames[which][now / ThemeFrameTime() % g_frameCount[which]]->Draw(surface);
             if (static_cast<int>(now - measured) > static_cast<int>(kFreeSpaceEvery)) {
                 measured = now;
                 UpdateFreeSpace();
@@ -742,7 +799,16 @@ int main()
             g_addressText->Draw(surface);
             g_versionText->Draw(surface);
             g_freeSpaceText->Draw(surface);
-            if (g_menuSystem->m_helpStale) {
+            const bool problem = ThemeProblem() && now - started < kProblemShown;
+            if (problem) {
+                g_helpText->SetColour(ThemeHelpColour(colour::kErrorText));
+                g_helpText->SetText(ThemeProblem(), FALSE);
+                wasProblem = true;
+            } else if (wasProblem) {
+                wasProblem = false;
+                g_menuSystem->m_helpStale = true;
+            }
+            if (!problem && g_menuSystem->m_helpStale) {
                 g_helpText->SetColour(ThemeHelpColour(g_menuSystem->m_helpColour));
                 g_menuSystem->m_helpStale = false;
                 g_helpText->SetText(g_menuSystem->m_help, g_menuSystem->m_helpFlag);

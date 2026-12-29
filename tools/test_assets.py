@@ -39,7 +39,7 @@ def source_paths():
     for source in sorted((ROOT / "src").glob("*.[ch]*")):
         for literal in re.findall(r'"((?:[^"\\\n]|\\.)*)"', source.read_text("utf-8")):
             path = literal.replace("\\\\", "\\")
-            if PATH.match(path):
+            if PATH.match(path) and "%" not in path:  # not a pattern to fill in
                 yield path, source.name
 
 
@@ -73,6 +73,12 @@ def colour_table():
             for key, name in re.findall(r'\{"([\w.]+)", colour::(k\w+)\}', code)}
 
 
+def number_table():
+    """The numbers theme.json may set, and the console's."""
+    code = (ROOT / "src" / "theme_colours.cpp").read_text("utf-8")
+    return {key: int(value) for key, value in re.findall(r'\{"([\w.]+)", (\d+)\}', code)}
+
+
 def stray_colours():
     """Colours written in src/ rather than named in theme_colours.h. tables.cpp
     holds checksum tables; 0xFFFFFFFF and 0xFF000000 are mostly not colours."""
@@ -90,12 +96,14 @@ def colours(folder):
     file = folder / "theme.json"
     if not file.is_file():
         return None
-    found, wrong = {}, []
+    found, wrong, numbers = {}, [], {}
 
     def walk(node, prefix):
         for key, value in node.items():
             if isinstance(value, dict):
                 walk(value, prefix + key + ".")
+            elif type(value) is int:
+                numbers[prefix + key] = value
             elif not (isinstance(value, str)
                       and re.fullmatch(r"#([0-9a-fA-F]{2})?[0-9a-fA-F]{6}", value)):
                 wrong.append(prefix + key)
@@ -111,8 +119,10 @@ def colours(folder):
     check(f"{folder.name}: theme.json is read whole", file.stat().st_size <= 0x4000)
     check(f"{folder.name}: every value in theme.json is a colour", not wrong, ", ".join(wrong))
     unknown = sorted(set(found) - set(colour_table()))
+    unknown += sorted(set(numbers) - set(number_table()))
     check(f"{folder.name}: XShell knows every name in theme.json", not unknown,
           ", ".join(unknown))
+    found.update(numbers)
     return found
 
 
@@ -138,7 +148,10 @@ def check_theme(theme):
     pictures(theme)
     colours(theme)
     unknown = [str(p.relative_to(theme)) for p in theme.rglob("*")
-               if p.is_file() and not (default / p.relative_to(theme)).is_file()]
+               if p.is_file() and not (default / p.relative_to(theme)).is_file()
+               # An animated background's later frames are its own.
+               and not re.fullmatch(r"images[\\/]background[12]_[2-4]\.png",
+                                    str(p.relative_to(theme)), re.I)]
     check(f"{name}: every file replaces one of Default's", not unknown, ", ".join(unknown))
     strings = theme / "media" / "xlaunch.strings"
     if strings.is_file():
@@ -148,8 +161,8 @@ def check_theme(theme):
 def check_default(skin):
     name = skin.name
     pictures(skin)
-    table, listed = colour_table(), colours(skin)
-    check(f"{name}: theme.json lists every colour as the console has it",
+    table, listed = {**colour_table(), **number_table()}, colours(skin)
+    check(f"{name}: theme.json lists every colour and number as the console has it",
           table and listed == table,
           ", ".join(sorted(k for k in set(table) | set(listed or {})
                            if (listed or {}).get(k) != table.get(k))))

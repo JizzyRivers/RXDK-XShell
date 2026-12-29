@@ -1,6 +1,7 @@
 // CCommonControl: position, size, clipping and flags of anything on screen.
 #include "menu.h"
 #include "vtables.h"
+#include "theme_colours.h"
 
 CCommonControl* CCommonControl::Construct()
 {
@@ -44,6 +45,7 @@ HRESULT CCommonControl::InitBody(const ControlParams* params)
     m_height = params->height;
     m_x = params->x;
     m_y = params->y;
+    ThemePlace(m_x, m_y);
     m_bounds.left = 0;
     m_bounds.right = 0;
     m_bounds.top = 0;
